@@ -12,9 +12,9 @@ use wotw_seedgen_parse::Source;
 use crate::{
     assets::{
         file_access::{FullFileAccess, PlandoFileAccess},
-        AssetCache, AssetCacheValues, ChangedAssets, DefaultAssetCacheValues, KnownAssetFileAccess,
-        Pickups, PickupsEntry, PresetAccess, PresetFileAccess, SnippetFileAccess, States,
-        UberStateData, UniversePreset, WorldPreset,
+        AssetCache, AssetCacheValues, ChainedSnippetAccess, ChangedAssets, DefaultAssetCacheValues,
+        KnownAssetFileAccess, Pickups, PickupsEntry, PresetAccess, PresetFileAccess,
+        SnippetFileAccess, States, UberStateData, UniversePreset, WorldPreset,
     },
     logic_language::{
         ast::Paths,
@@ -76,6 +76,27 @@ impl PresetFileAccess for TestAccess {
         iter::once(Path::new(concat!(ASSETS, "/world_presets")))
     }
 }
+
+pub struct PlandoSrcAccess;
+
+impl SnippetFileAccess for PlandoSrcAccess {
+    type Dirs = Once<Self::Path>;
+    type Path = &'static Path;
+
+    fn snippet_dirs(&self) -> Self::Dirs {
+        iter::once(Path::new(concat!(ASSETS, "/plandos/src")))
+    }
+}
+
+pub type PlandoSrcAndSnippetAccess = ChainedSnippetAccess<
+    'static,
+    'static,
+    PlandoSrcAccess,
+    AssetCache<TestAccess, TestCacheValues>,
+>;
+
+pub static PLANDO_SRC_AND_SNIPPET_ACCESS: LazyLock<PlandoSrcAndSnippetAccess> =
+    LazyLock::new(|| ChainedSnippetAccess::new(&PlandoSrcAccess, &*TEST_ASSETS));
 
 pub struct TestCacheValues {
     pub base: DefaultAssetCacheValues,

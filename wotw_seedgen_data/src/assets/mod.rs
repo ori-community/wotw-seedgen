@@ -35,7 +35,10 @@ pub use file_access::{
 #[cfg(any(test, feature = "test_helpers"))]
 mod test_access;
 #[cfg(any(test, feature = "test_helpers"))]
-pub use test_access::{TestAccess, TEST_ASSETS};
+pub use test_access::{
+    PlandoSrcAccess, PlandoSrcAndSnippetAccess, TestAccess, PLANDO_SRC_AND_SNIPPET_ACCESS,
+    TEST_ASSETS,
+};
 
 use serde::{de::Error, Deserialize};
 

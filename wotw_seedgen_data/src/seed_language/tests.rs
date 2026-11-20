@@ -1,5 +1,7 @@
 use crate::{
-    assets::{InlineSnippets, SnippetAccess, SnippetFileAccess, TestAccess, TEST_ASSETS},
+    assets::{
+        InlineSnippets, SnippetAccess, TestAccess, PLANDO_SRC_AND_SNIPPET_ACCESS, TEST_ASSETS,
+    },
     seed_language::{
         ast::{
             parse_seed_ast, ClientEvent, ConstantDiscriminants, Expression, ExpressionValue,
@@ -13,11 +15,6 @@ use crate::{
     VerticalAnchor, WeaponUpgrade, WheelBind, WheelItemPosition,
 };
 use rustc_hash::FxHashMap;
-use std::{
-    array,
-    path::{Path, PathBuf},
-    sync::LazyLock,
-};
 use strum::VariantArray;
 use wotw_seedgen_parse::{
     Delimited, Identifier, Punctuated, Recoverable, Source, Spanned, SpannedOption, Symbol,
@@ -299,28 +296,6 @@ fn operator_precedence() {
     test_precedence("4 / (2 + 2)", 1);
 }
 
-// works while debugging, but doesn't work to jump into code from errors
-// static WORKDIR: LazyLock<&Path> =
-//     LazyLock::new(|| Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../assets")));
-
-// works to jump into code from errors, but doesn't work while debugging
-static WORKDIR: LazyLock<&Path> = LazyLock::new(|| Path::new(".."));
-
-struct SnippetAndToolseedAccess;
-
-impl SnippetFileAccess for SnippetAndToolseedAccess {
-    type Dirs = array::IntoIter<Self::Path, 2>;
-    type Path = PathBuf;
-
-    fn snippet_dirs(&self) -> Self::Dirs {
-        [
-            WORKDIR.join("assets/snippets"),
-            WORKDIR.join("assets/plandos/src"),
-        ]
-        .into_iter()
-    }
-}
-
 #[test]
 fn snippets() {
     let mut compiler = test_compiler(&TestAccess);
@@ -331,8 +306,8 @@ fn snippets() {
 
     compiler.finish().eprint_errors().unwrap();
 
-    for identifier in SnippetAndToolseedAccess.available_snippets() {
-        let mut compiler = test_compiler(&SnippetAndToolseedAccess);
+    for identifier in PLANDO_SRC_AND_SNIPPET_ACCESS.available_snippets() {
+        let mut compiler = test_compiler(&*PLANDO_SRC_AND_SNIPPET_ACCESS);
 
         compiler.compile_snippet(&identifier).unwrap();
 
