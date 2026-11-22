@@ -1,8 +1,8 @@
 use crate::{OpherIcon, Skill, UberIdentifier};
 use serde_repr::{Deserialize_repr, Serialize_repr};
-use strum::{FromRepr, VariantArray};
+use strum::FromRepr;
 use utoipa::ToSchema;
-use wotw_seedgen_derive::{FromStr, Names};
+use wotw_seedgen_derive::{FromStr, Names, VariantArray};
 
 // TODO maybe descriptions should exist for random placements as well? Supposedly these are the weapon upgrade descriptions:
 // "Increases Sentry attack speed"

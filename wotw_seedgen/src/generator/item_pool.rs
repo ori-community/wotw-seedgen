@@ -11,7 +11,6 @@ use std::{
     iter, mem,
     ops::Deref,
 };
-use strum::VariantArray;
 use wotw_seedgen_data::{
     seed_language::{
         compile,
@@ -121,7 +120,7 @@ impl<'log> ItemPoolBuilder<'log> {
             builder.add(compile::shard(shard), commands);
         }
         for weapon_upgrade in WeaponUpgrade::VARIANTS {
-            builder.add(compile::weapon_upgrade(*weapon_upgrade), commands);
+            builder.add(compile::weapon_upgrade(weapon_upgrade), commands);
         }
 
         builder

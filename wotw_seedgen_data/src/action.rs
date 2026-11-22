@@ -1,5 +1,5 @@
-use strum::{Display, VariantArray, VariantNames};
-use wotw_seedgen_derive::FromStr;
+use strum::{Display, VariantNames};
+use wotw_seedgen_derive::{FromStr, VariantArray};
 
 /// An input action
 ///

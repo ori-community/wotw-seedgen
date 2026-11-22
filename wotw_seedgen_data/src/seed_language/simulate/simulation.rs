@@ -9,7 +9,6 @@ use crate::{
     },
     Shard, Skill, Teleporter, UberIdentifier, WeaponUpgrade,
 };
-use strum::VariantArray;
 
 pub trait Simulation: Sized {
     fn world_state(&self) -> &WorldState;
@@ -359,29 +358,25 @@ pub trait Simulation: Sized {
 
     fn skills(&self) -> impl Iterator<Item = Skill> + '_ {
         Skill::VARIANTS
-            .iter()
-            .copied()
+            .into_iter()
             .filter(|skill| self.skill(*skill))
     }
 
     fn shards(&self) -> impl Iterator<Item = Shard> + '_ {
         Shard::VARIANTS
-            .iter()
-            .copied()
+            .into_iter()
             .filter(|shard| self.shard(*shard))
     }
 
     fn teleporters(&self) -> impl Iterator<Item = Teleporter> + '_ {
         Teleporter::VARIANTS
-            .iter()
-            .copied()
+            .into_iter()
             .filter(|teleporter| self.teleporter(*teleporter))
     }
 
     fn weapon_upgrades(&self) -> impl Iterator<Item = WeaponUpgrade> + '_ {
         WeaponUpgrade::VARIANTS
-            .iter()
-            .copied()
+            .into_iter()
             .filter(|weapon_upgrade| self.weapon_upgrade(*weapon_upgrade))
     }
 

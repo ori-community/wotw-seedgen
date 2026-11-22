@@ -3,7 +3,7 @@ use constcat::concat;
 use serde::Serialize;
 use strum::EnumMessage;
 use utoipa::{OpenApi, ToSchema};
-use wotw_seedgen::data::{Difficulty, Trick, VariantArray};
+use wotw_seedgen::data::{Difficulty, Trick};
 
 use crate::RouterState;
 
@@ -40,14 +40,8 @@ pub struct Docs;
     path = DIFFICULTIES,
     responses((status = OK, body = Vec<DifficultyInfo>)),
 )]
-async fn difficulties() -> Json<Vec<DifficultyInfo>> {
-    Json(
-        Difficulty::VARIANTS
-            .iter()
-            .copied()
-            .map(DifficultyInfo::from)
-            .collect(),
-    )
+async fn difficulties() -> Json<[DifficultyInfo; Difficulty::VARIANTS.len()]> {
+    Json(Difficulty::VARIANTS.map(DifficultyInfo::from))
 }
 
 #[derive(Serialize, ToSchema)]
@@ -71,14 +65,8 @@ impl From<Difficulty> for DifficultyInfo {
     path = TRICKS,
     responses((status = OK, body = Vec<TrickInfo>)),
 )]
-async fn tricks() -> Json<Vec<TrickInfo>> {
-    Json(
-        Trick::VARIANTS
-            .iter()
-            .copied()
-            .map(TrickInfo::from)
-            .collect(),
-    )
+async fn tricks() -> Json<[TrickInfo; Trick::VARIANTS.len()]> {
+    Json(Trick::VARIANTS.map(TrickInfo::from))
 }
 
 #[derive(Serialize, ToSchema)]

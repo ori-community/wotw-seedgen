@@ -15,7 +15,6 @@ use crate::{
     VerticalAnchor, WeaponUpgrade, WheelBind, WheelItemPosition,
 };
 use rustc_hash::FxHashMap;
-use strum::VariantArray;
 use wotw_seedgen_parse::{
     Delimited, Identifier, Punctuated, Recoverable, Source, Spanned, SpannedOption, Symbol,
 };
@@ -175,13 +174,19 @@ fn test_str(source: String) -> IntermediateOutput<'static> {
 
 #[test]
 fn coersions() {
-    fn test_variants_with_prefix<T: VariantArray>(prefix: &str, f: fn(&T) -> String) {
+    fn test_variants_with_prefix<T>(prefix: &str, f: impl FnMut(&T) -> String)
+    where
+        T: strum::VariantArray,
+    {
         let variants = T::VARIANTS.iter().map(f).collect::<String>();
 
         test_str(format!("{prefix} {{{variants}}}"));
     }
 
-    fn test_variants<T: VariantArray>(f: fn(&T) -> String) {
+    fn test_variants<T>(f: impl FnMut(&T) -> String)
+    where
+        T: strum::VariantArray,
+    {
         test_variants_with_prefix("on spawn", f);
     }
 

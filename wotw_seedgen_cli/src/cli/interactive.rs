@@ -11,7 +11,7 @@ use dialoguer::{
 use heck::ToTitleCase;
 use itertools::Itertools;
 use rustc_hash::{FxHashMap, FxHashSet};
-use strum::{Display, VariantArray, VariantNames};
+use strum::{Display, VariantNames};
 use wotw_seedgen::data::{
     assets::{
         DefaultFileAccess, PresetAccess, PresetGroup, Tricks, UniversePresetSettings,
@@ -21,6 +21,7 @@ use wotw_seedgen::data::{
     Difficulty, GameDifficulties, GreaterOneU8, Spawn, UniverseSettings, WorldSettings,
     DEFAULT_SPAWN,
 };
+use wotw_seedgen_derive::VariantArray;
 
 use crate::{
     cli::{
@@ -310,7 +311,7 @@ fn select_difficulty(
             .interact_opt()?
         {
             if index > 0 {
-                settings.difficulty = Some(<Difficulty as VariantArray>::VARIANTS[index - 1]);
+                settings.difficulty = Some(Difficulty::VARIANTS[index - 1]);
             }
         }
     }

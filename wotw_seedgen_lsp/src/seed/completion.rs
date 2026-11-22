@@ -29,8 +29,7 @@ use wotw_seedgen_data::{
     },
     Alignment, Area, CoordinateSystem, Corner, EquipSlot, Equipment, GenericIcon, GromIcon,
     HorizontalAnchor, InputAction, LupoIcon, MapIcon, OpherIcon, Shard, Skill, Teleporter,
-    TuleyIcon, VariantArray, VariantNames, VerticalAnchor, WeaponUpgrade, WheelBind,
-    WheelItemPosition,
+    TuleyIcon, VariantNames, VerticalAnchor, WeaponUpgrade, WheelBind, WheelItemPosition,
 };
 
 // TODO add controlflow functionality to handler trait and use it here?
@@ -316,7 +315,7 @@ impl CompletionInSpan for UberIdentifierName<'_> {
 fn function_completion() -> Vec<CompletionItem> {
     // TODO abstract with enum_member_completion
     FunctionIdentifier::VARIANTS
-        .iter()
+        .into_iter()
         .map(|function_identifier| CompletionItem {
             label: function_identifier.to_string(),
             kind: Some(CompletionItemKind::FUNCTION),
@@ -395,11 +394,11 @@ where
 }
 
 static CLIENT_EVENT_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions_detailed(ClientEvent::VARIANTS, "ClientEvent"));
+    LazyLock::new(|| enum_member_completions_detailed(&ClientEvent::VARIANTS, "ClientEvent"));
 
 static SKILL_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full_with_label(
-        Skill::VARIANTS,
+        &Skill::VARIANTS,
         "Skill",
         |skill| skill.code_name().to_string(),
         |skill| *skill as u8,
@@ -408,7 +407,7 @@ static SKILL_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
 
 static SHARD_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full_with_label(
-        Shard::VARIANTS,
+        &Shard::VARIANTS,
         "Shard",
         |shard| shard.code_name().to_string(),
         |shard| *shard as u8,
@@ -417,7 +416,7 @@ static SHARD_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
 
 static TELEPORTER_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full_with_label(
-        Teleporter::VARIANTS,
+        &Teleporter::VARIANTS,
         "Teleporter",
         |tp| tp.code_name().to_string(),
         |tp| *tp as u8,
@@ -426,7 +425,7 @@ static TELEPORTER_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
 
 static WEAPON_UPGRADE_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full_with_label(
-        WeaponUpgrade::VARIANTS,
+        &WeaponUpgrade::VARIANTS,
         "WeaponUpgrade",
         |weapon_upgrade| weapon_upgrade.code_name().to_string(),
         |weapon_upgrade| *weapon_upgrade as u8,
@@ -434,73 +433,77 @@ static WEAPON_UPGRADE_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(
 });
 
 static EQUIPMENT_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(Equipment::VARIANTS, "Equipment", |equipment| {
+    enum_member_completions_full(&Equipment::VARIANTS, "Equipment", |equipment| {
         *equipment as u8
     })
 });
 
 static ZONE_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions_full(Area::VARIANTS, "Area", |area| *area as u8));
+    LazyLock::new(|| enum_member_completions_full(&Area::VARIANTS, "Area", |area| *area as u8));
 
 static GENERIC_ICON_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(GenericIcon::VARIANTS, "GenericIcon", |generic_icon| {
+    enum_member_completions_full(&GenericIcon::VARIANTS, "GenericIcon", |generic_icon| {
         *generic_icon as u8
     })
 });
 
 static OPHER_ICON_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(OpherIcon::VARIANTS, "OpherIcon", |opher_icon| {
+    enum_member_completions_full(&OpherIcon::VARIANTS, "OpherIcon", |opher_icon| {
         *opher_icon as u8
     })
 });
 
 static LUPO_ICON_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(LupoIcon::VARIANTS, "LupoIcon", |lupo_icon| *lupo_icon as u8)
+    enum_member_completions_full(&LupoIcon::VARIANTS, "LupoIcon", |lupo_icon| {
+        *lupo_icon as u8
+    })
 });
 
 static GROM_ICON_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(GromIcon::VARIANTS, "GromIcon", |grom_icon| *grom_icon as u8)
+    enum_member_completions_full(&GromIcon::VARIANTS, "GromIcon", |grom_icon| {
+        *grom_icon as u8
+    })
 });
 
 static TULEY_ICON_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(TuleyIcon::VARIANTS, "TuleyIcon", |tuley_icon| {
+    enum_member_completions_full(&TuleyIcon::VARIANTS, "TuleyIcon", |tuley_icon| {
         *tuley_icon as u8
     })
 });
 
 static MAP_ICON_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(MapIcon::VARIANTS, "MapIcon", |map_icon| *map_icon as u8)
+    enum_member_completions_full(&MapIcon::VARIANTS, "MapIcon", |map_icon| *map_icon as u8)
 });
 
 static EQUIP_SLOT_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(EquipSlot::VARIANTS, "EquipSlot", |equip_slot| {
+    enum_member_completions_full(&EquipSlot::VARIANTS, "EquipSlot", |equip_slot| {
         *equip_slot as u8
     })
 });
 
 static WHEEL_ITEM_POSITION_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full(
-        WheelItemPosition::VARIANTS,
+        &WheelItemPosition::VARIANTS,
         "WheelItemPosition",
         |wheel_item_position| *wheel_item_position as u8,
     )
 });
 
 static WHELL_BIND_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(WheelBind::VARIANTS, "WheelBind", |wheel_bind| {
+    enum_member_completions_full(&WheelBind::VARIANTS, "WheelBind", |wheel_bind| {
         *wheel_bind as u8
     })
 });
 
 static ALIGNMENT_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(Alignment::VARIANTS, "Alignment", |alignment| {
+    enum_member_completions_full(&Alignment::VARIANTS, "Alignment", |alignment| {
         *alignment as u8
     })
 });
 
 static HORIZONTAL_ANCHOR_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full(
-        HorizontalAnchor::VARIANTS,
+        &HorizontalAnchor::VARIANTS,
         "HorizontalAnchor",
         |horizontal_anchor| *horizontal_anchor as u8,
     )
@@ -508,19 +511,19 @@ static HORIZONTAL_ANCHOR_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::n
 
 static VERTICAL_ANCHOR_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full(
-        VerticalAnchor::VARIANTS,
+        &VerticalAnchor::VARIANTS,
         "VerticalAnchor",
         |vertical_anchor| *vertical_anchor as u8,
     )
 });
 
 static CORNER_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(Corner::VARIANTS, "Corner", |corner| *corner as u8)
+    enum_member_completions_full(&Corner::VARIANTS, "Corner", |corner| *corner as u8)
 });
 
 static COORDINATE_SYSTEM_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full(
-        CoordinateSystem::VARIANTS,
+        &CoordinateSystem::VARIANTS,
         "CoordinateSystem",
         |coordinate_system| *coordinate_system as u8,
     )
@@ -671,7 +674,7 @@ fn literal_completion(
 }
 
 static INPUT_ACTION_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions(<InputAction as VariantArray>::VARIANTS));
+    LazyLock::new(|| enum_member_completions(&InputAction::VARIANTS));
 
 fn string_literal_completion(
     string: &str,
@@ -991,7 +994,7 @@ impl ErrCompletion for TagsArg<'_> {
 }
 
 static GAME_DIFFICULTY_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions(GameDifficulty::VARIANTS));
+    LazyLock::new(|| enum_member_completions(&GameDifficulty::VARIANTS));
 
 impl CompletionInSpan for DifficultyVisibleArgs<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
@@ -1118,7 +1121,7 @@ fn config_literal_completion(
 }
 
 static CONFIG_TYPE_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions(ConfigType::VARIANTS));
+    LazyLock::new(|| enum_member_completions(&ConfigType::VARIANTS));
 
 impl Completion for ConfigType {
     fn completion(&self, _index: usize, _cache: &CacheValues) -> Option<Vec<CompletionItem>> {
@@ -1157,7 +1160,7 @@ impl ErrCompletion for StateArgs<'_> {
 }
 
 static UBER_STATE_TYPE_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions(UberStateType::VARIANTS));
+    LazyLock::new(|| enum_member_completions(&UberStateType::VARIANTS));
 
 impl Completion for UberStateType {
     fn completion(&self, _index: usize, _cache: &CacheValues) -> Option<Vec<CompletionItem>> {
@@ -1526,7 +1529,7 @@ impl ErrCompletion for RandomPoolArgs<'_> {
 }
 
 static TYPE_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions(Type::VARIANTS));
+    LazyLock::new(|| enum_member_completions(&Type::VARIANTS));
 
 impl Completion for Type {
     fn completion(&self, _index: usize, _cache: &CacheValues) -> Option<Vec<CompletionItem>> {

@@ -1,7 +1,7 @@
 use serde_repr::{Deserialize_repr, Serialize_repr};
-use strum::{Display, VariantArray};
+use strum::Display;
 use utoipa::ToSchema;
-use wotw_seedgen_derive::FromStr;
+use wotw_seedgen_derive::{FromStr, VariantArray};
 
 /// Positioning in a weapon wheel like menu
 #[derive(

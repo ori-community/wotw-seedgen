@@ -33,7 +33,8 @@ use std::{
     fmt::{self, Display},
     ops::Range,
 };
-use strum::{Display, EnumString, VariantArray};
+use strum::{Display, EnumString};
+use wotw_seedgen_derive::VariantArray;
 use wotw_seedgen_parse::{Error, Span, SpanEnd, SpanStart, Spanned, SpannedOption, Symbol};
 
 pub const fn empty() -> CommandVoid {
@@ -1535,8 +1536,7 @@ impl<'source> Compile<'source> for ast::FunctionCall<'source> {
 
                 Command::Void(CommandVoid::Multi {
                     commands: WheelBind::VARIANTS
-                        .iter()
-                        .copied()
+                        .into_iter()
                         .map(|bind| CommandVoid::SetWheelItemAction {
                             wheel,
                             position,

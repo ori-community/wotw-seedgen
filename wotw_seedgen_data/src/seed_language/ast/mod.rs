@@ -21,8 +21,9 @@ use crate::{
 use ordered_float::OrderedFloat;
 use serde::{Deserialize, Serialize};
 use serde_repr::{Deserialize_repr, Serialize_repr};
-use strum::{Display, EnumDiscriminants, VariantArray, VariantNames};
+use strum::{Display, EnumDiscriminants, VariantNames};
 use utoipa::ToSchema;
+use wotw_seedgen_derive::VariantArray;
 use wotw_seedgen_parse::{parse_ast, Error, ErrorKind, ErrorMode, ParseResult};
 
 use crate::icon::GenericIcon;
@@ -416,7 +417,7 @@ pub enum Constant {
 
 fn constant_ast<T, E: ErrorMode>(parser: &mut Parser<Tokenizer>) -> Option<T>
 where
-    T: FromStr<Err = String> + VariantArray + Copy + Display,
+    T: FromStr<Err = String> + strum::VariantArray + Copy + Display,
 {
     constant_ast_with_label::<T, _, E>(parser, |t| t.to_string())
 }
@@ -444,7 +445,7 @@ fn constant_ast_with_label<T, F, E: ErrorMode>(
     mut f: F,
 ) -> Option<T>
 where
-    T: FromStr<Err = String> + VariantArray + Copy,
+    T: FromStr<Err = String> + strum::VariantArray + Copy,
     F: FnMut(T) -> String,
 {
     let before = parser.position();

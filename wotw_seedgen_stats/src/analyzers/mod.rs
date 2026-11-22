@@ -49,7 +49,7 @@ use std::{
 use wotw_seedgen::{
     data::{
         seed_language::output::{CommonItem, ContainedWrites, ContainedWritesExt},
-        Area, VariantArray,
+        Area,
     },
     spoiler::{NodeSummary, SeedSpoiler, SpoilerPlacement},
 };

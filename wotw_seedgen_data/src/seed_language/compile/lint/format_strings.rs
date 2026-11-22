@@ -30,12 +30,14 @@ impl Handler for FormatStrings<'_> {
             let input_action = input_action.get(1).unwrap();
             let input_action_str = input_action.as_str();
 
-            if !InputAction::VARIANTS.contains(&input_action_str) {
+            if !<InputAction as VariantNames>::VARIANTS.contains(&input_action_str) {
                 let span = input_action.start() + content_start..input_action.end() + content_start;
 
                 let mut error = Error::warning("Unknown Input Action".to_string(), span);
 
-                if let Some(suggestion) = suggestion(input_action_str, InputAction::VARIANTS) {
+                if let Some(suggestion) =
+                    suggestion(input_action_str, <InputAction as VariantNames>::VARIANTS)
+                {
                     error = error.with_help(suggestion);
                 }
 

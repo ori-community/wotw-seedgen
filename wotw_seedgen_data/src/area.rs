@@ -1,7 +1,7 @@
 use serde_repr::{Deserialize_repr, Serialize_repr};
-use strum::{Display, VariantArray};
+use strum::Display;
 use utoipa::ToSchema;
-use wotw_seedgen_derive::FromStr;
+use wotw_seedgen_derive::{FromStr, VariantArray};
 
 /// World areas as indicated on the map
 #[derive(

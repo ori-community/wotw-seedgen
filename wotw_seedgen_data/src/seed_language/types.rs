@@ -12,7 +12,8 @@ use crate::{
     UberIdentifier,
 };
 use serde::Deserialize;
-use strum::{Display, VariantArray};
+use strum::Display;
+use wotw_seedgen_derive::VariantArray;
 use wotw_seedgen_parse::{Ast, Identifier, Once, Spanned};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Display, VariantArray, Ast)]

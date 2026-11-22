@@ -20,11 +20,12 @@ use log::warn;
 use rand::{distr::Open01, seq::IndexedRandom, Rng, RngExt};
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde::{Deserialize, Serialize};
-use strum::{Display, EnumMessage, EnumString, VariantArray, VariantNames};
+use strum::{Display, EnumMessage, EnumString, VariantNames};
 use utoipa::{
     openapi::{ObjectBuilder, RefOr, Schema, Type},
     PartialSchema, ToSchema,
 };
+use wotw_seedgen_derive::VariantArray;
 use wotw_seedgen_log_capture::LogCapture;
 
 use crate::{
@@ -233,12 +234,11 @@ impl WorldSettings {
             rng.sample_iter::<f32, _>(Open01).take(12).sum::<f32>() - 6.
         }
 
-        let difficulty = *<Difficulty as VariantArray>::VARIANTS.choose(rng).unwrap();
+        let difficulty = *Difficulty::VARIANTS.choose(rng).unwrap();
 
-        let tricks = <Trick as VariantArray>::VARIANTS
-            .iter()
+        let tricks = Trick::VARIANTS
+            .into_iter()
             .filter(|trick| difficulty >= trick.min_difficulty() && rng.random())
-            .copied()
             .collect();
 
         let randomize_entrances = rng
@@ -457,7 +457,7 @@ impl Difficulty {
             .available_tricks_array::<{ Difficulty::Gorlek.available_tricks_len() }>();
         const KII: &[Trick] =
             &Difficulty::Kii.available_tricks_array::<{ Difficulty::Kii.available_tricks_len() }>();
-        const UNSAFE: &[Trick] = <Trick as VariantArray>::VARIANTS;
+        const UNSAFE: &[Trick] = &Trick::VARIANTS;
 
         match self {
             Difficulty::Moki => MOKI,
@@ -476,8 +476,8 @@ impl Difficulty {
         let mut len = 0;
 
         let mut index = 0;
-        while index < <Trick as VariantArray>::VARIANTS.len() {
-            let trick = <Trick as VariantArray>::VARIANTS[index];
+        while index < Trick::VARIANTS.len() {
+            let trick = Trick::VARIANTS[index];
 
             if (self as u8) >= trick.min_difficulty() as u8 {
                 tricks[len] = trick;
@@ -496,8 +496,8 @@ impl Difficulty {
         let mut len = 0;
 
         let mut index = 0;
-        while index < <Trick as VariantArray>::VARIANTS.len() {
-            let trick = <Trick as VariantArray>::VARIANTS[index];
+        while index < Trick::VARIANTS.len() {
+            let trick = Trick::VARIANTS[index];
 
             if (self as u8) >= trick.min_difficulty() as u8 {
                 len += 1;
