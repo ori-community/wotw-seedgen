@@ -5,7 +5,10 @@ use wotw_seedgen::{
     data::{
         UberIdentifier,
         assets::UberStateValue,
-        seed_language::{output::CommandsOutput, simulate::Simulation},
+        seed_language::{
+            output::{CommandsOutput, TriggerEvents},
+            simulate::Simulation,
+        },
     },
     seed::SeedgenInfo,
 };
@@ -45,7 +48,13 @@ pub fn reachable(
     };
     let node_index_to_map_icon_index = cache.node_index_to_map_icon_index.get()?;
 
-    let mut world = World::new(graph, spawn, settings, uber_states, &mut []);
+    let mut world = World::new(
+        graph,
+        spawn,
+        settings,
+        uber_states,
+        &mut TriggerEvents::default(),
+    );
 
     for (uber_identifier, value) in current_uber_states {
         let data = uber_state_data

@@ -1,9 +1,8 @@
 use std::fmt::Display;
 
 use super::{args::Args, Compile, CompileContext};
-use crate::assembly::{Command, Trigger};
+use crate::assembly::Command;
 use crate::compile::function::FunctionCompiler;
-use indexmap::map::Entry;
 use log::trace;
 use wotw_seedgen_data::seed_language::output::{
     self as input, AsConstant, CommandFloat, CommandVoid, Comparator, EqualityComparator,
@@ -548,16 +547,14 @@ impl Compile for input::CommandVoid {
             }
             Self::Unequip { equipment } => (vec![Command::Unequip(equipment)], MemoryUsed::ZERO),
             Self::TriggerClientEvent { client_event } => {
-                let index = match context.events.entry(Trigger::ClientEvent(client_event)) {
-                    Entry::Occupied(occupied) => *occupied.get(),
-                    Entry::Vacant(vacant) => {
+                let index = *context
+                    .client_events
+                    .entry(client_event)
+                    .or_insert_with(|| {
                         let index = context.command_lookup.len();
                         context.command_lookup.push(vec![]);
-
-                        vacant.insert(index);
                         index
-                    }
-                };
+                    });
 
                 (vec![Command::Execute(index)], MemoryUsed::ZERO)
             }

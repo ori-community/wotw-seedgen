@@ -2,7 +2,7 @@ use crate::seed_language::{compile::item_message_without_origin_world, output::T
 
 use super::{
     intermediate::Literal, Command, CommandArea, CommandBoolean, CommandFloat, CommandInteger,
-    CommandString, CommandVoid, Event, Operation, StringOrPlaceholder, Trigger,
+    CommandString, CommandVoid, Operation, StringOrPlaceholder, Trigger,
 };
 use itertools::Itertools;
 use logos::Logos;
@@ -41,16 +41,9 @@ impl Display for StringOrPlaceholder {
     }
 }
 
-impl Display for Event {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "on {} {}", self.trigger, self.command)
-    }
-}
-
 impl Display for Trigger {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Trigger::ClientEvent(client) => client.fmt(f),
             Trigger::Binding(uber_identifier) => write!(f, "change {uber_identifier}"),
             Trigger::Condition(condition) => condition.fmt(f),
         }

@@ -15,7 +15,7 @@ use wotw_seedgen_data::{
     seed_language::{
         ast::ClientEvent,
         compile::store_boolean,
-        output::{CommandBoolean, CommandVoid, Event, IntermediateOutput, Trigger},
+        output::{CommandBoolean, CommandVoid, IntermediateOutput},
         simulate::{Simulate, Simulation, Snapshot},
     },
     Difficulty, Spawn, UberIdentifier, DEFAULT_SPAWN,
@@ -263,10 +263,8 @@ impl<'world, 'graph, 'settings, 'perf, 'index, 'pool, 'output, 'log>
         match spawn_node.identifier() {
             "EastPools.Teleporter" => {
                 // Lower the water at the pools teleporter if we spawn there
-                self.output.commands.push_event(Event {
-                    trigger: Trigger::ClientEvent(ClientEvent::Spawn),
-                    command: store_boolean(UberIdentifier::new(5377, 63173), true),
-                });
+                self.output.commands.events[ClientEvent::Spawn]
+                    .push(store_boolean(UberIdentifier::new(5377, 63173), true));
             }
             "MidnightBurrows.Teleporter"
             | "MarshSpawn.Main"
@@ -287,14 +285,13 @@ impl<'world, 'graph, 'settings, 'perf, 'index, 'pool, 'output, 'log>
             | "WillowsEnd.ShriekArena" => {}
             _ => {
                 if let Some(spawn_position) = spawn_node.position() {
-                    self.output.commands.push_event(Event {
-                        trigger: Trigger::ClientEvent(ClientEvent::Spawn),
-                        command: CommandVoid::CreateWarpIcon {
+                    self.output.commands.events[ClientEvent::Spawn].push(
+                        CommandVoid::CreateWarpIcon {
                             id: 0,
                             x: spawn_position.x.into(),
                             y: spawn_position.y.into(),
                         },
-                    });
+                    );
                 }
             }
         }

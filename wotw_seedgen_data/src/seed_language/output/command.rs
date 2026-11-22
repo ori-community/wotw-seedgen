@@ -3,12 +3,13 @@ use super::{
     StringOrPlaceholder,
 };
 use crate::{
-    seed_language::{ast::ClientEvent, output::operation::Concatenator},
+    seed_language::{ast::ClientEvent, compile, output::operation::Concatenator},
     Alignment, Area, CoordinateSystem, EquipSlot, Equipment, HorizontalAnchor, MapIcon,
     UberIdentifier, VerticalAnchor, WheelBind, WheelItemPosition,
 };
 use ordered_float::OrderedFloat;
 use serde::{Deserialize, Serialize};
+use std::mem;
 use utoipa::ToSchema;
 
 /// A Command, which may be used to affect the world, player or client state
@@ -454,7 +455,7 @@ pub enum CommandVoid {
         #[schema(no_recursion)]
         command: Box<CommandVoid>,
     },
-    /// Until the next reload, on every tick where `toggle` is `true` increment `timer` by the delta time in seconds
+    /// On every tick where `toggle` is `true` increment `timer` by the delta time in seconds
     DefineTimer {
         toggle: UberIdentifier,
         timer: UberIdentifier,
@@ -799,4 +800,55 @@ pub enum CommandVoid {
     ForceDealEnemyDamage {
         amount: CommandFloat,
     },
+}
+
+impl CommandVoid {
+    // TODO are these useful in more places?
+    pub fn prepend(&mut self, other: CommandVoid) {
+        match (self, other) {
+            (CommandVoid::Multi { commands }, CommandVoid::Multi { commands: mut more }) => {
+                more.append(commands);
+
+                *commands = more;
+            }
+            (CommandVoid::Multi { commands }, single_other) => commands.insert(0, single_other),
+            (single, CommandVoid::Multi { mut commands }) => {
+                let last = mem::replace(single, compile::empty());
+
+                commands.push(last);
+
+                *single = CommandVoid::Multi { commands };
+            }
+            (single, single_other) => {
+                let last = mem::replace(single, compile::empty());
+
+                let commands = vec![single_other, last];
+
+                *single = CommandVoid::Multi { commands };
+            }
+        }
+    }
+
+    pub fn append(&mut self, other: CommandVoid) {
+        match (self, other) {
+            (CommandVoid::Multi { commands }, CommandVoid::Multi { commands: mut more }) => {
+                commands.append(&mut more);
+            }
+            (CommandVoid::Multi { commands }, single_other) => commands.push(single_other),
+            (single, CommandVoid::Multi { mut commands }) => {
+                let head = mem::replace(single, compile::empty());
+
+                commands.insert(0, head);
+
+                *single = CommandVoid::Multi { commands };
+            }
+            (single, single_other) => {
+                let head = mem::replace(single, compile::empty());
+
+                let commands = vec![head, single_other];
+
+                *single = CommandVoid::Multi { commands };
+            }
+        }
+    }
 }

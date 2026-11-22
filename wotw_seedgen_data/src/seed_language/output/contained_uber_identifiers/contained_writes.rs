@@ -304,17 +304,20 @@ where
         };
 
         if let Write::UberState(next) = &next {
-            if let Some(triggers) = self.commands.trigger_map.get(&next.uber_identifier) {
-                for &index in triggers {
-                    if self.visited_events.insert(index) {
-                        self.in_progress.push(
-                            self.commands.events[index]
-                                .command
-                                .direct_contained_writes(&self.commands.lookup),
-                        );
-                    }
-                }
-            }
+            self.in_progress.extend(
+                self.commands
+                    .events
+                    .trigger
+                    .get_triggers(next.uber_identifier)
+                    .iter()
+                    .copied()
+                    .filter(|index| self.visited_events.insert(*index))
+                    .map(|index| {
+                        self.commands.events[index]
+                            .command
+                            .direct_contained_writes(&self.commands.lookup)
+                    }),
+            );
         }
 
         Some(next)

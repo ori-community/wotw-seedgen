@@ -17,7 +17,8 @@ use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde::Serialize;
 use std::error::Error;
 use wotw_seedgen_data::seed_language::output::{
-    DebugOutput, GameDifficultyConfigs, IntermediateOutput, PlaceholderMap, PreloadOutput,
+    CommandsOutput, DebugOutput, GameDifficultyConfigs, IntermediateOutput, PlaceholderMap,
+    PreloadOutput,
 };
 use wotw_seedgen_data::Position;
 
@@ -49,7 +50,7 @@ impl Seed {
 
         let mut context = CompileContext::new(placeholder_map);
 
-        let (events, lookup) = output.commands.into_inner();
+        let CommandsOutput { events, lookup } = output.commands;
         context.compile_lookup(lookup);
         let events = context.compile_events(events);
 

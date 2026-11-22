@@ -19,7 +19,7 @@ use wotw_seedgen_data::{
         compile::{clean_water, energy_fragment, keystone, life_fragment, shard, skill},
         output::{
             CommandVoid, CommandsOutput, CommonItem, ContainedWrites, ContainedWritesExt,
-            IntermediateOutput, ItemMetadata,
+            IntermediateOutput, ItemMetadata, TriggerEvents,
         },
         simulate::{Simulate, Simulation, UberStates},
     },
@@ -40,7 +40,13 @@ fn mock_world<'graph, 'settings>(
     settings: &'settings WorldSettings,
     uber_states: UberStates,
 ) -> World<'graph, 'settings, 'graph, 'static> {
-    let mut world = World::new(graph, 0, settings, uber_states, &mut []);
+    let mut world = World::new(
+        graph,
+        0,
+        settings,
+        uber_states,
+        &mut TriggerEvents::default(),
+    );
     world.store_base_max_life(0, &CommandsOutput::NONE);
     world.store_base_max_energy(0., &CommandsOutput::NONE);
     world.store_shard_slots(0, &CommandsOutput::NONE);

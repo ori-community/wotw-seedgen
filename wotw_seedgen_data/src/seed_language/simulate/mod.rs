@@ -53,13 +53,7 @@ impl<S: Simulation> Simulate<S> for ClientEvent {
     type Return = ();
 
     fn simulate(&self, simulation: &mut S, output: &CommandsOutput) -> Self::Return {
-        output
-            .events()
-            .iter()
-            .filter(|event| event.trigger == Trigger::ClientEvent(*self))
-            .for_each(|event| {
-                event.command.simulate(simulation, output);
-            });
+        output.events.client[*self].simulate(simulation, output);
     }
 }
 
@@ -456,9 +450,8 @@ fn process_triggers<S: Simulation>(
     // triggered commands modify states relevant to the conditions.
     let triggered_events = triggers
         .into_iter()
-        .map(|index| &output.events()[index])
+        .map(|index| &output.events[index])
         .filter(|event| match &event.trigger {
-            Trigger::ClientEvent(_) => false,
             Trigger::Binding(_) => true,
             Trigger::Condition(condition) => condition.simulate(simulation, output),
         })

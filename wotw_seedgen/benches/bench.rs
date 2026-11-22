@@ -9,7 +9,7 @@ use wotw_seedgen_data::{
     assets::{PresetAccess, WorldPreset, WorldPresetSettings, TEST_ASSETS},
     logic_language::output::{Enemy, Graph, Requirement},
     seed_language::{
-        output::{CommandsOutput, IntermediateOutput},
+        output::{CommandsOutput, IntermediateOutput, TriggerEvents},
         simulate::{Simulation, Snapshot},
     },
     Difficulty, Skill, Spawn, UniverseSettings, WorldSettings, DEFAULT_SPAWN,
@@ -274,7 +274,7 @@ fn world<'graph, 'settings>(
         spawn,
         settings,
         TEST_ASSETS.uber_states.clone(),
-        &mut [],
+        &mut TriggerEvents::default(),
     )
 }
 
@@ -282,7 +282,13 @@ fn spawnless_world<'graph, 'settings>(
     graph: &'graph Graph,
     settings: &'settings WorldSettings,
 ) -> World<'graph, 'settings, 'graph, 'static> {
-    World::new(graph, 0, settings, TEST_ASSETS.uber_states.clone(), &mut [])
+    World::new(
+        graph,
+        0,
+        settings,
+        TEST_ASSETS.uber_states.clone(),
+        &mut TriggerEvents::default(),
+    )
 }
 
 criterion_group!(all, is_met, solutions, reach_check, generation, multiworld);

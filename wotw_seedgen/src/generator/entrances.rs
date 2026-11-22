@@ -11,7 +11,7 @@ use wotw_seedgen_data::{
     seed_language::{
         ast::ClientEvent,
         compile::{store_boolean, store_integer},
-        output::{CommandBoolean, CommandsOutput, Event, Trigger, TriggerCondition},
+        output::{CommandBoolean, CommandsOutput, Trigger, TriggerCondition, TriggerEvent},
         simulate::Simulation,
     },
     UberIdentifier,
@@ -94,35 +94,33 @@ pub fn generate_entrances(
 
             let entrance_groups: EntranceGroups = [
                 ArrayVec::from([1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29]),
-                ArrayVec::from_iter([2]),  // lupoShopInside
-                ArrayVec::from_iter([4]),  // lastHutInside
-                ArrayVec::from_iter([6]),  // hutAboveMotayInside
-                ArrayVec::from_iter([8]),  // treeHutInside
-                ArrayVec::from_iter([10]),  // mokiFatherHutInside
-                ArrayVec::from_iter([12]),  // storageHutInside
-                ArrayVec::from_iter([14]),  // caveInside
-                ArrayVec::from_iter([16, 18]),  // wellspring1stFloorBottomInside, wellspring1stFloorTopInside
-                ArrayVec::from_iter([20]),  // wellspring2ndFloorInside
-                ArrayVec::from_iter([22]),  // wellspring3rdFloorInside
-                ArrayVec::from_iter([24]),  // reachSeedInside
-                ArrayVec::from_iter([26]),  // teddyHutInside
-                ArrayVec::from_iter([28]),  // ruinsInside
-                ArrayVec::from_iter([30, 32]),  // willowBottomInside, willowTopInside
-                ArrayVec::from_iter([31]),  // willowTopOutside
+                ArrayVec::from_iter([2]),      // lupoShopInside
+                ArrayVec::from_iter([4]),      // lastHutInside
+                ArrayVec::from_iter([6]),      // hutAboveMotayInside
+                ArrayVec::from_iter([8]),      // treeHutInside
+                ArrayVec::from_iter([10]),     // mokiFatherHutInside
+                ArrayVec::from_iter([12]),     // storageHutInside
+                ArrayVec::from_iter([14]),     // caveInside
+                ArrayVec::from_iter([16, 18]), // wellspring1stFloorBottomInside, wellspring1stFloorTopInside
+                ArrayVec::from_iter([20]),     // wellspring2ndFloorInside
+                ArrayVec::from_iter([22]),     // wellspring3rdFloorInside
+                ArrayVec::from_iter([24]),     // reachSeedInside
+                ArrayVec::from_iter([26]),     // teddyHutInside
+                ArrayVec::from_iter([28]),     // ruinsInside
+                ArrayVec::from_iter([30, 32]), // willowBottomInside, willowTopInside
+                ArrayVec::from_iter([31]),     // willowTopOutside
             ];
 
-            output.push_event(Event {
-                trigger: Trigger::ClientEvent(ClientEvent::Spawn),
-                command: store_boolean(UberIdentifier::TRACKER_SHOW_VISITED_ENTRANCE_COUNT, true),
-            });
-            output.push_event(Event {
-                trigger: Trigger::ClientEvent(ClientEvent::Spawn),
-                command: store_boolean(UberIdentifier::SHOW_SMALL_ENTRANCES, true),
-            });
+            let spawn_events = &mut output.events[ClientEvent::Spawn];
+            spawn_events.reserve(34);
+            spawn_events.push(store_boolean(
+                UberIdentifier::TRACKER_SHOW_VISITED_ENTRANCE_COUNT,
+                true,
+            ));
+            spawn_events.push(store_boolean(UberIdentifier::SHOW_SMALL_ENTRANCES, true));
             // mark entrance connections as unknown
-            output.extend_events((1..=32).map(|entrance_id| Event {
-                trigger: Trigger::ClientEvent(ClientEvent::Spawn),
-                command: store_boolean(UberIdentifier::entrances_known(entrance_id), false),
+            spawn_events.extend((1..=32).map(|entrance_id| {
+                store_boolean(UberIdentifier::entrances_known(entrance_id), false)
             }));
 
             let config =
@@ -141,16 +139,12 @@ pub fn generate_entrances(
         let uber_identifier = UberIdentifier::entrances(entrance_id);
 
         world.store_integer(uber_identifier, target_entrance_id, output);
-
-        output.push_event(Event {
-            trigger: Trigger::ClientEvent(ClientEvent::Spawn),
-            command: store_integer(uber_identifier, target_entrance_id),
-        });
+        output.events[ClientEvent::Spawn].push(store_integer(uber_identifier, target_entrance_id));
 
         // If the target entrance is known to connect back to this entrance, mark
         // the target entrance as visited too once we went through this entrance
         if loop_size == 2 {
-            output.push_event(Event {
+            output.events.trigger.insert(TriggerEvent {
                 trigger: Trigger::Condition(TriggerCondition::new(CommandBoolean::FetchBoolean {
                     uber_identifier: UberIdentifier::entrances_known(entrance_id),
                 })),

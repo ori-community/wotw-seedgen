@@ -5,14 +5,13 @@ mod tests;
 use std::{
     collections::hash_map::Entry,
     fmt::{self, Display},
-    mem,
     ops::{Deref, Index},
 };
 
 use super::{
     ArithmeticOperator, Command, CommandArea, CommandBoolean, CommandFloat, CommandInteger,
-    CommandString, CommandVoid, Comparator, Concatenator, EqualityComparator, Event,
-    IntermediateOutput, ItemMetadata, Operation, StringOrPlaceholder, Trigger,
+    CommandString, CommandVoid, Comparator, Concatenator, EqualityComparator, IntermediateOutput,
+    ItemMetadata, Operation, StringOrPlaceholder, Trigger,
 };
 
 use crate::{
@@ -20,10 +19,11 @@ use crate::{
     seed_language::{
         compile::ORIGIN_WORLD_STRING,
         output::{
+            event::PartiallyOnlySimulation,
             item_metadata::{random_shop_description, single_item, DEFAULT_SHOP_PRICE},
             postprocess::price_noise::PriceNoise,
-            ClientEvent, CommandsOutput, ContainedWrites, ContainedWritesExt, IntoConstant,
-            ItemMetadataRef, TriggerCondition,
+            ClientEvent, CommandsOutput, ContainedWrites, ContainedWritesExt, Events, IntoConstant,
+            ItemMetadataRef, TriggerCondition, TriggerEvent,
         },
     },
     Area, Position, ShopKind, UberIdentifier,
@@ -49,14 +49,25 @@ pub fn postprocess(
     } = postprocessor;
 
     for (output, extra_events) in worlds.iter_mut().zip(extra_events) {
+        let ExtraEvents {
+            spawn,
+            initialize,
+            trigger,
+        } = extra_events;
+
         // Although this also happens in Seed::new, we have to do it before breaking the event indices
         output.purge_only_simulation();
 
-        // TODO merge events with identical triggers where it doesn't break order?
+        let events = &mut output.commands.events;
+        pickup_triggers.generate_message_origins(events.trigger.get_mut_without_registering());
 
-        pickup_triggers.generate_message_origins(&mut output.commands.events);
-
-        output.commands.events.splice(0..0, extra_events);
+        events[ClientEvent::Spawn].splice(0..0, spawn);
+        events[ClientEvent::Initialize].splice(0..0, initialize);
+        // TODO merge?
+        events
+            .trigger
+            .get_mut_without_registering()
+            .splice(0..0, trigger);
     }
 
     placeholder_maps
@@ -68,7 +79,7 @@ pub struct PlaceholderMap {
     pub strings: FxHashMap<StringOrPlaceholder, CommandString>,
 }
 
-pub struct UniversePostprocessor<'output, 'pickups, 'log> {
+struct UniversePostprocessor<'output, 'pickups, 'log> {
     worlds: Vec<WorldPostprocessor<'output, 'log>>,
     pickup_triggers: PickupsTriggers<'pickups>,
     multiworld_lookup: MultiworldLookup<'output>,
@@ -76,7 +87,7 @@ pub struct UniversePostprocessor<'output, 'pickups, 'log> {
 
 struct WorldPostprocessor<'output, 'log> {
     output: &'output IntermediateOutput<'log>,
-    pickup_events: IndexMap<&'output Trigger, Vec<&'output Event>, FxBuildHasher>,
+    pickup_events: IndexMap<&'output Trigger, Vec<&'output TriggerEvent>, FxBuildHasher>,
 }
 
 struct PickupsTriggers<'pickups> {
@@ -90,9 +101,24 @@ struct MultiworldLookup<'output> {
 
 struct MultiworldEvent<'output> {
     origin_world_index: usize,
-    origin_trigger: &'output Trigger,
+    origin_trigger: SpawnOrTrigger<'output>,
     target_world_index: usize,
     target_command: &'output CommandVoid,
+}
+
+#[derive(Clone, Copy)]
+enum SpawnOrTrigger<'output> {
+    Spawn,
+    Trigger(&'output Trigger),
+}
+
+impl Display for SpawnOrTrigger<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Spawn => f.write_str("spawn"),
+            Self::Trigger(trigger) => trigger.fmt(f),
+        }
+    }
 }
 
 impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
@@ -127,7 +153,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
     pub fn generate_defaults<'s, 'r>(
         &'s self,
         rng: &'r mut Pcg64Mcg,
-    ) -> impl Iterator<Item = Vec<Event>> + use<'s, 'r> {
+    ) -> impl Iterator<Item = ExtraEvents> + use<'s, 'r> {
         let price_noise = PriceNoise::new();
 
         self.worlds
@@ -148,13 +174,9 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
 
         let target_world = &self.worlds[target_world_index];
 
-        let mut matches = target_world
-            .output
-            .commands
-            .events
-            .iter()
-            .filter(|event| command_contains(&event.command, item))
-            .filter_map(|event| self.area_of_trigger(&event.trigger, target_world_index))
+        let mut matches = spawn_and_trigger_events(&target_world.output.commands.events)
+            .filter(|(_, command)| command_contains(command, item))
+            .filter_map(|(trigger, _)| self.area_of_trigger(trigger, target_world_index))
             .map(|(origin_world_index, area)| AreaOfMatch {
                 origin_world_index,
                 target_world_index,
@@ -177,28 +199,29 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
 
     fn area_of_trigger(
         &self,
-        trigger: &Trigger,
+        trigger: SpawnOrTrigger,
         origin_world_index: usize,
     ) -> Option<(usize, Area)> {
-        if let Trigger::ClientEvent(ClientEvent::Spawn) = trigger {
-            return Some((origin_world_index, Area::Spawn));
-        }
+        match trigger {
+            SpawnOrTrigger::Spawn => Some((origin_world_index, Area::Spawn)),
+            SpawnOrTrigger::Trigger(trigger) => {
+                if let Some(id) = trigger.as_multiworld() {
+                    return self
+                        .multiworld_lookup
+                        .get(&id)
+                        .and_then(|multiworld_event| {
+                            self.area_of_trigger(
+                                multiworld_event.origin_trigger,
+                                multiworld_event.origin_world_index,
+                            )
+                        });
+                }
 
-        if let Some(id) = trigger.as_multiworld() {
-            return self
-                .multiworld_lookup
-                .get(&id)
-                .and_then(|multiworld_event| {
-                    self.area_of_trigger(
-                        multiworld_event.origin_trigger,
-                        multiworld_event.origin_world_index,
-                    )
-                });
+                self.pickup_triggers
+                    .get(trigger)
+                    .map(|entry| (origin_world_index, entry.area))
+            }
         }
-
-        self.pickup_triggers
-            .get(trigger)
-            .map(|entry| (origin_world_index, entry.area))
     }
 
     fn resolve_item_on(&self, trigger: &Trigger, origin_world_index: usize) -> CommandString {
@@ -254,8 +277,8 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         world: &WorldPostprocessor,
         price_noise: &PriceNoise,
         rng: &mut Pcg64Mcg,
-    ) -> Vec<Event> {
-        let mut extra_events = vec![];
+    ) -> ExtraEvents {
+        let mut extra_events = ExtraEvents::default();
         let mut next_spoiler_icon_id = 0usize;
 
         for (trigger, events) in &world.pickup_events {
@@ -310,7 +333,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
 
     fn find_metadata(
         &self,
-        events: &[&'output Event],
+        events: &[&'output TriggerEvent],
         origin_world: &WorldPostprocessor<'output, 'log>,
     ) -> Option<MetadataMatches<'output, 'log>> {
         let mut matches = vec![];
@@ -375,7 +398,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         matches: &MetadataMatches,
         price_noise: &PriceNoise,
         rng: &mut Pcg64Mcg,
-        extra_events: &mut Vec<Event>,
+        extra_events: &mut ExtraEvents,
     ) {
         let MetadataMatches { name, matches } = matches;
 
@@ -388,16 +411,16 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         let mut price = multi_price(prices);
         price_noise.add_noise(&mut price, rng);
 
-        extra_events.push(Event::on_spawn(CommandVoid::SetShopItemPrice {
+        extra_events.spawn.push(CommandVoid::SetShopItemPrice {
             uber_identifier,
             price,
-        }));
+        });
 
         if uber_identifier.shop_kind() == ShopKind::Opherlike {
-            extra_events.push(Event::on_spawn(CommandVoid::SetShopItemName {
+            extra_events.spawn.push(CommandVoid::SetShopItemName {
                 uber_identifier,
                 name: name.clone(),
-            }));
+            });
 
             let description = single_item(
                 matches
@@ -406,20 +429,22 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
             )
             .unwrap_or_else(|| random_shop_description(rng).into());
 
-            extra_events.push(Event::on_spawn(CommandVoid::SetShopItemDescription {
-                uber_identifier,
-                description,
-            }));
+            extra_events
+                .spawn
+                .push(CommandVoid::SetShopItemDescription {
+                    uber_identifier,
+                    description,
+                });
 
             if let Some(icon) = single_item(matches.iter().filter_map(|item_metadata| {
                 item_metadata
                     .metadata
                     .try_force_icon(item_metadata.commands)
             })) {
-                extra_events.push(Event::on_spawn(CommandVoid::SetShopItemIcon {
+                extra_events.spawn.push(CommandVoid::SetShopItemIcon {
                     uber_identifier,
                     icon,
-                }));
+                });
             }
         }
     }
@@ -430,7 +455,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         trigger: &Trigger,
         map_position: Position,
         matches: &MetadataMatches,
-        extra_events: &mut Vec<Event>,
+        extra_events: &mut ExtraEvents,
     ) {
         let MetadataMatches { name, matches } = matches;
 
@@ -441,15 +466,17 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         }))
         .unwrap_or_default();
 
-        extra_events.push(Event::on_initialize(CommandVoid::CreateSpoilerMapIcon {
-            id: spoiler_icon_id,
-            icon,
-            x: map_position.x.into(),
-            y: map_position.y.into(),
-            label: name.clone(),
-        }));
+        extra_events
+            .initialize
+            .push(CommandVoid::CreateSpoilerMapIcon {
+                id: spoiler_icon_id,
+                icon,
+                x: map_position.x.into(),
+                y: map_position.y.into(),
+                label: name.clone(),
+            });
 
-        extra_events.push(Event {
+        extra_events.trigger.push(TriggerEvent {
             trigger: trigger.clone(),
             command: CommandVoid::MarkSpoilerMapIconCollected {
                 id: spoiler_icon_id,
@@ -465,6 +492,7 @@ impl<'output, 'log> WorldPostprocessor<'output, 'log> {
         for event in output
             .commands
             .events
+            .trigger
             .iter()
             .filter(|event| pickup_triggers.contains(&event.trigger))
         {
@@ -482,6 +510,7 @@ impl<'output, 'log> WorldPostprocessor<'output, 'log> {
             .output
             .commands
             .events
+            .trigger
             .iter()
             .filter(|event| &event.trigger == trigger)
             .filter_map(|event| {
@@ -522,24 +551,16 @@ impl<'pickups> PickupsTriggers<'pickups> {
             .is_some_and(|condition| self.inner.contains_key(condition))
     }
 
-    fn generate_message_origins(&self, events: &mut [Event]) {
+    fn generate_message_origins(&self, events: &mut [TriggerEvent]) {
         for event in events {
             if let Some(pickup_position) = self.get(&event.trigger).and_then(|entry| entry.position)
             {
-                let set_position = CommandVoid::QueuedMessageScopedPickupPosition {
-                    x: pickup_position.x.into(),
-                    y: pickup_position.y.into(),
-                };
-
-                match &mut event.command {
-                    CommandVoid::Multi { commands } => commands.insert(0, set_position),
-                    other => {
-                        let previous = mem::replace(other, CommandVoid::Multi { commands: vec![] });
-                        *other = CommandVoid::Multi {
-                            commands: vec![set_position, previous],
-                        }
-                    }
-                }
+                event
+                    .command
+                    .prepend(CommandVoid::QueuedMessageScopedPickupPosition {
+                        x: pickup_position.x.into(),
+                        y: pickup_position.y.into(),
+                    });
             }
         }
     }
@@ -560,48 +581,54 @@ impl<'output> MultiworldLookup<'output> {
         let mut unmatched_commands = FxHashMap::default();
 
         for (world_index, output) in worlds.iter().enumerate() {
-            for event in &output.commands.events {
-                if let Some(id) = event.trigger.as_multiworld() {
-                    match unmatched_triggers.entry(id) {
-                        Entry::Occupied(occupied) => {
-                            let (origin_world_index, origin_trigger) = occupied.remove();
-                            multiworld_lookup.inner.insert(
-                                id,
-                                MultiworldEvent {
-                                    origin_world_index,
-                                    origin_trigger,
-                                    target_world_index: world_index,
-                                    target_command: &event.command,
-                                },
-                            );
-                        }
-                        Entry::Vacant(_) => {
-                            unmatched_commands.insert(id, (world_index, &event.command));
-                        }
-                    }
-                } else {
-                    for id in event
-                        .command
-                        .direct_contained_uber_state_writes(&output.commands.lookup)
-                        .identifiers()
-                        .filter_map(UberIdentifier::as_multiworld)
-                    {
-                        match unmatched_commands.entry(id) {
+            let events = &output.commands.events;
+
+            for (trigger, command) in spawn_and_trigger_events(events) {
+                if let SpawnOrTrigger::Trigger(trigger) = trigger {
+                    if let Some(id) = trigger.as_multiworld() {
+                        match unmatched_triggers.entry(id) {
                             Entry::Occupied(occupied) => {
-                                let (target_world_index, target_command) = occupied.remove();
+                                let (origin_world_index, origin_trigger) = occupied.remove();
                                 multiworld_lookup.inner.insert(
                                     id,
                                     MultiworldEvent {
-                                        origin_world_index: world_index,
-                                        origin_trigger: &event.trigger,
-                                        target_world_index,
-                                        target_command,
+                                        origin_world_index,
+                                        origin_trigger,
+                                        target_world_index: world_index,
+                                        target_command: command,
                                     },
                                 );
                             }
                             Entry::Vacant(_) => {
-                                unmatched_triggers.insert(id, (world_index, &event.trigger));
+                                unmatched_commands.insert(id, (world_index, command));
                             }
+                        }
+
+                        // a multiworld trigger is assumed to not also be a multiworld setter
+                        continue;
+                    }
+                }
+
+                for id in command
+                    .direct_contained_uber_state_writes(&output.commands.lookup)
+                    .identifiers()
+                    .filter_map(UberIdentifier::as_multiworld)
+                {
+                    match unmatched_commands.entry(id) {
+                        Entry::Occupied(occupied) => {
+                            let (target_world_index, target_command) = occupied.remove();
+                            multiworld_lookup.inner.insert(
+                                id,
+                                MultiworldEvent {
+                                    origin_world_index: world_index,
+                                    origin_trigger: trigger,
+                                    target_world_index,
+                                    target_command,
+                                },
+                            );
+                        }
+                        Entry::Vacant(_) => {
+                            unmatched_triggers.insert(id, (world_index, trigger));
                         }
                     }
                 }
@@ -649,6 +676,13 @@ struct MetadataMatch<'output, 'log> {
     commands: &'output CommandsOutput,
 }
 
+#[derive(Default)]
+struct ExtraEvents {
+    spawn: Vec<CommandVoid>,
+    initialize: Vec<CommandVoid>,
+    trigger: Vec<TriggerEvent>,
+}
+
 // TODO maybe this adds stats tracking?
 trait ResolvePlaceholders {
     fn resolve(&self, context: &mut ResolveContext);
@@ -683,6 +717,14 @@ impl<T: ResolvePlaceholders> ResolvePlaceholders for Vec<T> {
     }
 }
 
+impl<T: ResolvePlaceholders, const N: usize> ResolvePlaceholders for [T; N] {
+    fn resolve(&self, context: &mut ResolveContext) {
+        for t in self {
+            t.resolve(context);
+        }
+    }
+}
+
 impl<T: ResolvePlaceholders> ResolvePlaceholders for Option<T> {
     fn resolve(&self, context: &mut ResolveContext) {
         if let Some(t) = self {
@@ -695,6 +737,12 @@ impl<Item: ResolvePlaceholders, Operator> ResolvePlaceholders for Operation<Item
     fn resolve(&self, context: &mut ResolveContext) {
         self.left.resolve(context);
         self.right.resolve(context);
+    }
+}
+
+impl<T: ResolvePlaceholders> ResolvePlaceholders for PartiallyOnlySimulation<T> {
+    fn resolve(&self, context: &mut ResolveContext) {
+        (**self).resolve(context);
     }
 }
 
@@ -711,7 +759,14 @@ impl ResolvePlaceholders for CommandsOutput {
     }
 }
 
-impl ResolvePlaceholders for Event {
+impl ResolvePlaceholders for Events {
+    fn resolve(&self, context: &mut ResolveContext) {
+        self.client.inner.resolve(context);
+        (*self.trigger).resolve(context);
+    }
+}
+
+impl ResolvePlaceholders for TriggerEvent {
     fn resolve(&self, context: &mut ResolveContext) {
         self.trigger.resolve(context);
         self.command.resolve(context);
@@ -1032,6 +1087,20 @@ impl Display for AreaOfMatch {
     }
 }
 
+fn spawn_and_trigger_events<'output>(
+    events: &'output Events,
+) -> impl Iterator<Item = (SpawnOrTrigger<'output>, &'output CommandVoid)> {
+    events[ClientEvent::Spawn]
+        .iter()
+        .map(|command| (SpawnOrTrigger::Spawn, command))
+        .chain(
+            events
+                .trigger
+                .iter()
+                .map(|event| (SpawnOrTrigger::Trigger(&event.trigger), &event.command)),
+        )
+}
+
 fn destructure_target_command(target_command: &CommandVoid) -> Option<&CommandVoid> {
     let CommandVoid::Multi { commands } = target_command else {
         return None;
@@ -1142,7 +1211,7 @@ where
 }
 
 fn count_in_area_message(
-    matches: Vec<(&Event, &PickupsEntry)>,
+    matches: Vec<(&TriggerEvent, &PickupsEntry)>,
     item_metadata: &ItemMetadata,
 ) -> CommandString {
     if matches.is_empty() {

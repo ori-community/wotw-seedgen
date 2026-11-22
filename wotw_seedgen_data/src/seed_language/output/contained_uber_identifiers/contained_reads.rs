@@ -19,7 +19,6 @@ fn one<'a, T: 'a>(t: T) -> Box<dyn Iterator<Item = T> + 'a> {
 impl Trigger {
     pub fn contained_reads(&self) -> impl Iterator<Item = UberIdentifier> + '_ {
         match self {
-            Self::ClientEvent(_) => none(),
             Self::Binding(uber_identifier) => one(*uber_identifier),
             Self::Condition(condition) => condition.contained_reads(),
         }

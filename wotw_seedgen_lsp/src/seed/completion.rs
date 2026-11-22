@@ -15,14 +15,14 @@ use wotw_seedgen_data::{
             ConfigFloatRangeArgs, ConfigIntegerArgs, ConfigIntegerRangeArgs, ConfigRangeArgs,
             ConfigType, ConstantDiscriminants, Content, CountInAreaArgs, CountInAreaBinding,
             DifficultyConfirmationArgs, DifficultyLabelArgs, DifficultyVisibleArgs, Event,
-            EventContent, Expression, ExpressionValue, FunctionCall, FunctionDefinition,
-            GameDifficulty, ItemDataArgs, ItemDataDescriptionArgs, ItemDataIconArgs,
-            ItemDataMapIconArgs, ItemDataNameArgs, ItemDataPriceArgs, ItemOnArgs, LetArgs, Literal,
-            NoRandomPlacementArgs, Operation, PreplaceArgs, RandomFloatArgs, RandomIntegerArgs,
-            RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
-            RemoveSpiritLightArgs, SeparatedNonEmpty, SetConfigArgs, Snippet, Span, SpawnArgs,
-            StateArgs, TagsArg, Trigger, TriggerBinding, UberIdentifier, UberIdentifierName,
-            UberIdentifierNumeric, UberStateType,
+            EventContent, EventTrigger, Expression, ExpressionValue, FunctionCall,
+            FunctionDefinition, GameDifficulty, ItemDataArgs, ItemDataDescriptionArgs,
+            ItemDataIconArgs, ItemDataMapIconArgs, ItemDataNameArgs, ItemDataPriceArgs, ItemOnArgs,
+            LetArgs, Literal, NoRandomPlacementArgs, Operation, PreplaceArgs, RandomFloatArgs,
+            RandomIntegerArgs, RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs,
+            RemoveItemArgs, RemoveSpiritLightArgs, SeparatedNonEmpty, SetConfigArgs, Snippet, Span,
+            SpawnArgs, StateArgs, TagsArg, Trigger, TriggerBinding, UberIdentifier,
+            UberIdentifierName, UberIdentifierNumeric, UberStateType,
         },
         compile::FunctionIdentifier,
         types::Type,
@@ -760,11 +760,25 @@ impl ErrCompletion for Event<'_> {
 impl CompletionInSpan for Trigger<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
-            Trigger::ClientEvent(_) => None,
-            Trigger::Binding(change, binding) => {
+            Trigger::Client(_) => None,
+            Trigger::Event(trigger) => trigger.completion(index, cache),
+        }
+    }
+}
+
+impl ErrCompletion for Trigger<'_> {
+    fn err_completion(cache: &CacheValues) -> Vec<CompletionItem> {
+        trigger_completion(cache)
+    }
+}
+
+impl Completion for EventTrigger<'_> {
+    fn completion(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
+        match self {
+            EventTrigger::Binding(change, binding) => {
                 binding.span_checked_completion((change, binding).span(), index, cache)
             }
-            Trigger::Condition(condition) => {
+            EventTrigger::Condition(condition) => {
                 let mut completion = condition.completion(index, cache).unwrap_or_default();
 
                 // If we are returning identifier completions, add relevant non expression completions
@@ -775,12 +789,6 @@ impl CompletionInSpan for Trigger<'_> {
                 Some(completion)
             }
         }
-    }
-}
-
-impl ErrCompletion for Trigger<'_> {
-    fn err_completion(cache: &CacheValues) -> Vec<CompletionItem> {
-        trigger_completion(cache)
     }
 }
 

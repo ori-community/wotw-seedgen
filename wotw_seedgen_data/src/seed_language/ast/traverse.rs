@@ -10,9 +10,9 @@ use crate::seed_language::ast::{
     CommandIf, CommandOnlySimulation, CommandRepeat, ConfigArgs, ConfigBooleanArgs,
     ConfigFloatArgs, ConfigFloatRangeArgs, ConfigIntegerArgs, ConfigIntegerRangeArgs,
     ConfigRangeArgs, Content, CountInAreaArgs, CountInAreaBinding, DifficultyConfirmationArgs,
-    DifficultyLabelArgs, DifficultyVisibleArgs, Event, EventContent, ExportArgs, Expression,
-    ExpressionValue, FunctionCall, FunctionDefinition, IncludeArgs, IncludeIconArgs, ItemDataArgs,
-    ItemDataDescriptionArgs, ItemDataIconArgs, ItemDataMapIconArgs, ItemDataNameArgs,
+    DifficultyLabelArgs, DifficultyVisibleArgs, Event, EventContent, EventTrigger, ExportArgs,
+    Expression, ExpressionValue, FunctionCall, FunctionDefinition, IncludeArgs, IncludeIconArgs,
+    ItemDataArgs, ItemDataDescriptionArgs, ItemDataIconArgs, ItemDataMapIconArgs, ItemDataNameArgs,
     ItemDataPriceArgs, ItemOnArgs, LetArgs, Literal, NoRandomPlacementArgs, Operation,
     PreplaceArgs, RandomBooleanArgs, RandomFloatArgs, RandomFromPoolArgs, RandomIntegerArgs,
     RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
@@ -235,9 +235,15 @@ impl<H: Handler> Traverse<H> for Event<'_> {
 impl<H: Handler> Traverse<H> for Trigger<'_> {
     fn traverse(&self, handler: &mut H) {
         match self {
-            Self::ClientEvent(client_event) => {
-                handler.constant(&client_event.span);
-            }
+            Self::Client(client_event) => handler.constant(&client_event.span),
+            Self::Event(trigger) => trigger.traverse(handler),
+        }
+    }
+}
+
+impl<H: Handler> Traverse<H> for EventTrigger<'_> {
+    fn traverse(&self, handler: &mut H) {
+        match self {
             Self::Binding(keyword, binding) => {
                 handler.keyword(&keyword.span);
                 binding.traverse(handler);

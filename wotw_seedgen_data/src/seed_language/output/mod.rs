@@ -17,7 +17,9 @@ pub use contained_uber_identifiers::{
     ShopBooleanWrite, ShopBooleanWriteOwned, ShopWrite, UberStateWrite, UberStateWriteGeneric,
     UberStateWriteOwned, Write, WriteCommand, WriteCommandOwned, WriteExtra,
 };
-pub use event::{ClientEvent, Event, Trigger, TriggerCondition};
+pub use event::{
+    ClientEvent, ClientEvents, Events, Trigger, TriggerCondition, TriggerEvent, TriggerEvents,
+};
 pub use intermediate::{Constant, Literal, Reference, VariableValue};
 pub(crate) use item_metadata::ItemMetadataEntry;
 pub use item_metadata::{ItemMetadata, ItemMetadataRef};
@@ -25,14 +27,14 @@ pub use operation::{
     ArithmeticOperator, Comparator, Concatenator, EqualityComparator, ExecuteOperator,
     LogicOperator, Operation,
 };
-pub use postprocess::{postprocess, PlaceholderMap, UniversePostprocessor};
+pub use postprocess::{postprocess, PlaceholderMap};
 use serde_with::skip_serializing_none;
 use utoipa::ToSchema;
 
-use crate::{Area, Icon, Position, UberIdentifier};
-use rustc_hash::{FxBuildHasher, FxHashMap, FxHashSet};
+use crate::{Area, Icon, Position};
+use rustc_hash::{FxHashMap, FxHashSet};
 use serde::{Deserialize, Serialize};
-use std::{hash::Hash, ops::Range};
+use std::hash::Hash;
 
 // TODO check all the public derives
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -57,9 +59,7 @@ impl<'log> IntermediateOutput<'log> {
     }
 
     pub fn purge_only_simulation(&mut self) {
-        for range in self.modifiers.only_simulation_events.drain(..).rev() {
-            self.commands.events.drain(range);
-        }
+        self.commands.events.purge_only_simulation();
     }
 }
 
@@ -99,58 +99,15 @@ impl Default for GameDifficultyConfig {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CommandsOutput {
-    events: Vec<Event>,
+    pub events: Events,
     pub lookup: Vec<CommandVoid>,
-    trigger_map: FxHashMap<UberIdentifier, Vec<usize>>,
 }
 
 impl CommandsOutput {
     pub const NONE: Self = Self {
-        events: Vec::new(),
+        events: Events::NONE,
         lookup: Vec::new(),
-        trigger_map: FxHashMap::with_hasher(FxBuildHasher),
     };
-
-    pub fn events(&self) -> &Vec<Event> {
-        &self.events
-    }
-
-    pub fn events_mut(&mut self) -> &mut [Event] {
-        &mut self.events
-    }
-
-    pub fn push_event(&mut self, event: Event) {
-        for read in event.trigger.contained_reads() {
-            self.trigger_map
-                .entry(read)
-                .or_default()
-                .push(self.events.len());
-        }
-
-        self.events.push(event);
-    }
-
-    pub fn push_event_without_registering_trigger(&mut self, event: Event) {
-        self.events.push(event);
-    }
-
-    pub fn extend_events<I: IntoIterator<Item = Event>>(&mut self, iter: I) {
-        self.events.extend(
-            iter.into_iter()
-                .zip(self.events.len()..)
-                .map(|(event, index)| {
-                    for read in event.trigger.contained_reads() {
-                        self.trigger_map.entry(read).or_default().push(index);
-                    }
-
-                    event
-                }),
-        );
-    }
-
-    pub fn into_inner(self) -> (Vec<Event>, Vec<CommandVoid>) {
-        (self.events, self.lookup)
-    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -161,7 +118,6 @@ pub struct GenerationModifiers<'log> {
     pub removed_locations: FxHashSet<CommandBoolean>,
     pub random_placement_slots: FxHashMap<CommandBoolean, u32>,
     pub logical_state_sets: FxHashSet<String>,
-    pub only_simulation_events: Vec<Range<usize>>,
     pub area_preplacements: Vec<(CommandVoid, Area)>,
     pub world_preplacements: Vec<CommandVoid>,
 }

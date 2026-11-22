@@ -4,10 +4,10 @@ use super::{Compile, ExportedValue, SnippetCompiler};
 use crate::{
     assets::UberStateAlias,
     seed_language::{
-        ast::{self, get_command_arg, UberStateType},
-        compile::{self, error::type_error, ids::IdMap, FunctionSignature},
+        ast::{self, get_command_arg, ClientEvent, UberStateType},
+        compile::{error::type_error, ids::IdMap, FunctionSignature},
         output::{
-            CommandBoolean, CommandVoid, Event, GameDifficultyConfig, ItemMetadataEntry, Literal,
+            CommandBoolean, CommandVoid, GameDifficultyConfig, ItemMetadataEntry, Literal,
             StringOrPlaceholder, VariableValue,
         },
         types::Type,
@@ -16,7 +16,7 @@ use crate::{
 };
 use ordered_float::OrderedFloat;
 use rand::RngExt;
-use std::{fmt::Display, iter, mem, ops::Range, str::FromStr};
+use std::{fmt::Display, iter, ops::Range, str::FromStr};
 use wotw_seedgen_parse::{Error, Identifier, Span, SpanEnd, SpanStart, Spanned, SpannedOption};
 
 impl<'source> Compile<'source> for ast::Command<'source> {
@@ -346,27 +346,7 @@ impl<'source> Compile<'source> for ast::AugmentFunArgs<'source> {
         let Some(action) = action else { return };
 
         let function = &mut compiler.global.output.commands.lookup[function.index];
-
-        match (function, action) {
-            (CommandVoid::Multi { commands }, CommandVoid::Multi { commands: mut more }) => {
-                commands.append(&mut more);
-            }
-            (CommandVoid::Multi { commands }, action) => commands.push(action),
-            (function, CommandVoid::Multi { mut commands }) => {
-                let head = mem::replace(function, compile::empty());
-
-                commands.insert(0, head);
-
-                *function = CommandVoid::Multi { commands };
-            }
-            (function, action) => {
-                let head = mem::replace(function, compile::empty());
-
-                let commands = vec![head, action];
-
-                *function = CommandVoid::Multi { commands };
-            }
-        }
+        function.append(action);
     }
 }
 
@@ -782,11 +762,8 @@ impl<'source> Compile<'source> for ast::TimerArgs<'source> {
         };
         let timer = float_uber_state(compiler, timer_identifier.data.0, timer_identifier.span);
 
-        compiler
-            .global
-            .output
-            .commands
-            .push_event(Event::on_spawn(CommandVoid::DefineTimer { toggle, timer }));
+        compiler.global.output.commands.events[ClientEvent::Spawn]
+            .push(CommandVoid::DefineTimer { toggle, timer });
 
         compiler.define_variable(
             self.toggle_identifier.data,
@@ -1229,16 +1206,13 @@ impl<'source> Compile<'source> for ast::CommandOnlySimulation<'source> {
     type Output = ();
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
-        let only_simulation_events_start = compiler.global.output.commands.events().len();
+        let events = &mut compiler.global.output.commands.events;
+        events.start_only_simulation();
 
         self.0.compile(compiler);
 
-        compiler
-            .global
-            .output
-            .modifiers
-            .only_simulation_events
-            .push(only_simulation_events_start..compiler.global.output.commands.events().len());
+        let events = &mut compiler.global.output.commands.events;
+        events.end_only_simulation();
     }
 }
 
@@ -1311,14 +1285,26 @@ impl<'source> Compile<'source> for ast::ItemOnArgs<'source> {
     type Output = ();
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
-        if let Some(trigger) =
-            get_command_arg(self.trigger).and_then(|trigger| trigger.compile(compiler))
-        {
-            compiler.define_variable(
-                self.identifier.data,
-                Literal::String(StringOrPlaceholder::ItemOnPlaceholder(Box::new(trigger))),
-            );
-        }
+        let Some(trigger) = get_command_arg(self.trigger) else {
+            return;
+        };
+
+        let ast::Trigger::Event(trigger) = trigger else {
+            compiler.errors.push(Error::error(
+                "cannot use !item_on for client event".to_string(),
+                trigger.span(),
+            ));
+            return;
+        };
+
+        let Some(trigger) = trigger.compile(compiler) else {
+            return;
+        };
+
+        compiler.define_variable(
+            self.identifier.data,
+            Literal::String(StringOrPlaceholder::ItemOnPlaceholder(Box::new(trigger))),
+        );
     }
 }
 

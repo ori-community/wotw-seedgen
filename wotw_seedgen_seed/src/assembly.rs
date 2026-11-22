@@ -1,3 +1,4 @@
+use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use wotw_seedgen_data::{
     seed_language::output::{
@@ -12,7 +13,7 @@ use wotw_seedgen_data::{
 #[serde(rename_all = "camelCase")]
 pub struct Assembly {
     /// Events from generation and snippets
-    pub events: Vec<Event>,
+    pub events: Events,
     /// [`Command`]s that may be referenced from elsewhere by index
     ///
     /// Each index may store multiple [`Command`]s to execute
@@ -21,16 +22,21 @@ pub struct Assembly {
 
 // TODO maybe events should have a Vec<Command> instead of usize?
 /// The main event (:badumtsss:)
-///
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Events {
+    /// Specific client events that execute the command at the index
+    pub client: FxHashMap<ClientEvent, usize>,
+    /// Custom triggers
+    pub trigger: Vec<TriggerEvent>,
+}
+
 /// The Trigger defines when to execute the command at the index
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Event(pub Trigger, pub usize);
+pub struct TriggerEvent(pub Trigger, pub usize);
 
 /// Trigger for an [`Event`]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Trigger {
-    /// Specific client events
-    ClientEvent(ClientEvent),
     /// Trigger on every change to an UberIdentifier
     Binding(UberIdentifier),
     /// Index into `command_lookup`
@@ -141,7 +147,7 @@ pub enum Command {
     StringLength,
     /// Check whether String Memory 0 contains String Memory 1
     StringContains,
-    /// Until the next reload, on every tick where `toggle` is `true` increment `timer` by the delta time in seconds
+    /// On every tick where `toggle` is `true` increment `timer` by the delta time in seconds
     DefineTimer(
         /*toggle*/ UberIdentifier,
         /*timer*/ UberIdentifier,

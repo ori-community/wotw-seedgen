@@ -29,8 +29,8 @@ use wotw_seedgen_data::{
         compile::{self, ORIGIN_WORLD_STRING},
         output::{
             postprocess, ClientEvent, CommandBoolean, CommandString, CommandVoid, CommandsOutput,
-            Concatenator, ContainedWrites, ContainedWritesExt, Event, IntermediateOutput,
-            IntoConstant, Operation, Trigger, TriggerCondition,
+            Concatenator, ContainedWrites, ContainedWritesExt, Events, IntermediateOutput,
+            IntoConstant, Operation, Trigger, TriggerCondition, TriggerEvent,
         },
         simulate::{Simulate, Simulation},
     },
@@ -714,7 +714,7 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
                 );
 
                 self.push_command(
-                    Trigger::ClientEvent(ClientEvent::Spawn),
+                    |events, command| events.client[ClientEvent::Spawn].push(command),
                     command,
                     origin_world_index,
                     target_world_index,
@@ -819,7 +819,7 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
             mark_forced,
         );
 
-        self.push_command(
+        self.push_trigger_event(
             Trigger::pickup_trigger(pickup.uber_identifier, pickup.value),
             command,
             origin_world_index,
@@ -827,13 +827,30 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
         );
     }
 
-    fn push_command(
+    fn push_trigger_event(
         &mut self,
         trigger: Trigger,
         command: CommandVoid,
         origin_world_index: usize,
         target_world_index: usize,
     ) {
+        self.push_command(
+            push_trigger_event(trigger),
+            command,
+            origin_world_index,
+            target_world_index,
+        );
+    }
+
+    fn push_command<F>(
+        &mut self,
+        trigger: F,
+        command: CommandVoid,
+        origin_world_index: usize,
+        target_world_index: usize,
+    ) where
+        F: FnOnce(&mut Events, CommandVoid),
+    {
         if origin_world_index == target_world_index {
             self.worlds[origin_world_index].push_command(trigger, command);
         } else {
@@ -863,8 +880,8 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
                 value: "".into(),
             };
 
-            self.worlds[target_world_index].push_command(
-                Trigger::Binding(uber_identifier), // this is server synced and can't change to false
+            self.worlds[target_world_index].push_trigger_event(
+                Trigger::Binding(uber_identifier), // this is server synced and can't change to false,
                 CommandVoid::Multi {
                     commands: vec![set_command, command, unset_command],
                 },
@@ -1185,17 +1202,17 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
 
         let condition = CommandBoolean::pickup_condition(pickup.uber_identifier, pickup.value);
         let already_reached = self.world.simulate(&condition, &self.output.commands);
-
-        let mut trigger = Trigger::Condition(TriggerCondition::new(condition));
-
         if already_reached {
             command.simulate(&mut self.world, &self.output.commands);
-        } else {
-            self.world
-                .register_trigger(&mut trigger, self.output.commands.events().len());
         }
 
-        self.output.commands.push_event(Event { trigger, command });
+        let events = &mut self.output.commands.events.trigger;
+        let trigger = Trigger::Condition(TriggerCondition::new(condition));
+        let event_index = events.insert(TriggerEvent { trigger, command });
+        if !already_reached {
+            let trigger = &mut events.get_mut_without_registering()[event_index].trigger;
+            self.world.register_trigger(trigger, event_index);
+        }
     }
 
     fn update_reached(&mut self) {
@@ -1660,7 +1677,7 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
 
         self.write_placement_spoiler(pickup, &command, placement_spoiler);
 
-        self.push_command_with_simulation(
+        self.push_trigger_event_with_simulation(
             Trigger::pickup_trigger(pickup.uber_identifier, pickup.value),
             command,
             simulate,
@@ -1691,7 +1708,7 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
         self.place_with_simulation(pickup, command, placement_spoiler, |_, _, _| {});
     }
 
-    fn push_command_with_simulation<F>(
+    fn push_trigger_event_with_simulation<F>(
         &mut self,
         trigger: Trigger,
         command: CommandVoid,
@@ -1699,14 +1716,30 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
     ) where
         F: FnOnce(&CommandVoid, &mut World<'graph, 'settings, 'perf, 'log>, &CommandsOutput),
     {
-        simulate(&command, &mut self.world, &self.output.commands);
-
-        self.output
-            .commands
-            .push_event_without_registering_trigger(Event { trigger, command });
+        self.push_command_with_simulation(push_trigger_event(trigger), command, simulate);
     }
 
-    fn push_command(&mut self, trigger: Trigger, command: CommandVoid) {
+    fn push_trigger_event(&mut self, trigger: Trigger, command: CommandVoid) {
+        self.push_trigger_event_with_simulation(trigger, command, CommandVoid::simulate);
+    }
+
+    fn push_command_with_simulation<FT, FS>(
+        &mut self,
+        trigger: FT,
+        command: CommandVoid,
+        simulate: FS,
+    ) where
+        FT: FnOnce(&mut Events, CommandVoid),
+        FS: FnOnce(&CommandVoid, &mut World<'graph, 'settings, 'perf, 'log>, &CommandsOutput),
+    {
+        simulate(&command, &mut self.world, &self.output.commands);
+        trigger(&mut self.output.commands.events, command);
+    }
+
+    fn push_command<F>(&mut self, trigger: F, command: CommandVoid)
+    where
+        F: FnOnce(&mut Events, CommandVoid),
+    {
         self.push_command_with_simulation(trigger, command, CommandVoid::simulate);
     }
 
@@ -1801,5 +1834,11 @@ impl OrderingDistribution {
             1 => Ordering::Greater,
             _ => unreachable!(),
         }
+    }
+}
+
+fn push_trigger_event(trigger: Trigger) -> impl FnOnce(&mut Events, CommandVoid) {
+    move |events, command| {
+        events.trigger.insert(TriggerEvent { trigger, command });
     }
 }

@@ -119,7 +119,12 @@ pub struct Event<'source> {
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
 pub enum Trigger<'source> {
-    ClientEvent(Spanned<ClientEvent>),
+    Client(Spanned<ClientEvent>),
+    Event(EventTrigger<'source>),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
+pub enum EventTrigger<'source> {
     Binding(
         Spanned<Change>,
         Recoverable<TriggerBinding<'source>, RecoverSkipExpression>,

@@ -9,7 +9,7 @@ use wotw_seedgen_data::{
     assets::TEST_ASSETS,
     logic_language::output::{Enemy, Graph, RefillValue, Requirement},
     seed_language::{
-        output::CommandsOutput,
+        output::{CommandsOutput, TriggerEvents},
         simulate::{Simulation, Snapshot},
     },
     test_logger, Difficulty, Shard, Skill, WorldSettings, DEFAULT_SPAWN,
@@ -40,7 +40,7 @@ pub fn test_world<'graph, 'settings>(
         spawn,
         settings,
         TEST_ASSETS.uber_states.clone(),
-        &mut [],
+        &mut TriggerEvents::default(),
     )
 }
 

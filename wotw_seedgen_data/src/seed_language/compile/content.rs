@@ -2,7 +2,9 @@ use super::{Compile, SnippetCompiler};
 use crate::seed_language::{
     ast::{self, TriggerBinding},
     compile::error::type_error,
-    output::{Command, CommandVoid, Event, Literal, Trigger, TriggerCondition, VariableValue},
+    output::{
+        Command, CommandVoid, Literal, Trigger, TriggerCondition, TriggerEvent, VariableValue,
+    },
     types::Type,
 };
 use wotw_seedgen_parse::{Error, Span};
@@ -32,30 +34,37 @@ impl<'source> Compile<'source> for ast::Event<'source> {
     type Output = ();
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
-        let trigger = self.trigger.compile(compiler);
         let span = self.action.span();
-        let command = self.action.compile(compiler);
+        let command = self
+            .action
+            .compile(compiler)
+            .flatten()
+            .and_then(|command| command.expect_void(compiler, span));
 
-        if let Some(Some(command)) = command {
-            let command = command.expect_void(compiler, span);
-            if let (Some(command), Some(trigger)) = (command, trigger) {
-                compiler
-                    .global
-                    .output
-                    .commands
-                    .push_event(Event { trigger, command });
+        match self.trigger {
+            ast::Trigger::Client(client_event) => {
+                if let Some(command) = command {
+                    compiler.global.output.commands.events[client_event.data].push(command);
+                }
+            }
+            ast::Trigger::Event(event_trigger) => {
+                let trigger = event_trigger.compile(compiler);
+
+                if let (Some(trigger), Some(command)) = (trigger, command) {
+                    let events = &mut compiler.global.output.commands.events;
+                    events.trigger.insert(TriggerEvent { trigger, command });
+                }
             }
         }
     }
 }
 
-impl<'source> Compile<'source> for ast::Trigger<'source> {
+impl<'source> Compile<'source> for ast::EventTrigger<'source> {
     type Output = Option<Trigger>;
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
         match self {
-            ast::Trigger::ClientEvent(client) => Some(Trigger::ClientEvent(client.data)),
-            ast::Trigger::Binding(_, binding) => {
+            ast::EventTrigger::Binding(_, binding) => {
                 let binding = binding.value.into_option()?;
 
                 let span = binding.span();
@@ -109,7 +118,7 @@ impl<'source> Compile<'source> for ast::Trigger<'source> {
                     None
                 }
             }
-            ast::Trigger::Condition(expression) => expression
+            ast::EventTrigger::Condition(expression) => expression
                 .compile_into(compiler)
                 .map(TriggerCondition::new)
                 .map(Trigger::Condition),

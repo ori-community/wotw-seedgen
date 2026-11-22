@@ -6,12 +6,12 @@ use rustc_hash::FxHashMap;
 use crate::{
     assets::TEST_ASSETS,
     seed_language::{
-        ast::ClientEvent,
         compile::{clean_water, store_boolean},
         output::{
             postprocess::{count_in_area_message, postprocess},
-            CommandString, CommandVoid, CommandsOutput, Event, IntermediateOutput, ItemMetadata,
-            PlaceholderMap, StringOrPlaceholder, Trigger,
+            ClientEvents, CommandString, CommandVoid, CommandsOutput, Events, IntermediateOutput,
+            ItemMetadata, PlaceholderMap, StringOrPlaceholder, Trigger, TriggerEvent,
+            TriggerEvents,
         },
     },
     Area, UberIdentifier,
@@ -157,9 +157,12 @@ fn test_postprocess<const N: usize>(commands: [CommandsOutput; N]) -> Vec<Placeh
     )
 }
 
-fn test_output(events: Vec<Event>) -> CommandsOutput {
+fn test_output(events: Vec<TriggerEvent>) -> CommandsOutput {
     CommandsOutput {
-        events,
+        events: Events {
+            client: ClientEvents::default(),
+            trigger: TriggerEvents::from_vec_without_registering(events),
+        },
         lookup: vec![CommandVoid::Multi {
             commands: Vec::new(),
         }],
@@ -177,9 +180,9 @@ fn test_call_function() -> CommandVoid {
     }
 }
 
-fn placeholder_event(placeholder: StringOrPlaceholder) -> Event {
-    Event {
-        trigger: Trigger::ClientEvent(ClientEvent::Spawn),
+fn placeholder_event(placeholder: StringOrPlaceholder) -> TriggerEvent {
+    TriggerEvent {
+        trigger: Trigger::Binding(UberIdentifier::custom_boolean(0)),
         command: debug_log(placeholder),
     }
 }
@@ -190,22 +193,22 @@ fn debug_log<S: Into<CommandString>>(message: S) -> CommandVoid {
     }
 }
 
-fn on_marsh(command: CommandVoid) -> Event {
-    Event {
+fn on_marsh(command: CommandVoid) -> TriggerEvent {
+    TriggerEvent {
         trigger: MARSH_TRIGGER.clone(),
         command,
     }
 }
 
-fn on_multiworld(command: CommandVoid) -> Event {
-    Event {
+fn on_multiworld(command: CommandVoid) -> TriggerEvent {
+    TriggerEvent {
         trigger: Trigger::multiworld(0),
         command,
     }
 }
 
-fn on_marsh_multiworld() -> Event {
-    Event {
+fn on_marsh_multiworld() -> TriggerEvent {
+    TriggerEvent {
         trigger: MARSH_TRIGGER.clone(),
         command: store_boolean(UberIdentifier::multiworld(0), true),
     }
