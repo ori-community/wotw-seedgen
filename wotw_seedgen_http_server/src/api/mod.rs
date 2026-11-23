@@ -258,7 +258,7 @@ impl<'de> Deserialize<'de> for Hash {
     {
         <&str>::deserialize(deserializer)?
             .parse()
-            .map_err(|err| D::Error::custom(err))
+            .map_err(D::Error::custom)
     }
 }
 

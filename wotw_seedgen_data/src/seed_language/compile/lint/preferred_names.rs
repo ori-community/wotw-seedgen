@@ -91,12 +91,12 @@ impl<'u> PreferredNames<'u> {
         Some(&alias.name)
     }
 
-    fn push_fix(&mut self, span: &Range<usize>, content: &String) {
+    fn push_fix(&mut self, span: &Range<usize>, content: &str) {
         if let Some(fixes) = &mut self.fixes {
             fixes.push(Fix {
                 kind: FixKind::PreferredName,
                 span: span.clone(),
-                content: content.clone(),
+                content: content.to_string(),
             });
         }
     }

@@ -1248,7 +1248,7 @@ impl<'source> Compile<'source> for ast::PreplaceArgs<'source> {
                 .modifiers
                 .world_preplacements
                 .push(item),
-            Some(None) => return,
+            Some(None) => (),
             Some(Some(area)) => compiler
                 .global
                 .output

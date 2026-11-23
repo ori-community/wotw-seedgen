@@ -288,11 +288,10 @@ impl PathKind {
             "paths.wotwl" => {
                 return is_in_dirs(path, file_access.logic_dirs()).then_some(Self::Paths)
             }
-            "uber_state_dump.json" => {
-                if is_in_dirs(path, file_access.uber_state_dump_paths()) {
+            "uber_state_dump.json"
+                if is_in_dirs(path, file_access.uber_state_dump_paths()) => {
                     return Some(Self::UberStateDump);
                 }
-            }
             _ => {}
         };
 

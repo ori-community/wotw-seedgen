@@ -43,7 +43,7 @@ where
                     },
                 }
             },
-            SpannedOption::None(span) => SpannedOption::None(span.clone()),
+            SpannedOption::None(span) => SpannedOption::None(*span),
         };
 
         if close.as_option().is_none() {

@@ -230,7 +230,7 @@ pub fn compare_location(a: &str, b: &str) -> Ordering {
         (Some(_), None) => Ordering::Less,
         (None, Some(_)) => Ordering::Greater,
         (Some((a_area, a_remaining)), Some((b_area, b_remaining))) => {
-            compare_area(&a_area, &b_area).then_with(|| a_remaining.cmp(b_remaining))
+            compare_area(a_area, b_area).then_with(|| a_remaining.cmp(b_remaining))
         }
     }
 }

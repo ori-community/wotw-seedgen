@@ -16,7 +16,7 @@ pub fn names_impl(input: syn::ItemEnum) -> Result<proc_macro::TokenStream> {
 
     let mut impls = TokenStream::default();
 
-    for meta in find_attributes(&attrs, "names")? {
+    for meta in find_attributes(attrs, "names")? {
         let syn::Meta::List(meta) = meta else {
             return Err(syn::Error::new_spanned(
                 meta,

@@ -197,10 +197,10 @@ impl<'world, 'graph, 'settings, 'perf, 'index, 'pool, 'output, 'log>
 
     fn postprocess(&mut self) {
         filter_placement_locations(
-            &self.world,
-            &self.log_index,
+            self.world,
+            self.log_index,
             &mut self.spawn_output.total_reach,
-            &self.output,
+            self.output,
             self.item_pool.log_capture,
         );
 
@@ -219,10 +219,10 @@ impl<'world, 'graph, 'settings, 'perf, 'index, 'pool, 'output, 'log>
             != self.world.settings.difficulty.expected_unreachable();
 
         filter_placement_locations(
-            &self.world,
-            &self.log_index,
+            self.world,
+            self.log_index,
             &mut self.spawn_output.unreachable,
-            &self.output,
+            self.output,
             self.item_pool.log_capture,
         );
 
@@ -415,10 +415,10 @@ impl Iterator for FullyRandomSpawnGenerator<'_> {
     }
 }
 
-fn filter_placement_locations<'a>(
+fn filter_placement_locations(
     world: &World,
     log_index: &str,
-    placement_locations: &mut Vec<&'a PickupsEntry>,
+    placement_locations: &mut Vec<&PickupsEntry>,
     output: &IntermediateOutput,
     log_capture: &LogCapture,
 ) {

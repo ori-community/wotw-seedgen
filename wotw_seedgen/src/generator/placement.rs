@@ -529,7 +529,7 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
             let mut non_shop_placements_remaining = origin_world.non_shop_placements_remaining();
 
             let needs_random_placement = origin_world.reserve_placeholders();
-            any_placed |= needs_random_placement.len() > 0;
+            any_placed |= !needs_random_placement.is_empty();
 
             for pickup in needs_random_placement {
                 if pickup.uber_identifier.is_shop() {

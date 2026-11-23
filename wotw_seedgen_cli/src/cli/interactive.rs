@@ -383,7 +383,7 @@ fn select_game_difficulties(
             .with_prompt(format!(
                 "{prefix}Choose which in-game difficulties the seed should support"
             ))
-            .items(&[
+            .items([
                 "Easy",
                 "Normal",
                 "Hard",
@@ -692,7 +692,7 @@ fn choose_snippet_config_value(
 fn select_boolean(prompt: String, default: bool) -> dialoguer::Result<String> {
     Ok(Select::new()
         .with_prompt(prompt)
-        .items(&[true, false])
+        .items([true, false])
         .default(usize::from(default))
         .interact_opt()?
         .map(|choice| (choice == 0).to_string())

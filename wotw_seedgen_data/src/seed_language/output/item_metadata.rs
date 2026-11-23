@@ -107,7 +107,7 @@ impl ItemMetadataRef<'_, '_, '_> {
                 None => {
                     let code = self.command.to_string();
                     warn!(logger: self.log_capture, "unable to find readable log name for {code}\n{stack}", stack = std::backtrace::Backtrace::force_capture());
-                    code.into()
+                    code
                 }
                 Some(common_item) => {
                     let name = common_item.log_name().to_string();
@@ -209,7 +209,7 @@ impl ItemMetadataRef<'_, '_, '_> {
     /// Map Icon used in the spoiler map
     pub fn map_icon(&self) -> Option<MapIcon> {
         trace!(logger: self.log_capture, "searching map icon for {}", self.command);
-        let map_icon = self.entry?.map_icon.clone()?;
+        let map_icon = self.entry?.map_icon?;
         trace!(logger: self.log_capture, "found map icon from item data: {map_icon}");
         Some(map_icon)
     }

@@ -553,7 +553,7 @@ impl<'graph> World<'graph, '_, '_, '_> {
                     connection_index.display(self.graph)
                 );
 
-                &orb_variants
+                orb_variants
             }
         }
     }

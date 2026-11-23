@@ -689,15 +689,15 @@ impl GameDifficulties {
     }
 
     fn any_enabled(&self) -> bool {
-        match self {
+        !matches!(
+            self,
             Self {
                 easy: false,
                 normal: false,
                 hard: false,
                 ..
-            } => false,
-            _ => true,
-        }
+            }
+        )
     }
 
     fn write_output(&self, settings: &mut GameDifficultyConfigs) {
