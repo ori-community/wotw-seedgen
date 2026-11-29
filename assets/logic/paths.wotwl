@@ -15776,11 +15776,7 @@ anchor LowerWastes.TokkCentralTP at 1965, -3890:  # At Tokk, above the central t
     unsafe: Burrow
   # despawns
   # conn Tokk:
-  #   moki:
-  #     DoubleJump OR Burrow OR Launch
-  #     Bash, Grenade=1
-  #   gorlek: Sword OR Hammer
-  #   kii: Spear=1 OR Flash=1 OR Sentry=1
+  #   moki: free
 
 anchor LowerWastes.CentralTP at 1992, -3902:  # Location of the east teleporter
   refill Full
@@ -15806,28 +15802,6 @@ region UpperWastes:
 anchor UpperWastes.KeystoneRoom at 1900, -3831:  # Autosave underneath keystone door
   refill Checkpoint
 
-  state Wastes.KeystoneDoor:
-    moki, Keystone=2:
-      Burrow, Bash, DoubleJump OR Dash OR Glide
-      Burrow, Combat=ShieldSlug, DoubleJump OR Dash OR Glide
-      Launch
-    gorlek, Keystone=2:
-      Burrow, DoubleJump OR Dash OR Glide OR Sword OR Hammer  # can either avoid or deal with the shield slug
-      SentryJump=2
-      Bash, Grenade=1, Burrow  # could be moki with some Combat requirement, the jump to the wooden platform might be hard for Moki
-    kii, Keystone=2:
-      Burrow, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      Bash, DoubleJump, TripleJump, Hammer OR Spear=1  # Bash the gorlek's projectile to reach the sand bag. tjump + upslash/spear from here
-    unsafe, Keystone=2:
-      Burrow
-      # Burrow, Bash  # Break the slug shell with gorlek's projectile
-      DoubleJump, TripleJump, Sword OR Hammer OR Damage=30  # tjump+upslash from right wall, tjump+dboost from left wall
-      Bash, DoubleJump, TripleJump  # bash the gorlek projectile then stupid wall jump you won't see how to do without debug renderer
-      # Bash, DoubleJump, TripleJump, Sword  # tjump + upslash, too precise for Kii. Redundant
-      Bash, SentryJump=1  # Remove the shell of the ShieldSlug and bash it twice to reach the pickup
-      Bash, DoubleJump, SentryJump=1  # Bash the gorlek's projectile
-      DoubleJump, TripleJump, Damage=30  # you can refresh your tjump on the ^ mark in the ceiling above the sandbag
-
   pickup Wastes.KSRoom.LowerKS:
     moki:
       Burrow, DoubleJump OR Dash OR Glide
@@ -15851,27 +15825,26 @@ anchor UpperWastes.KeystoneRoom at 1900, -3831:  # Autosave underneath keystone 
       DoubleJump, TripleJump, Damage=120
     unsafe, Burrow:
       Launch
+      AerialHammerJump OR AbilitySwap=5  # https://youtu.be/6uEwJxVP--k
+      Sword, Deflector, DoubleJump  # https://youtu.be/pbeYn1NFslw
       Bash, Dash OR DoubleJump
-      DoubleJump, TripleJump, Damage=36  # dboost between 1st and 2nd turrets then precise wall jump and take a dboost on the projectile to reach the sand platform
+      DoubleJump, TripleJump, Damage=30  # dboost between 1st and 2nd turrets then two precise wall jumps before and after the last turret 
       DoubleJump, Bash, SentryJump=1, Damage=30  # sjump in the spikes below the 3rd projectile
-      DoubleJump, TripleJump, Dash, Damage=6, Hammer OR Sword  # tjump + upslash, immediatly dash and start air combo. Precise tjump to get a walljump, dboost on the projectile in order to walk in the spikes above.
-  pickup Wastes.KSRoom.SL:
+      DoubleJump, TripleJump, Dash, Hammer OR Sword  # tjump + upslash, immediatly dash and start air combo. Two precise wall jumps before and after the last turret
+  pickup Wastes.KSRoom.SL:  # Make sure it's not redundant wih paths going to UpperWastes.KeystoneDoor first
     moki:
       Burrow, DoubleJump OR Dash OR Glide
       DoubleJump, Bash, Grenade=1
-      Launch
     gorlek:
-      Burrow, Sword OR Hammer
       Combat=ShieldSlug, Bash, Grenade=1
       SentryJump=1
     kii:
-      Burrow, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
       Bash, Grenade=1 OR Sword OR Hammer OR Spear=1  # either bash grenade or break the slug's shell in order to bash it
       Bash, DoubleJump, TripleJump  # Bash the gorlek's projectile
       DoubleJump, TripleJump, Damage=30
     unsafe:
       Bash  # Break slug's shell with a gorlek's projectile
-      Burrow
+      AbilitySwap=2
       DoubleJump, TripleJump, Dash, Sword  # tjump+upslash+dash to climb the right wall
       SwordJump, TripleJump
 
@@ -15880,17 +15853,40 @@ anchor UpperWastes.KeystoneRoom at 1900, -3831:  # Autosave underneath keystone 
     gorlek: Burrow, Sword OR Hammer OR Damage=30
     kii: Burrow, Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
     unsafe: Burrow
-  conn UpperWastes.MissilePuzzleLeft:
-    moki, Wastes.KeystoneDoor, Burrow:
-      Bash, DoubleJump OR Dash OR Glide
-      Combat=ShieldSlug, DoubleJump OR Dash OR Glide
+  conn UpperWastes.KeystoneDoor:
+    moki:
+      Burrow, Bash, DoubleJump OR Dash OR Glide
+      Burrow, Combat=ShieldSlug, DoubleJump OR Dash OR Glide
       Launch
-    gorlek, Wastes.KeystoneDoor, Burrow:
-      DoubleJump OR Dash OR Glide OR Sword OR Hammer
-      Bash, Grenade=1  # could be moki with some Combat requirement, the jump to the wooden platform might be hard for Moki
-    kii, Wastes.KeystoneDoor, Burrow:
-      Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-    unsafe, Wastes.KeystoneDoor: Burrow
+    gorlek:
+      Burrow, DoubleJump OR Dash OR Glide OR Sword OR Hammer  # can either avoid or deal with the shield slug
+      SentryJump=2
+      Bash, Grenade=1, Burrow  # could be moki with some Combat requirement, the jump to the wooden platform might be hard for Moki
+    kii:
+      Burrow, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
+      Bash, DoubleJump, TripleJump, Hammer OR Spear=1  # Bash the gorlek's projectile to reach the sand bag. tjump + upslash/spear from here
+    unsafe:
+      Burrow OR AbilitySwap=3 OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump
+      # Burrow, Bash  # Break the slug shell with gorlek's projectile
+      DoubleJump, TripleJump, Sword OR Hammer OR Damage=30  # tjump+upslash from right wall, tjump+dboost from left wall
+      Bash, DoubleJump, TripleJump  # bash the gorlek projectile then stupid wall jump you won't see how to do without debug renderer
+      # Bash, DoubleJump, TripleJump, Sword  # tjump + upslash, too precise for Kii. Redundant
+      Bash, SentryJump=1  # Remove the shell of the ShieldSlug and bash it twice to reach the pickup
+      Bash, DoubleJump, SentryJump=1  # Bash the gorlek's projectile
+      DoubleJump, TripleJump, Damage=30  # you can refresh your tjump on the ^ mark in the ceiling above the sandbag
+
+anchor UpperWastes.KeystoneDoor at 1899, -3795:  # left of the keystone door
+  refill Checkpoint
+
+  state Wastes.KeystoneDoor:
+    moki: Keystone=2
+
+  pickup Wastes.KSRoom.SL:
+    moki: free
+
+  conn UpperWastes.MissilePuzzleLeft:
+    moki: Wastes.KeystoneDoor, Burrow
+  conn UpperWastes.KeystoneRoom: free
 
 anchor UpperWastes.MissilePuzzleLeft at 1937, -3794:  # Immediately to the right of the sand after the keystone door
   refill Checkpoint
@@ -15912,16 +15908,15 @@ anchor UpperWastes.MissilePuzzleLeft at 1937, -3794:  # Immediately to the right
       Burrow, Bash
       Burrow, DoubleJump, TripleJump, Hammer OR Spear=1
     unsafe:
+      Burrow  # fake burrow
       Burrow, DoubleJump, Sword  # pogo the torpedo
       SentryJump=1
       Bash, DoubleJump, TripleJump  # Lure the miner on higher ground to the left
       Bash, GlideJump  # Bash-Glidejump directly from beneath the miner. Bash it once before to avoid dboost.
   pickup Wastes.MissilePuzzles.EntranceSL:
     moki: Burrow
-  pickup Wastes.KSRoom.SL:
-    moki: Wastes.KeystoneDoor, Burrow
 
-  conn UpperWastes.KeystoneRoom:
+  conn UpperWastes.KeystoneDoor:
     moki: Wastes.KeystoneDoor, Burrow
   conn UpperWastes.MissilePuzzleMiddle:
     moki: Burrow
@@ -15929,12 +15924,18 @@ anchor UpperWastes.MissilePuzzleLeft at 1937, -3794:  # Immediately to the right
 anchor UpperWastes.MissilePuzzleMiddle at 2005, -3802:  # On top of the sand beneath the lever
   refill Checkpoint:
     gorlek: Burrow, Bash OR Damage=14
-    unsafe: Burrow, Dash OR Launch
+    unsafe: Burrow  # TP to avoid the explosion
+  refill Energy=3:  # not in vision unless you hold up / go toward the lever
+    unsafe:
+      Bash OR GrenadeJump OR BlazeSwap=1 OR FlashSwap OR Launch OR Burrow:  # burrow is a fake burrow
+        BreakCrystal
+      Bow=1 OR Grenade=1 OR Spear=1 OR Shuriken=1 OR Sentry=1 OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump
+      Burrow, Blaze=1
 
   state Wastes.MissilePuzzles.LeverDoor:
     moki: Burrow, Bash
     gorlek: Burrow, Damage=14  # take the hit
-    unsafe: Burrow, Dash OR Launch  # Dash/Launch to avoid the explosion.
+    unsafe: Burrow  # TP to avoid the explosion.
 
   pickup Wastes.MissilePuzzles.PurpleWallSL:
     moki: Combat=MaceMiner, Burrow, Bash
@@ -15991,7 +15992,9 @@ anchor UpperWastes.SpinLasers at 2037, -3751:  # checkpoint before the laser spi
       Bash  # Bash the Mantis to reach the wall under the pickup, then get a weird boost on the wall after bashing the mantis a second time
       Burrow, Sword OR Shuriken=3  # https://youtu.be/azMV5hyv64M
       # Burrow, Sword, Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
-      SentryJump=1
+      SentryJump=1 OR AbilitySwap=3 OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump
+      BlazeSwap=2 OR SentrySwap=2:
+        DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel OR PauseFloat OR Flap
 
   conn UpperWastes.MissilePuzzleRight:
     moki: Burrow, DoubleJump OR Launch
@@ -16026,7 +16029,7 @@ anchor UpperWastes.RuinsApproach at 2002, -3698:  # checkpoint after the laser s
   conn UpperWastes.SpinLasers:
     moki: Burrow
 
-anchor UpperWastes.Teleporter at 2044, -3679:  # Left of the teleporter, on top of the sand
+anchor UpperWastes.Teleporter at 2044, -3679:  # At the teleporter
   refill Full
 
   # state NonGladesTeleporter: free  # the associated path got fixed in rando
@@ -16043,6 +16046,7 @@ anchor UpperWastes.Teleporter at 2044, -3679:  # Left of the teleporter, on top 
       Bash, Grenade=1, DoubleJump, Glide OR Sword OR Sentry=2 OR Damage=30  # Use grenade on the left of the sandpot
       Bash, Grenade=2, DoubleJump
     unsafe:
+      AbilitySwap=3
       SentryJump=1, Damage=30, DoubleJump  # dboost in the spikes and sjump to the seed (use djump+upslash as well), sjump again to reach the lantern, djump on the sand ball, djump on the wall above and djump + use weapon to air stall to the pickup
       Bash, Grenade=1, DoubleJump, Shuriken=1
   pickup Wastes.OutsideRuins.Ore:  # Most paths here would be redundant with the connection upwards. Paths to WallOre which can't reach the ruins not considered for moki/gorlek
@@ -16061,6 +16065,8 @@ anchor UpperWastes.Teleporter at 2044, -3679:  # Left of the teleporter, on top 
       Bash, Damage=30, Grenade=3, DoubleJump  # 1.a + 2.b
       Bash, Grenade=3, DoubleJump, Glide OR Sentry=2  # 1.b + 2.b
       Bash, Grenade=4, DoubleJump  # 1.b (bashnade near the spikes) + 2.b
+    unsafe:
+      AbilitySwap=8  # 3 to get to the seed + 1 to get on the sandball + 2 to get on the the upper platform + 2 to reach the wall
 
   conn Teleporters: free
   conn UpperWastes.OutsideRuins:
@@ -16108,6 +16114,8 @@ anchor UpperWastes.Teleporter at 2044, -3679:  # Left of the teleporter, on top 
       Bash, Grenade=3, DoubleJump, Glide  # 1.b + 2.b + 3.b (but you can avoid the dboost with glide)
       Bash, Grenade=4, DoubleJump, Damage=30  # 1.b (bashnade near the spikes) + 2.b + 3.b
     unsafe:
+      AbilitySwap=8  # 3 to the seed + 1 to reach the sandball + 3 to reach the platform above the bashable plant + 2 to reach the top
+      AerialHammerJump OR GlideHammerJump
       Bash, Grenade=1, DoubleJump, Glide OR Sword OR Shuriken=1 OR Sentry=2 OR Damage=30
       Bash, Grenade=2, DoubleJump, Spear=2 OR Shuriken=2 OR Flash=2 OR Sentry=2
       Bash, SentryJump=2, Damage=30, DoubleJump  # dboost in the spikes and sjump to the seed (use djump+upslash as well), sjump again to reach the lantern, djump on the sand ball, djump on the wall above and djump + use weapon to air stall to the pickup
@@ -16163,7 +16171,11 @@ anchor UpperWastes.OutsideRuins at 2014, -3609:  # Just outside the door
       Bash, Grenade=2
       Burrow, DoubleJump OR Sentry=3
       Damage=30, DoubleJump
-    unsafe: Wavedash  # off the life plant
+    unsafe:
+      Dash  # Coyote dash above the spikes then walljump to reset your dash
+      # Wavedash  # off the life plant
+      AbilitySwap=2  # jump in the friendly spikes near the sandball climb onto it and swap from there
+      DoubleJump
 
   conn UpperWastes.Teleporter:
     moki: Burrow OR Launch OR Bash
