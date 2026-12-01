@@ -15063,25 +15063,27 @@ anchor LowerWastes.FeedingGroundsTP at 1456, -3997:  # At the Western Wastes TP
       DoubleJump, Glide, Grapple
       DoubleJump, Bash, Grenade=1, Grapple
       Launch
-    gorlek, Burrow, World.SeirSkill:  # these are paths that rely on the wind, which you don't have if you remove the killplane
-      Grapple, Glide
-      DoubleJump, TripleJump, Glide
-      Bash, Grenade=1, Dash, Glide
-    gorlek, Burrow, RemoveKillPlane OR World.SeirSkill:  # these paths work no matter whether you actually have Seir or just removed the killplane
-      Launch
-      SentryJump=1, Grapple
-      SentryJump=1, DoubleJump, TripleJump
-      Bash, Grenade=1, Grapple
-      Bash, Grenade=1, DoubleJump, TripleJump
-      Bash, Grenade=2, Dash
-    kii, Burrow, World.SeirSkill:  # these are paths that rely on the wind, which you don't have if you remove the killplane
-      Glide, Dash, DoubleJump, Sword OR Hammer
-      Glide, DoubleJump, Hammer, Shuriken=1 OR Flash=1 OR Sentry=1
-      Glide, Bash, Grenade=1, DoubleJump
-    kii, Burrow, RemoveKillPlane OR World.SeirSkill:  # these paths work no matter whether you actually have Seir or just removed the killplane
-      Bash, Grenade=1, Dash, DoubleJump, Sword OR Hammer
-      Bash, Grenade=1, DoubleJump, Hammer, Shuriken=1 OR Flash=1 OR Sentry=1
-      Bash, Grenade=2, DoubleJump
+    gorlek, Burrow:
+      World.SeirSkill:  # these are paths that rely on the wind, which you don't have if you remove the killplane
+        Grapple, Glide
+        DoubleJump, TripleJump, Glide
+        Bash, Grenade=1, Dash, Glide
+      RemoveKillPlane OR World.SeirSkill:  # these paths work no matter whether you actually have Seir or just removed the killplane
+        Launch
+        SentryJump=1, Grapple
+        SentryJump=1, DoubleJump, TripleJump
+        Bash, Grenade=1, Grapple
+        Bash, Grenade=1, DoubleJump, TripleJump
+        Bash, Grenade=2, Dash
+    kii, Burrow:
+      World.SeirSkill:  # these are paths that rely on the wind, which you don't have if you remove the killplane
+        Glide, Dash, DoubleJump, Sword OR Hammer
+        Glide, DoubleJump, Hammer, Shuriken=1 OR Flash=1 OR Sentry=1
+        Glide, Bash, Grenade=1, DoubleJump
+      RemoveKillPlane OR World.SeirSkill:  # these paths work no matter whether you actually have Seir or just removed the killplane
+        Bash, Grenade=1, Dash, DoubleJump, Sword OR Hammer
+        Bash, Grenade=1, DoubleJump, Hammer, Shuriken=1 OR Flash=1 OR Sentry=1
+        Bash, Grenade=2, DoubleJump
     unsafe, Burrow:
       Launch  # https://youtu.be/LfS3K1D8UU8
       World.SeirSkill:
