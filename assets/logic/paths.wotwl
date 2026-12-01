@@ -15082,11 +15082,13 @@ anchor LowerWastes.FeedingGroundsTP at 1456, -3997:  # At the Western Wastes TP
       Bash, Grenade=1, Dash, DoubleJump, Sword OR Hammer
       Bash, Grenade=1, DoubleJump, Hammer, Shuriken=1 OR Flash=1 OR Sentry=1
       Bash, Grenade=2, DoubleJump
-    unsafe, World.SeirSkill:
-      Burrow, DoubleJump, TripleJump  # deemed too precise
-      Burrow, HammerSJump=1, DoubleJump, Dash, Hammer  # Pretty tight
-      Burrow, SentryJump=2, DoubleJump, TripleJump OR Dash OR Glide  # moving SentryJump
-      Burrow, SentryJump=2, Dash OR Glide  # moving SentryJump
+    unsafe, Burrow:
+      Launch  # https://youtu.be/LfS3K1D8UU8
+      World.SeirSkill:
+        DoubleJump, TripleJump  # deemed too precise
+        HammerSJump=1, DoubleJump, Dash, Hammer  # Pretty tight
+        SentryJump=2, DoubleJump, TripleJump OR Dash OR Glide  # moving SentryJump
+        SentryJump=2, Dash OR Glide  # moving SentryJump
 
 anchor LowerWastes.AboveFeedingGroundsTP at 1509, -3987:  # On the ledge up-right of the teleporter
   refill Checkpoint
