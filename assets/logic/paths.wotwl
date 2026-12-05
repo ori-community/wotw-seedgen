@@ -3061,7 +3061,7 @@ anchor WestHollow.SubmergedPlatform at -215, -4288:  # the platform below Hollow
       GlideJump, WestHollow.UpperTongueExtended OR DoubleJump OR Hammer OR Spear=1  # If the tongue is retracted, start from WestHollow.RockPuzzle (but that anchor states that every fully drained path should originate from here so keeping this path at that anchor instead)
     unsafe, Hollow.DrainWater.Gone:
       DoubleJump, Spear=1 OR Sword
-      GlideHammerJump OR FlashSwap OR BlazeSwap=1 OR SentrySwap=1  # land on the narrow ledge next to the spikes
+      GlideHammerJump OR AbilitySwap=1  # land on the narrow ledge next to the spikes
       WestHollow.UpperTongueExtended, Dash OR Sword OR Hammer OR Spear=1 OR Flash=1 OR Sentry=1
       WestHollow.UpperTongueRetracted, GrenadeJump  # Also works with both tongues extended but since both paths would simplify as Bow=2, GrenadeJump they are redundant despite using different states
       Bash, Grenade=1  # If upper tongue is retracted, just bashnade. If both tongue are extended, jump on the lower one, bashnade to the upper tongue then use friendly spikes. If lower tongue is retracted, you can bashnade from WestHollow.AboveJumppad to reach the upper tongue.
@@ -3768,7 +3768,7 @@ anchor EastHollow.AfterBeetleFight at -27, -4233:  # At the breakable floor to B
     unsafe:
       DoubleJump  # can walljump on the ledge
       GlideJump, Sword OR Hammer OR Spear=1 OR Flash=1 OR Sentry=1
-      BlazeSwap=1 OR FlashSwap OR BlazeSwap=1
+      FlashSwap OR BlazeSwap=1
       CoyoteHammerJump OR WallHammerJump OR GrenadeJump
 
 # checkpoint at 21, -4220
@@ -9410,14 +9410,15 @@ anchor LowerReach.Entry at -390, -4025:  # Behind Baur
       DoubleJump, TripleJump, Dash
       SentryJump=1
     kii, Reach.Baur.Sneezed, Reach.BelowBaur.Floor:
-      Bash
+      Bash OR AerialHammerJump
       DoubleJump, TripleJump, Hammer OR Shuriken=1
       DoubleJump, TripleJump, Glide, Sword OR Sentry=1 OR Flash=1 OR Blaze=1 OR Spear=1
       DoubleJump, Dash, Hammer
     unsafe, Reach.Baur.Sneezed, Reach.BelowBaur.Floor:
       DoubleJump, TripleJump, Sword OR Sentry=1 OR Flash=1 OR Spear=1
       DoubleJump, Dash, Sword OR Shuriken=1 OR Sentry=1 OR Flash=1 OR Blaze=1 OR Spear=1
-      GrenadeJump
+      GrenadeJump OR AbilitySwap=2
+      GlideJump, DoubleJump OR Dash OR Sword OR Hammer OR Spear=2 OR Shuriken=1 OR Sentry=2 OR BlazeSwap=1 OR SentrySwap=1
 
   conn LowerReach.AboveEntry:
     moki:
@@ -9430,17 +9431,17 @@ anchor LowerReach.Entry at -390, -4025:  # Behind Baur
       SentryJump=1, DoubleJump OR Bash
     kii:
       Bash, Damage=20, Hammer OR Sentry=3
-    unsafe:
-      SentryJump=1
+    unsafe:  #  Check for redundancy with paths going to LowerReach.Icefall first
+      SentryJump=1 OR GlideHammerJump OR AbilitySwap=3
       # Bash, Damage=20, Sword OR Shuriken=2 OR Sentry=2 OR Flash=2
       Bash  # can be done damageless, but damage is likely. Keep jumping at the right wall until you go over it and bash the first latern at just the right angle to reach the second
       DoubleJump, TripleJump, Sentry=3, Damage=20  # https://youtu.be/EhC4SRe4UA0
       DoubleJump, TripleJump, Sword
-      AerialHammerJump, TripleJump OR Damage=20 OR CoyoteHammerJump OR WallHammerJump
-      GlideHammerJump
       GrenadeJump, DoubleJump
   conn LowerReach.Icefall:
-    unsafe: DoubleJump, TripleJump, Hammer  # climb the left wall. Yes this is horrible after doing the escape
+    unsafe:
+      AerialHammerJump
+      DoubleJump, TripleJump, Hammer  # climb the left wall. Yes this is horrible after doing the escape
   conn WestGlades.Upper:
     moki: Reach.Baur.Sneezed
 
@@ -9460,13 +9461,14 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
       LowerReach.ThawBaurFurnace, Hammer, Shuriken=1 OR Sentry=1 OR Flash=1
       LowerReach.ThawBaurFurnace, Glide, Shuriken=1 OR Sentry=1 OR Flash=1
     unsafe:
+      AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR GrenadeJump OR AbilitySwap=4
       # LowerReach.ThawBaurFurnace, Glide, Spear=1
-      LowerReach.ThawBaurFurnace, Hammer OR Glide OR Sentry=2
+      LowerReach.ThawBaurFurnace, Hammer OR Glide OR BlazeSwap=1 OR SentrySwap=1 OR GrenadeCancel OR PauseFloat
       Bash, Grenade=1, Glide OR Spear=2  # Use the plant as a platform
       SentryJump=1  # you actually want a weaker jump to land on top of the plant, a strong one will send you sailing over it. Weapon stalls from there
       Bash, Sword OR Hammer OR DoubleJump OR Dash OR Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      DoubleJump, Dash  # https://youtu.be/r50czeV0Lvk?si=uod54HTQLrjVB-UU
-      DoubleJump, TripleJump  # https://youtu.be/_m78U6K8CTQ?si=oD4RAnE0rYhoCZjX
+      DoubleJump, Dash  # https://youtu.be/r50czeV0Lvk
+      DoubleJump, TripleJump  # https://youtu.be/_m78U6K8CTQ
       # DoubleJump, TripleJump, Damage=20  # be careful the slightly moving spike platform isn't at the top when going over
       # DoubleJump, TripleJump, Sword OR Hammer  # you first need to get on the plant on the left
       # Dash, DoubleJump, Damage=20, Hammer OR Sword  # djump+upslash+ dash in the spikes, grab the plant then djump + upslash to reach the left wall. Sword much harder, need to get a ramp
@@ -9485,6 +9487,7 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
       LowerReach.ThawBaurFurnace, Bash, Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1 OR Blaze=2 OR Spear=1
       LowerReach.ThawBaurFurnace, DoubleJump, Dash, Sword  # Either use the left wall or pogo the mortar
     unsafe:
+      AbilitySwap=3 OR AerialHammerJump OR GlideHammerJump
       SentryJump=1, DoubleJump  # sjump, climb the left wall then djump + up slash + weapon stall to reach the xp
       Bash  # jump repeatedly under the left side of the snaptrap to aggro the spitter. yes, really.
       DoubleJump, Dash  # From the left of the frozen tongue, dash ramp+doublejump+dash. Jump off the tongue asap, djump+dash. Climb the left wall then djump + dash
@@ -9503,7 +9506,10 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
       DoubleJump, Dash, Sword  # Either use the left wall or pogo the mortar
     unsafe:
       DoubleJump, TripleJump  # I hope you'll hate that path as much as I do so it can stay in unsafe for ever
+      AbilitySwap=6 OR AerialHammerJump
+      GlideHammerJump, Damage=20
       LowerReach.ThawBaurFurnace:
+        BlazeSwap=4 OR SentrySwap=4 OR GlideHammerJump
         DoubleJump, Dash OR Sword OR Hammer
         SentryJump=2, DoubleJump OR Damage=20  # First jump into the spikes near the shooter, can use lower jump to snaptrap - wall - weapon stall to spikes, then sentry up from spikes to the tongue plant
         SwordSJump=2  # Pogo the shooter to make it to the left wall, move a bit away from it then sjump+upslash to reach the tongue
@@ -9519,6 +9525,7 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
       Sword OR Hammer OR Shuriken=2 OR Sentry=2  # with hammer/sword: upslash before grabing the frozen tongue, jump out of it then weapon stall
     unsafe:
       Bash  # jump to aggro the spitter and catch high up on the frozen tongue, then jump off quickly
+      AbilitySwap=1 OR PauseFloat OR GrenadeJump
   conn LowerReach.Central:
     moki, Reach.AboveBaur.Lever:
       Bash, DoubleJump OR Dash OR Glide
@@ -9536,11 +9543,12 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
       Sword, Shuriken=1 OR Sentry=2 OR Damage=20
       Hammer, Damage=20, Shuriken=1
     unsafe, Reach.AboveBaur.Lever:
-      Bash, Sentry=1 OR Flash=1
+      AbilitySwap=2 OR GlideJump
+      Bash, Blaze=1 OR Flash=1 OR Sentry=1
       # Hammer, Damage=20, Spear=1 OR Blaze=1 OR Flash=1 OR Sentry=1
       Hammer, Damage=20
       Glide, Sword OR Sentry=1 OR Shuriken=1 OR Flash=1
-      Dash, Shuriken=1 OR Sentry=2 OR Damage=20  # Dash on the small wall from the branch where the lantern is attached, dash again then stall with sentry/shuriken
+      Dash  # Reset dash on the small wall from the branch where the lantern is attached
   conn LowerReach.Entry: free
 
 anchor LowerReach.Icefall at -448, -3999:  # Where you drop the rock on Baur's nose
