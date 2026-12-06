@@ -9944,8 +9944,6 @@ anchor LowerReach.SecondSoup at -316, -4037:  # Next to the soup below the telep
   pickup Reach.JuggleSoup.SnowSL:
     moki: Burrow, DoubleJump OR Dash OR Glide OR Launch
     gorlek: Burrow  # TP out
-  pickup Reach.GorlekFurnace.SL:
-    unsafe: Flap, Bash, DoubleJump OR Dash OR Glide OR Sword OR Damage=20
 
   conn LowerReach.Central:
     moki:
@@ -9962,11 +9960,12 @@ anchor LowerReach.SecondSoup at -316, -4037:  # Next to the soup below the telep
       Bash, Grenade=1, Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1  # Bash the Shield Miner before bashing your grenade
       Bash, Flap, Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
     unsafe:
-      Dash, Sword  # Pogo the ShieldMiner
-      Burrow, Dash
-      Burrow, Sentry=4  # 1 sentry to reach the left wall + 2 to reach the snaptrap + 1 to reach the checkpoint
+      DoubleJump OR AbilitySwap=2 OR WallHammerJump OR Spear=2 OR GrenadeJump
+      Sword  # https://youtu.be/IVyZ6qtdUbE
+      Burrow, Dash OR Sentry=4  # 1 sentry to reach the left wall + 2 to reach the snaptrap + 1 to reach the checkpoint
+      Burrow, Glide OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel OR LowerReach.ThawCentralFurnace OR PauseFloat  # Fake Burrow
       Bash, Flap OR Grenade=1  # Bash the ShieldMiner before bashing your grenade or soup's projectile
-      DoubleJump
+      Hammer, Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
   conn LowerReach.BelowLupo:
     moki: Combat=ShieldMiner OR Bash OR Burrow OR Launch
     gorlek:
@@ -10004,6 +10003,7 @@ anchor LowerReach.BelowLupo at -278, -4031:  # On the platform left of the centr
     moki: Combat=ShieldMiner OR Bash OR Launch
     gorlek: DoubleJump OR SentryJump=1
     kii: Dash OR Damage=10
+    unsafe: PauseFloat OR GlideJump OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR FlashSwap OR GrenadeJump
   conn LowerReach.CentralFurnacePedestal:
     moki: LowerReach.ThawCentralFurnace OR DoubleJump OR Dash OR Glide
     gorlek: free
@@ -10043,7 +10043,9 @@ anchor LowerReach.WindChannel at -223, -4043:  # At the lantern opening the wind
   state Reach.TPWind.Lantern:
     moki: Grenade=1
     gorlek: SentryBurn=1, Launch OR SentryJump=1  # may require a little luck to get the sentry close enough
-    unsafe: SentryBurn=1, DoubleJump OR Bash OR Hammer
+    unsafe, SentryBurn=1:
+      DoubleJump OR Bash OR Hammer OR GlideJump OR Spear=1 OR GrenadeJump OR AbilitySwap=1
+      Sword  # https://youtu.be/JRMzCvuipC8
 
   pickup Reach.TPWind.BreakWallSL:
     moki: BreakWall=20
@@ -10064,12 +10066,15 @@ anchor LowerReach.WindChannel at -223, -4043:  # At the lantern opening the wind
       Launch, DoubleJump, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
     unsafe:
       Launch  # TP out
-      DoubleJump, TripleJump, Damage=20, Sword OR Hammer OR Bash  # tjump + upslash/bash the gorlek to climb the right wall, tjump to the left spiky wall, iframe to wjump and tjump again to wjump from the wall just above and tjump again to the ice wall<
+      AbilitySwap=5  # 1 to get on right wall + 2 to get a walljump under the left spikes + 1 to get on the left wall + 1 low to the pickup to avoid the top spikes
+      DoubleJump, TripleJump, Sword OR Hammer OR Damage=20  # Ceiling jump?
       SentryJump=1, Damage=20, DoubleJump OR Dash OR PauseFloat  # sjump onto the spikes under the safe wall, sword combo + ability to reach the pickup, tp out
       SentryJump=1, Damage=20, Damage=20  # None of the spikes deal damage after you've already landed in them, so they are all valid points for Regenerate.
       AerialHammerJump  # Smooth right wall -> microwall under left ledge 2 -> side of left ledge 2 -> smooth left wall -> xp -> TP out
       GrenadeJump, DoubleJump
       GrenadeJump, Damage=20, Damage=20  # Damage boost on left ledge 1, wall jump on left ledge 2, damage boost on right ledge 3. Be careful not to get yeeted on that last one. None of the spikes deal damage after you've already landed in them, so they are all valid points for Regenerate.
+      GlideJump OR SpearJump=1:
+        DoubleJump, Dash, Spear=1
 
   conn LowerReach.CentralFurnacePedestal:
     moki: Combat=ShieldMiner OR Bash OR Launch
@@ -10080,9 +10085,11 @@ anchor LowerReach.WindChannel at -223, -4043:  # At the lantern opening the wind
     kii: Launch, Dash OR Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
     unsafe:
       Launch
-      DoubleJump, TripleJump, Damage=40, Sword OR Hammer OR Bash
-      DoubleJump, TripleJump, Damage=60
-      SpearJump=2, DoubleJump, Dash, Damage=20  # technically SpearJump=1+Spear=1 (pearJump for when the breakable wall isn't here anymore)
+      AbilitySwap=6  # 1 to get on the wall + 3 to reach the left wall + 2 to reach the slime + 1 to get to the soup
+      DoubleJump, TripleJump, Damage=20, Sword OR Hammer  # ceiling jump?
+      DoubleJump, TripleJump, Damage=40
+      GlideJump OR SpearJump=1:
+        Spear=1, DoubleJump, Dash, Damage=20  # https://youtu.be/5s0iMra3gbE
       SentryJump=2, Damage=20
       AerialHammerJump  # Take the path used for the xp. Can get a wall jump near the energy cristal to solve the path without extending any hammer jumps
       GrenadeJump, DoubleJump  # Like the HammerJump path, but harder. Go right at the top.
@@ -10109,7 +10116,7 @@ anchor LowerReach.SoupMoki at -240, -3989:  # Below the reach teleporter, where 
       DoubleJump, Shuriken=1 OR Sentry=1 OR Flash=1 OR Blaze=1 OR Spear=1
       Dash, Shuriken=1 OR Sentry=1 OR Flash=1 OR Blaze=1 OR Spear=1
     unsafe:
-      DoubleJump OR Dash OR Sword OR Flash=1 OR Sentry=1 OR Shuriken=1
+      DoubleJump OR Dash OR Sword OR Flash=1 OR Sentry=1 OR Shuriken=1 OR BlazeSwap=1 OR FlashSwap
       Bash, Grenade=1
 
   conn LowerReach.WindChannel:
@@ -10132,7 +10139,7 @@ anchor LowerReach.SoupMoki at -240, -3989:  # Below the reach teleporter, where 
       LowerReach.FreezeCentralFurnace, Bash, Grenade=1 OR DoubleJump OR Dash
       LowerReach.FreezeCentralFurnace, Bash, Hammer, Shuriken=1 OR Sentry=1 OR Flash=1
     unsafe:
-      SentryJump=1
+      SentryJump=1 OR AbilitySwap=3 OR AerialHammerJump OR GlideHammerJump
       Bash, Hammer, Spear=1
       Bash, Glide, Spear=1 OR Shuriken=1 OR Sentry=1
       DoubleJump, TripleJump, Dash  # climb the wall near the moki, dash then triple jump to the wall to reset your jumps and dash + triple jump to reach the plant.
@@ -10146,6 +10153,7 @@ anchor LowerReach.East at -223, -3966:  # To the right side outside the teleport
 
   state Reach.TP.ShortcutLantern:  # Most paths redundant with Snowball
     kii: Grenade=1  # Climb up from the closed door
+    unsafe: AbilitySwap=1, SentryBurn=1
 
   conn LowerReach.Teleporter:
     moki: Reach.TP.ShortcutLantern
@@ -10163,7 +10171,8 @@ anchor LowerReach.East at -223, -3966:  # To the right side outside the teleport
       DoubleJump, TripleJump, Combat=WeakSlug, Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=2
       DoubleJump, TripleJump, Bash, Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=2
     unsafe:
-      SentryJump=1
+      SentryJump=1 OR AbilitySwap=2 OR AerialHammerJump OR GlideHammerJump
+      GrenadeJump, DoubleJump OR Dash OR Glide OR Sword OR Hammer OR PauseFloat
       DoubleJump, TripleJump
       DoubleJump, Dash, Spear=1
   conn LowerReach.SoupMoki: free
@@ -10173,33 +10182,35 @@ anchor LowerReach.Snowball at -182, -3968:  # At the ledge above the snowball ic
     moki: Grenade=1, Combat=WeakSlug OR Bash
     gorlek:
       Grenade=1
-      SentryBurn=1, SentryJump=1
-      SentryBurn=1, DoubleJump, TripleJump
-      SentryBurn=1, Launch
-    kii:
-      SentryBurn=1, DoubleJump, Hammer  # djump+upslash+sentry
-      SentryBurn=1, Bash
-    unsafe:
-      SentryBurn=1, DoubleJump, Sword  # The slime won't respawn if you activated the checkpoint
+      SentryBurn=1:
+        Launch OR SentryJump=1
+        DoubleJump, TripleJump
+    kii, SentryBurn=1:
+      DoubleJump, Hammer  # djump+upslash+sentry
+      Bash
+    unsafe, SentryBurn=1:
+      Sword OR GlideJump OR AbilitySwap=1  # Pogo the slime
   state Reach.Snowball.Rolled:
     moki: Grenade=1, Combat=Mantis OR Bash
-    gorlek:  # Sentry to melt the ice
-      SentryBurn=1, Launch
-      SentryBurn=1, DoubleJump, TripleJump, Glide
-    kii:
-      SentryBurn=1, Bash, DoubleJump OR Glide OR Hammer
-      SentryBurn=1, Bash, Dash, Damage=20
-      SentryBurn=1, DoubleJump, TripleJump, Dash OR Sword OR Hammer OR Sentry=2 OR Damage=20  # Jump from the branch above the ice, triple jump to get close enough, sentry to melt the ice then return to safety
+    gorlek, SentryBurn=1:  # Sentry to melt the ice
+      Launch
+      DoubleJump, TripleJump, Glide
+    kii, SentryBurn=1:
+      Bash, DoubleJump OR Glide OR Hammer
+      Bash, Dash, Damage=20
+      DoubleJump, TripleJump, Dash OR Sword OR Hammer OR Sentry=2 OR Damage=20  # Jump from the branch above the ice, triple jump to get close enough, sentry to melt the ice then return to safety
     unsafe:
-      SentryBurn=1, Damage=20, SentryJump=1  # Jump in the spikes (won't damage Ori afterwards), sjump then sentry to melt the ice + sword combo to return to safety
-      SentryBurn=1, DoubleJump, TripleJump, Shuriken=1 OR Blaze=1
+      Grenade=1
+      SentryBurn=1:
+        GlideJump OR AerialHammerJump
+        AbilitySwap=2  # 2 sentry swaps work but you need something to stall to avoid a dboost
+        Damage=20, SentryJump=1  # Jump in the spikes (won't damage Ori afterwards), sjump then sentry to melt the ice + sword combo to return to safety
+        DoubleJump, TripleJump, Shuriken=1 OR Blaze=1
 
   pickup Reach.Snowball.SnowLF:
     moki: Reach.Snowball.Rolled, Burrow, DoubleJump OR Dash OR Glide OR Launch OR Damage=20
     gorlek: Reach.Snowball.Rolled, Burrow  # Dash in the snow before exiting the burrow section to get momentum
 
-  conn LowerReach.Snowball:  # respawn the enemy if needed by leaving the area
-    kii: LowerReach.ThawCentralFurnace OR DoubleJump
   conn LowerReach.East:
     moki:
       Combat=WeakSlug, DoubleJump OR Dash OR Glide
@@ -10208,8 +10219,8 @@ anchor LowerReach.Snowball at -182, -3968:  # At the ledge above the snowball ic
     gorlek:
       Bash, Grenade=1
       Sword OR Hammer
-    kii:
-      DoubleJump OR Dash OR Bash OR Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
+    kii: DoubleJump OR Dash OR Bash OR Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
+    unsafe: PauseFloat OR FlashSwap OR RegenJump OR GrenadeCancel
   conn LowerReach.SoupMoki: free
   conn LowerReach.PastSnowball:
     moki, Reach.Snowball.Rolled:
