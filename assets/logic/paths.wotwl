@@ -9467,8 +9467,8 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
       Bash, Grenade=1, Glide OR Spear=2  # Use the plant as a platform
       SentryJump=1  # you actually want a weaker jump to land on top of the plant, a strong one will send you sailing over it. Weapon stalls from there
       Bash, Sword OR Hammer OR DoubleJump OR Dash OR Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      DoubleJump, Dash  # https://youtu.be/r50czeV0Lvk
-      DoubleJump, TripleJump  # https://youtu.be/_m78U6K8CTQ
+      DoubleJump, TripleJump OR Dash OR GlideJump  # https://youtu.be/r50czeV0Lvk / https://youtu.be/_m78U6K8CTQ
+      DoubleJump, SpearJump=1
       # DoubleJump, TripleJump, Damage=20  # be careful the slightly moving spike platform isn't at the top when going over
       # DoubleJump, TripleJump, Sword OR Hammer  # you first need to get on the plant on the left
       # Dash, DoubleJump, Damage=20, Hammer OR Sword  # djump+upslash+ dash in the spikes, grab the plant then djump + upslash to reach the left wall. Sword much harder, need to get a ramp
@@ -9489,11 +9489,11 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
     unsafe:
       AbilitySwap=3 OR AerialHammerJump OR GlideHammerJump
       SentryJump=1, DoubleJump  # sjump, climb the left wall then djump + up slash + weapon stall to reach the xp
-      Bash  # jump repeatedly under the left side of the snaptrap to aggro the spitter. yes, really.
-      DoubleJump, Dash  # From the left of the frozen tongue, dash ramp+doublejump+dash. Jump off the tongue asap, djump+dash. Climb the left wall then djump + dash
-      LowerReach.ThawBaurFurnace, Sword, Hammer, Sentry=2, Damage=20  # pogo the mortar, climb the left wall then sentry+hammer upslash (you'll get a dboost there). Land on the ledge then jump, hammer upslash, sword hover+sentry at the end
-      LowerReach.ThawBaurFurnace, DoubleJump, Dash OR Sword OR Hammer OR Sentry=2
-      LowerReach.ThawBaurFurnace, Dash, Sword, Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1  # pogo the mortar once to go to the left wall and a second time to climb the wall. upslash+dash+energy from there
+      Bash  # hold up under the left side of the snaptrap to aggro the spitter
+      DoubleJump, Dash OR Sword OR Hammer OR Spear=1 OR GlideJump OR LowerReach.ThawBaurFurnace  # https://youtu.be/98PGii6ob2I
+      LowerReach.ThawBaurFurnace:
+        Sword, Hammer, Sentry=2, Damage=20  # pogo the mortar, climb the left wall then sentry+hammer upslash (you'll get a dboost there). Land on the ledge then jump, hammer upslash, sword hover+sentry at the end
+        Dash, Sword, Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1  # pogo the mortar once to go to the left wall and a second time to climb the wall. upslash+dash+energy from there
   pickup Reach.AboveBaur.TongueSL:
     moki, LowerReach.ThawBaurFurnace:
       Launch
@@ -9509,9 +9509,8 @@ anchor LowerReach.AboveEntry at -401, -4000:  # On the platform above Baur insid
       AbilitySwap=6 OR AerialHammerJump
       GlideHammerJump, Damage=20
       LowerReach.ThawBaurFurnace:
-        BlazeSwap=4 OR SentrySwap=4 OR GlideHammerJump
-        DoubleJump, Dash OR Sword OR Hammer
-        SentryJump=2, DoubleJump OR Damage=20  # First jump into the spikes near the shooter, can use lower jump to snaptrap - wall - weapon stall to spikes, then sentry up from spikes to the tongue plant
+        DoubleJump OR BlazeSwap=4 OR SentrySwap=4 OR GlideHammerJump
+        HammerSJump=2, Damage=20  # First jump into the spikes near the shooter, can use lower jump to snaptrap - wall - weapon stall to spikes, then sentry up from spikes to the tongue plant
         SwordSJump=2  # Pogo the shooter to make it to the left wall, move a bit away from it then sjump+upslash to reach the tongue
         SentryJump=1, Dash  # up slash + dash to reach the left wall. Move a bit away from it, sjump to reach the tongue
         Bash  # Look up below and to the left of the snap plant. Then, bash the mortar -> its projectile in succession to get up
@@ -9559,23 +9558,25 @@ anchor LowerReach.Icefall at -448, -3999:  # Where you drop the rock on Baur's n
   state Reach.BelowBaur.Floor:
     moki: Reach.Baur.Sneezed  # the bear blocks the rock
   state LowerReach.LeftFurnace:
-    moki:
-      Grenade=1, Bash, DoubleJump OR Dash OR Glide
-      Grenade=1, Combat=Nest, Grapple, DoubleJump OR Dash
-      Grenade=1, Launch, Combat=Nest OR Bash
-    gorlek:
-      Grenade=1, Bash
-      Grenade=1, Combat=Nest, Grapple, Glide OR Sword
-      Grenade=1, Damage=10, Grapple, DoubleJump OR Dash OR Glide OR Sword  # Grapple past the enemies, might get hit
-      Grenade=1, DoubleJump, TripleJump
-      Grenade=1, Combat=Nest, SentryJump=1
-      Grenade=1, Launch
-    kii:
-      Grenade=1, Damage=20, Combat=Nest OR DoubleJump  # Damage boost on the spikes on the frozen waterfall
-      Grenade=1, Grapple, DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1
-    unsafe:
-      Grenade=1, DoubleJump
-      Grenade=1, Grapple, Spear=1
+    moki, Grenade=1:
+      Bash, DoubleJump OR Dash OR Glide
+      Combat=Nest, Grapple, DoubleJump OR Dash
+      Launch, Combat=Nest OR Bash
+    gorlek, Grenade=1:
+      Bash
+      Combat=Nest, Grapple, Glide OR Sword
+      Damage=10, Grapple, DoubleJump OR Dash OR Glide OR Sword  # Grapple past the enemies, might get hit
+      DoubleJump, TripleJump
+      Combat=Nest, SentryJump=1
+      Launch
+    kii, Grenade=1:
+      Damage=20, Combat=Nest OR DoubleJump  # Damage boost on the spikes on the frozen waterfall
+      Grapple, DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1
+    unsafe, Grenade=1:
+      DoubleJump OR Sword OR GlideHammerJump OR WallHammerJump OR AbilitySwap=1 OR Damage=20
+      Spear=1, Dash OR Grapple OR Hammer OR PauseFloat
+      Hammer, Shuriken=1
+      Grapple, PauseFloat
 
   pickup Reach.BaurIcefall.Ore:
     moki, LowerReach.LeftFurnace:
@@ -9594,16 +9595,19 @@ anchor LowerReach.Icefall at -448, -3999:  # Where you drop the rock on Baur's n
       Water, WaterDash, DoubleJump, Hammer
       Damage=20, WaterDash, DoubleJump, TripleJump OR Hammer
       DoubleJump, TripleJump, Sword  # Using the skeetos is by far the easiest way, but not mandatory
-      Combat=Nest, DoubleJump, TripleJump, Dash OR Shuriken=2 OR Sentry=3  # go from the second snaptrap
-      Combat=Nest, DoubleJump, TripleJump, Glide, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1 OR Water OR Damage=20
-      Combat=Nest, Water, DoubleJump, TripleJump, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
-      Combat=Nest, Damage=20, DoubleJump, TripleJump, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
+      Combat=Nest, DoubleJump, TripleJump:
+        Dash OR Shuriken=2 OR Sentry=3  # go from the second snaptrap
+        Glide, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1 OR Water OR Damage=20
+        Water, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
+        Damage=20, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
       Combat=Nest, Hammer, DoubleJump, TripleJump OR Dash  # Upswing for lenience
     unsafe, LowerReach.LeftFurnace:
+      AbilitySwap=2 OR AerialHammerJump OR GlideHammerJump
       # DoubleJump, Glide, Sword  # pogo the fish, land on the snaptrap. from the second snaptrap, glide+djump+upslash
-      DoubleJump, Sword  # reset your djump by hitting the nest with sword
-      DoubleJump, Dash, Combat=Nest, Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=40  # bait the second snaptrap, dash ramp on the snaptrap then dash+djump.
-      DoubleJump, TripleJump, Combat=Nest, GlideJump OR Water OR Damage=20
+      DoubleJump:
+        Sword  # reset your djump by hitting the nest with sword
+        Dash OR GlideJump OR GrenadeJump
+        TripleJump, Combat=Nest, Water OR Damage=20
       Combat=Nest, SwordSJump=1, DoubleJump, TripleJump  # running sjump +tjump+upslash
       Combat=Nest, HammerSJump=1, DoubleJump, TripleJump, Dash
       Water, WaterDash, GlideJump  # Waterdash-Glidejump to the ledge next to the nest
@@ -9621,27 +9625,28 @@ anchor LowerReach.Icefall at -448, -3999:  # Where you drop the rock on Baur's n
       DoubleJump, Grapple, Damage=10  # Grapple past the enemies, might get hit
       Launch
     kii, LowerReach.LeftFurnace:
-      DoubleJump, Grapple
-      DoubleJump, TripleJump, Dash OR Shuriken=1 OR Sentry=2
-      DoubleJump, TripleJump, Glide, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
-      DoubleJump, TripleJump, Combat=Nest, Hammer
-      DoubleJump, Combat=Nest, Dash, Hammer
-      DoubleJump, Sword, TripleJump OR Dash  # Pogo a fish or use the skeetos
-      DoubleJump, Damage=40  # dboost in poisonous water and spikes to reach snaptrap
-      DoubleJump, Water, Damage=20  # dboost in spikes to reach the snaptraps
+      DoubleJump:
+        Grapple
+        TripleJump, Dash OR Shuriken=1 OR Sentry=2
+        TripleJump, Glide, Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1
+        TripleJump, Combat=Nest, Hammer
+        Combat=Nest, Dash, Hammer
+        Sword, TripleJump OR Dash  # Pogo a fish or use the skeetos
+        Damage=40  # dboost in poisonous water and spikes to reach snaptrap
+        Water, Damage=20  # dboost in spikes to reach the snaptraps
       Hammer, Bash
       Hammer, Grapple, Combat=Nest OR Dash
       Hammer, WaterDash, Damage=20 OR Water
     unsafe, LowerReach.LeftFurnace:
-      Combat=Nest, SwordSJump=1, DoubleJump OR Dash OR Glide
+      Bash OR AbilitySwap=4 OR AerialHammerJump OR GlideHammerJump
+      DoubleJump, Dash OR Sword OR GlideJump OR GrenadeJump
+      Combat=Nest, SwordSJump=1, Dash OR Glide
       Combat=Nest, SentryJump=1, Glide, Dash OR DoubleJump
-      Combat=Nest, SentryJump=1, Dash, DoubleJump
       Grapple, Damage=20, Dash OR Glide OR Sword OR Spear=2 OR Shuriken=2 OR Blaze=2 OR Flash=2 OR Sentry=2  # dboost to get the pickup
       Grapple, Spear=1, Dash OR Glide OR Sword OR Shuriken=2 OR Blaze=2 OR Flash=2 OR Sentry=2  # Spear to reach the pickup
       Grapple, Spear=3
       Grapple, Dash OR Glide:
         Blaze=1 OR Sentry=1 OR Flash=1  # bait the snaptrap, jump of it so it returns to its highest point then jump again+energy to reach the pickup
-      Bash
       Grapple, Sword
       Sword, Water OR Dash OR Damage=20  # Pogo a fish
       Water, WaterDash, Damage=20 OR Hammer
@@ -9653,7 +9658,9 @@ anchor LowerReach.Icefall at -448, -3999:  # Where you drop the rock on Baur's n
     moki: LowerReach.ThawBaurFurnace OR DoubleJump OR Launch
     gorlek: Dash
     kii: Glide OR Sword OR Hammer OR Sentry=3  # From the same height as the water
-    unsafe: Bash  # Bait a skeeto
+    unsafe:
+      Bash  # Bait a skeeto
+      PauseFloat OR GrenadeJump OR AbilitySwap=1 OR SpearJump=1
   conn LowerReach.Entry: free
 
 anchor LowerReach.Central at -335, -4009:  # After the lever door
@@ -9661,14 +9668,17 @@ anchor LowerReach.Central at -335, -4009:  # After the lever door
     moki:
       Spear=1
       Launch, Hammer
-    gorlek:
-      Hammer, Bash OR SentryJump=1
-      Reach.AboveBaur.Lever, DoubleJump, TripleJump, Hammer
+    gorlek, Hammer:
+      Bash OR SentryJump=1
+      Reach.AboveBaur.Lever, DoubleJump, TripleJump
     kii:
-      Hammer, GrenadeJump=1
-      DoubleJump, Sword, Hammer  # pogo the slime
-      GlideJump, DoubleJump, Hammer
       AerialHammerJump
+      Hammer:
+        GrenadeJump=1
+        DoubleJump, Sword  # pogo the slime
+        GlideJump, DoubleJump
+    unsafe:
+      Hammer, GlideJump OR AbilitySwap=1
 
   pickup Reach.LeverDoor.CeilingSL:  # check for redundancies with AboveLeverDoor
     moki:
@@ -9683,8 +9693,8 @@ anchor LowerReach.Central at -335, -4009:  # After the lever door
       AerialHammerJump OR GrenadeJump=1
       DoubleJump, Sword
     unsafe:
-      AbilitySwap=1
-      DoubleJump, TripleJump
+      AbilitySwap=1 OR SpearJump=1
+      DoubleJump, TripleJump OR GlideJump
       Sword, Hammer, Flash=1 OR Sentry=1 OR Spear=1
       Dash, DoubleJump, Sentry=1 OR Blaze=1 OR Spear=1 OR Flash=1 OR Shuriken=1  # Dash ramp from the ramp near the spikes otw to Lupo
   pickup Reach.LupoMap:
@@ -9703,12 +9713,12 @@ anchor LowerReach.Central at -335, -4009:  # After the lever door
       DoubleJump, Sentry=2
       Reach.AboveBaur.Lever, DoubleJump, Glide, Hammer OR Spear=1  # from Reach.LeverDoor.CeilingSL
     unsafe, SpiritLight=150:
+      GrenadeJump OR AbilitySwap=1 OR GlideJump OR CoyoteHammerJump OR WallHammerJump OR SpearJump=1
       Dash, Sword OR Hammer
-      GrenadeJump
       DoubleJump, Shuriken=1
 
   conn LowerReach.SecondSoup: free
-  conn LowerReach.BelowLupo:
+  conn LowerReach.BelowLupo:  # make sure it's not redundant with paths going to LowerReach.SecondSoup first
     kii:
       DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Sentry=2 OR Blaze=3
       Damage=10, Shuriken=1 OR Sentry=1 OR Flash=1 OR Blaze=2
@@ -9751,14 +9761,18 @@ anchor LowerReach.Central at -335, -4009:  # After the lever door
       Launch
     gorlek, Reach.AboveBaur.Lever: DoubleJump OR Dash OR Damage=20
     kii, Reach.AboveBaur.Lever:
-      Hammer OR Shuriken=1
+      Hammer OR Shuriken=1 OR GlideJump
       Glide, Sword
     unsafe, Reach.AboveBaur.Lever:
-      Bash OR Sword
+      Bash OR Sword OR AbilitySwap=1 OR SpearJump=1
+      GrenadeJump  # gjump to get a walljump on the wall left of the door then grenade cancel
       Glide, Spear=1 OR Flash=1 OR Sentry=1
   conn LowerReach.AboveEntry:  # check for redundancies with LowerReach.Entry
-    gorlek: Reach.AboveBaur.Lever, DoubleJump, TripleJump, Dash, Sword
-    kii: Reach.AboveBaur.Lever, DoubleJump, TripleJump, Dash OR Sword
+    gorlek, Reach.AboveBaur.Lever: DoubleJump, TripleJump, Dash, Sword
+    kii, Reach.AboveBaur.Lever: DoubleJump, TripleJump, Dash OR Sword
+    unsafe, Reach.AboveBaur.Lever:
+      AbilitySwap=2
+      DoubleJump, Dash OR Glide OR Sword
 
 anchor LowerReach.AboveLeverDoor at -321, -3990:  # on the snaptrap above the lever door
   state Reach.LeverDoor.Ceiling:
@@ -9821,9 +9835,6 @@ anchor LowerReach.AboveLeverDoor at -321, -3990:  # on the snaptrap above the le
 
 anchor LowerReach.OutsideTPRoom at -311, -3970:  # To the left of the teleporter room
   refill Checkpoint
-  refill Full:  # use the teleporter
-    moki: Grenade=1
-    gorlek: SentryBurn=1
   refill Life=1
   refill Energy=3:
     moki: BreakCrystal
@@ -9849,14 +9860,15 @@ anchor LowerReach.OutsideTPRoom at -311, -3970:  # To the left of the teleporter
       LowerReach.ThawCentralFurnace, Bash, Grenade=1  # bash the mortar so you can reach your grenade from higher
       LowerReach.ThawCentralFurnace, Bash, Dash OR Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1  # stand near to the mortar, bash it then its projectile to reach the snaptrap. Use your option once it opens again.
     unsafe:
+      SentryJump=1 OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=3 OR GrenadeJump
       Bash, DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=1 OR Flash=1 OR Spear=1  # jump on the tongue, let ori slide down then double jump again and go for the right wall; difficulty varies depending on the method of limiting framerate
       DoubleJump, Damage=20, TripleJump OR Sword  # jump onto the spikes then up to the snaptrap. Jump on the tongue, let ori slide down then double jump again and go for the right wall
-      SentryJump=1
+      DoubleJump, Damage=20, Damage=20
       Bash, Glide  # technically a bash chain? https://youtu.be/3Rg02Qz9CV8
       DoubleJump, TripleJump  # Jump from the snap traps on the way to tokk
-      AerialHammerJump OR GlideHammerJump
       # LowerReach.ThawCentralFurnace, Bash, Blaze=1
       LowerReach.ThawCentralFurnace, Bash  # stand beside the spitter, bash off it once it shoots, then again off the projectile
+      LowerReach.ThawCentralFurnace, Wavedash  # from the icewall or on the tp if it's melted
 
   conn LowerReach.AboveLeverDoor: free
   conn LowerReach.Teleporter:
@@ -9869,7 +9881,6 @@ anchor LowerReach.OutsideTPRoom at -311, -3970:  # To the left of the teleporter
     gorlek:
       DoubleJump, TripleJump, Bash OR SentryJump=1
       Bash, Grenade=1, DoubleJump
-      SentryJump=1, DoubleJump, TripleJump
       LowerReach.FreezeCentralFurnace, SwordSJump=1, DoubleJump
       LowerReach.FreezeCentralFurnace, Bash, DoubleJump, Glide OR Sword
     kii:
@@ -9878,28 +9889,11 @@ anchor LowerReach.OutsideTPRoom at -311, -3970:  # To the left of the teleporter
       LowerReach.FreezeCentralFurnace, Bash, Sword OR Hammer
     unsafe:
       DoubleJump, Dash  # If the icewall is here, use it otherwise do a dash ramp
-      DoubleJump, SpearJump=1 OR Damage=40
+      DoubleJump, SwordJump  # either walljump of the ice or jump from where it used to be
+      DoubleJump, SpearJump=1
+      DoubleJump, Damage=20, Damage=20
       # Bash, Grenade=1
-      Bash
-      # !!!never tested for this connection, moved from 'conn UpperReach.KeystoneRoom'!!!
-      # SentryJump=1, DoubleJump, LowerReach.ThawCentralFurnace  # djump+dash from the frozen snaptrap / bait the last snaptrap and double jump + use weapon to stall in the air
-      # HammerSJump=1, DoubleJump, Glide  # double jump+upslash from the plant to get near the burrow section, climb it then glide to the right
-
-anchor LowerReach.BelowTokk at -296, -3944:  # Platform just above the TP and just below Tokk
-  refill Checkpoint
-
-  conn LowerReach.OutsideTPRoom: free
-  conn UpperReach.MantisCairn:
-    moki:
-      DoubleJump, Dash OR Glide
-      Bash, Grenade=1
-      Launch
-    gorlek:
-      DoubleJump OR Dash
-      SentryJump=1
-    kii:
-      Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=2
-    unsafe: GrenadeJump OR AbilitySwap=1 OR PauseFloat
+      Bash OR AbilitySwap=1 OR SentryJump=1
 
 anchor LowerReach.Teleporter at -259, -3962:
   refill Full
@@ -9913,7 +9907,26 @@ anchor LowerReach.Teleporter at -259, -3962:
   conn LowerReach.East:
     moki: Reach.TP.ShortcutLantern
 
-# checkpoint at -296, -3944
+anchor LowerReach.BelowTokk at -296, -3944:  # Platform just above the TP and just below Tokk
+  refill Checkpoint
+
+  pickup Reach.TPMortar.Ore:  # Make sure it's not redundant with going to LowerReach.OutsideTPRoom first
+    unsafe:
+      LowerReach.ThawCentralFurnace, Glide  # https://youtu.be/DA5t5sG9AkQ
+      DoubleJump, Dash
+
+  conn LowerReach.OutsideTPRoom: free
+  conn UpperReach.MantisCairn:
+    moki:
+      DoubleJump, Dash OR Glide
+      Bash, Grenade=1
+      Launch
+    gorlek:
+      DoubleJump OR Dash
+      SentryJump=1
+    kii:
+      Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=2
+    unsafe: GrenadeJump OR AbilitySwap=1 OR PauseFloat
 
 anchor LowerReach.SecondSoup at -316, -4037:  # Next to the soup below the teleporter
   state LowerReach.ThawCentralFurnace:
