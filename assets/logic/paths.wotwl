@@ -10236,6 +10236,10 @@ anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after 
   refill Energy=4:  # fast respawning crystal
     moki: BreakCrystal
 
+  state Reach.IceCave.FurnaceWall:
+    gorlek: ShurikenBreak=20
+    kii: SentryBreak=20
+
   pickup Reach.Snowball.CeilingSL:  # Have to solve after Reach.Snowball.Rolled
     moki:  # intended path omitted in moki
       Launch, DoubleJump, Dash OR Glide
@@ -10265,10 +10269,12 @@ anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after 
       Launch
     gorlek: SentryJump=1
     unsafe:
-      SpearJump=1, DoubleJump
+      DoubleJump, TripleJump, Sword OR Hammer OR Spear=1 OR Flash=1 OR Sentry=1 OR GlideJump
+      DoubleJump, SpearJump=1 OR GlideJump
+      AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=2
+      GrenadeJump  # https://youtu.be/14oCijmF2Ro
   conn LowerReach.EastFurnace:
-    gorlek: ShurikenBreak=20
-    kii: SentryBreak=20
+    moki: Reach.IceCave.FurnaceWall
   conn LowerReach.Snowball:
     moki, Reach.Snowball.Rolled:
       LowerReach.ThawCentralFurnace, Combat=Lizard OR Bash
@@ -10278,7 +10284,7 @@ anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after 
       LowerReach.ThawCentralFurnace
       Dash, Hammer OR Spear=1
     unsafe, Reach.Snowball.Rolled:
-      Hammer
+      Hammer OR Spear=1 OR AbilitySwap=1
       Bash  # use the lizard
 
 anchor LowerReach.IceCavern at -85, -3966:  # On the snaptrap facing upwards at the entrance to the spiky ice cavern after the snowball
@@ -10435,9 +10441,11 @@ anchor LowerReach.EastFurnace at -61, -3987:  # At the furnace above the swimmin
     moki: Grenade=1
   state LowerReach.FreezeEastFurnace:
     moki: Flap
+  state Reach.IceCave.FurnaceWall:
+    moki: BreakWall=20
 
   conn LowerReach.PastSnowball:
-    moki: BreakWall=20
+    moki: Reach.IceCave.FurnaceWall
   conn LowerReach.SwimmingPool: free
 
 anchor LowerReach.ArenaArea at 44, -3992:  # To the left of the combat arena
