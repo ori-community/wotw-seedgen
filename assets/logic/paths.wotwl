@@ -10300,7 +10300,7 @@ anchor LowerReach.IceCavern at -85, -3966:  # On the snaptrap facing upwards at 
       SwordSJump=1, DoubleJump OR Dash
       LowerReach.FreezeEastFurnace, Bash, Grenade=1
       LowerReach.FreezeEastFurnace, HammerSJump=1, DoubleJump OR Dash
-    unsafe: AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump
+    unsafe: AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR AbilitySwap=2
 
   conn LowerReach.PastSnowball: free
   conn LowerReach.HalfwayIceCavern:
@@ -10325,6 +10325,7 @@ anchor LowerReach.IceCavern at -85, -3966:  # On the snaptrap facing upwards at 
       LowerReach.ThawEastFurnace, DoubleJump, Blaze=1, Damage=20
       LowerReach.ThawEastFurnace, Dash, Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Damage=20
     unsafe:
+      AbilitySwap=2 OR GlideJump
       DoubleJump, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR SpearJump=1 OR PauseFloat OR Damage=20
       Dash, Sentry=1 OR Flash=1 OR LowerReach.ThawEastFurnace  # Need to walljump on the wall above the 2nd plant then dash, get a reset by touching the ceilin and dash a second time
 
@@ -10347,8 +10348,13 @@ anchor LowerReach.HalfwayIceCavern at -44, -3955:  # On the snaptrap halfway thr
     unsafe:
       Bash, Grenade=2
       SentryJump=2, Grenade=1, Dash  # Need to use up slashes
-      SentryBurn=1, SwordSJump=2
+      SentryBurn=1, SentryJump=1 OR AbilitySwap=1 OR GlideJump  # https://youtu.be/YrI5nHcpsfY
 
+  pickup Reach.IceCave.CeilingSL:  # Make sure it's not redundant with going to LowerReach.IceCavern first
+    unsafe:
+      Bash, Grenade=1
+      GrenadeJump OR AbilitySwap=2
+  
   conn LowerReach.SwimmingPool:
     moki:
       Glide, DoubleJump OR Dash
@@ -10357,6 +10363,9 @@ anchor LowerReach.HalfwayIceCavern at -44, -3955:  # On the snaptrap halfway thr
     kii:
       Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
       Bash, Grenade=1
+    unsafe:
+      BlazeSwap=1 OR FlashSwap OR PauseFloat
+      Damage=10  # some spikes deal 10 instead of 20
   conn LowerReach.IceCavern:
     moki:
       Launch
@@ -10368,58 +10377,72 @@ anchor LowerReach.HalfwayIceCavern at -44, -3955:  # On the snaptrap halfway thr
       LowerReach.FreezeEastFurnace, HammerSJump=1  # use weapon to hover as well
     kii:
       Hammer OR Damage=20
-      Bash, Grenade=1
       Glide, Dash OR Sword OR Shuriken=1 OR Spear=1 OR Flash=1 OR Sentry=1
+      LowerReach.FreezeEastFurnace, Bash, Grenade=1
       LowerReach.ThawEastFurnace, Glide OR Dash OR Sword OR Shuriken=1 OR Blaze=3 OR Sentry=2
     unsafe:
-      Sword OR GlideJump
+      Sword OR GlideJump OR AbilitySwap=1 OR PauseFloat OR GrenadeJump OR SpearJump=1
       Dash  # if frozen, dash ramp from the left of the snaptrap
 
 anchor LowerReach.SwimmingPool at -44, -4001:  # At the platform in the freezable water
   refill Energy=4:
     moki: BreakCrystal, LowerReach.FreezeEastFurnace OR Water
 
+  state LowerReach.ThawEastFurnace:
+    unsafe: Grenade=1
+
   pickup Reach.IceCave.SwimShard:
     moki: LowerReach.ThawEastFurnace, Water
 
   conn LowerReach.ArenaArea:
+    # Paths using WaterDash for verticality requires LowerReach.ThawEastFurnace to ensure that the water is melted.
+    # For any other paths, you can write them as LowerReach.FreezeEastFurnace OR Water OR Damage=XX + WaterDash, Damage=YY
     moki, Reach.IceCave.Lantern:
-      LowerReach.FreezeEastFurnace, Bash, Grenade=1
-      Launch, LowerReach.FreezeEastFurnace OR DoubleJump OR Dash OR Glide
+      LowerReach.FreezeEastFurnace, Bash, Grenade=1  # LowerReach.FreezeEastFurnace required for freezing the snaptrap
+      Launch, LowerReach.FreezeEastFurnace OR DoubleJump OR Dash OR Glide OR Water
     gorlek, Reach.IceCave.Lantern:
       Launch  # Launch into the ceiling then into the wall near the energy cristal and again to the platform
-      SentryJump=1, LowerReach.FreezeEastFurnace
-      SwordSJump=1, Water
-      SwordSJump=2, DoubleJump, Glide
+      SwordSJump=1:
+        LowerReach.FreezeEastFurnace OR Water
+        SwordSJump=1, DoubleJump, Glide
+      HammerSJump=1, LowerReach.FreezeEastFurnace  # LowerReach.FreezeEastFurnace required for freezing the snaptrap
       LowerReach.ThawEastFurnace, WaterDash, Water, DoubleJump  # Wall jump from the right wall
     kii, Reach.IceCave.Lantern:
-      Bash, Grenade=1, Damage=40  # bash the fish and worm to go faster and avoid taking one more dboost
-      Bash, Grenade=1, Damage=20, WaterDash OR DoubleJump OR Dash OR Sword
-      Bash, Grenade=1, Sword, DoubleJump OR Dash  # pogo the worm
-      Bash, Grenade=1, DoubleJump, Dash, TripleJump OR Glide OR Hammer OR Sentry=2
+      Bash, Grenade=1:
+        Water OR Damage=60  # LowerReach.FreezeEastFurnace variant in moki
+        Damage=20, WaterDash OR DoubleJump OR Dash OR Sword
+        Sword, DoubleJump OR Dash  # pogo the worm
+        DoubleJump, Dash, TripleJump OR Glide OR Hammer OR Sentry=2
       Bash, Grenade=2, Dash OR Glide OR DoubleJump OR Sword OR Sentry=2 OR Damage=20
       LowerReach.ThawEastFurnace:
         Bash, Water  # bash the fish under the door
         Bash, WaterDash, Damage=20, Damage=40
-        WaterDash, Water, Hammer OR Spear=1  # Wall jump from the right wall
-        WaterDash, Damage=20, Damage=20, Hammer OR Spear=1
+        WaterDash, Water OR Damage=20:
+          Hammer OR Spear=1  # Wall jump from the right wall
         DoubleJump, TripleJump, Hammer, Water OR Dash OR Glide OR Sword OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=20  # tjump+ hammer upslash from the closed snaptrap to walljump on the left wall
         DoubleJump, TripleJump, Spear=1, Water OR Dash OR Glide OR Sword OR Sentry=3 OR Damage=20  # tjump+spear from the closed snaptrap to walljump on the left wall
-    unsafe, Reach.IceCave.Lantern:
+    unsafe, Reach.IceCave.Lantern:  # technically, all water dboosts paths could dboost on the worm when it's near the surface for 4 damage instead of 20
+      AerialHammerJump OR GlideHammerJump OR AbilitySwap=4
       Bash, Grenade=2, Shuriken=1
-      SwordSJump=1, DoubleJump, TripleJump OR Dash OR Glide  # double jump from the platform, refill dash/jumps by slashing the energy cristal then sjump on the plant
-      SwordSJump=2, DoubleJump OR Glide OR Dash
-      AerialHammerJump OR GlideHammerJump
-      DoubleJump, SpearJump=1, Dash OR Water
-      LowerReach.ThawEastFurnace, Water, WaterDash, GlideJump  # Waterdash-Glidejump starting from the left side of the muncher. Other ledges are difficult to set up for the grounded wdash.
+      SwordSJump=1:
+        Damage=20  # water / freeze variant in gorlek
+        DoubleJump, TripleJump OR Dash OR Glide  # double jump from the platform, refill dash/jumps by slashing the energy cristal then sjump on the plant
+        SwordSJump=1, DoubleJump OR Glide OR Dash
+      DoubleJump, SpearJump=1, Dash OR LowerReach.FreezeEastFurnace OR Water OR Damage=20
+      LowerReach.FreezeEastFurnace OR Water OR Damage=40:
+        GrenadeJump OR BlazeSwap=2 OR SentrySwap=2
+      WaterDash, Damage=20:
+        GrenadeJump OR BlazeSwap=2 OR SentrySwap=2
+      LowerReach.ThawEastFurnace, WaterDash, Water OR Damage=20:
+          GlideJump  # Waterdash-Glidejump starting from the left side of the muncher. Other ledges are difficult to set up for the grounded wdash.
+          BlazeSwap=1 OR SentrySwap=1
   conn LowerReach.EastFurnace:
     moki:
       Bash, Grenade=1
       Launch
     gorlek:
       DoubleJump, TripleJump  # Climb the left wall then jump to the right wall before double jumping again to the platform
-      SwordSJump=1
-      HammerSJump=1, Dash OR DoubleJump OR LowerReach.FreezeEastFurnace
+      SentryJump=1, Dash OR DoubleJump OR LowerReach.FreezeEastFurnace
       LowerReach.ThawEastFurnace, WaterDash, DoubleJump, Water, Sword OR Hammer
       LowerReach.ThawEastFurnace, WaterDash, DoubleJump, Damage=20, Sword OR Hammer
     kii:
@@ -10427,18 +10450,22 @@ anchor LowerReach.SwimmingPool at -44, -4001:  # At the platform in the freezabl
       LowerReach.ThawEastFurnace, Bash, WaterDash, Water OR Damage=40
       LowerReach.ThawEastFurnace, Bash, Water  # Bash the fish
     unsafe:
-      LowerReach.ThawEastFurnace, Bash, Damage=100  # Bash the fish
-      LowerReach.ThawEastFurnace, Water, WaterDash, GlideJump  # Waterdash-Glidejump
+      SentryJump=1 OR AbilitySwap=2 OR GrenadeJump OR GlideHammerJump
+      LowerReach.ThawEastFurnace:
+        CoyoteHammerJump  # If the water is frozen, you don't get any coyote frame
+        Bash, Damage=100  # Bash the fish
+        Water, WaterDash, GlideJump  # Waterdash-Glidejump
   conn LowerReach.HalfwayIceCavern:
     kii:
       Bash, Grenade=1, DoubleJump, TripleJump
       LowerReach.ThawEastFurnace, DoubleJump, TripleJump, Sword  # Pogo the worm to reach the right wall
       LowerReach.ThawEastFurnace, DoubleJump, TripleJump, WaterDash, Water OR Damage=20
     unsafe:
-      Launch
+      Launch OR AbilitySwap=7
+      SwordJump  # https://youtu.be/v-ICBnUhDuQ
       DoubleJump, TripleJump OR Dash  # https://youtu.be/V_Gzv4W34nU
       LowerReach.ThawEastFurnace, DoubleJump, Sword  # pogo the worm then slash the crystal to climb the wall
-      SwordJump  # https://youtu.be/v-ICBnUhDuQ
+      LowerReach.FreezeEastFurnace, BlazeSwap=6 OR SentrySwap=6  # wall jump on the energy cristal before it breaks to save one swap
 
 anchor LowerReach.EastFurnace at -61, -3987:  # At the furnace above the swimming pool
   refill Checkpoint
