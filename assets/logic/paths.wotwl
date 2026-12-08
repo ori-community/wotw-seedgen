@@ -10248,20 +10248,17 @@ anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after 
       LowerReach.FreezeEastFurnace, Bash, Grenade=2, DoubleJump, Dash, Glide  # intended path?
       Launch, DoubleJump  # Easier from under the snaptrap
     kii:
-      Launch
+      LaunchSwap
+      Launch, Dash
       Bash, Grenade=2, DoubleJump, Dash
       LowerReach.ThawEastFurnace, Bash, Grenade=2, DoubleJump, Glide OR TripleJump OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
-    unsafe:
-      DoubleJump, TripleJump, Dash OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
-      SwordSJump=1, DoubleJump, TripleJump
-      Bash, Grenade=2, DoubleJump, TripleJump OR Dash OR Glide
-      SentryJump=1, DoubleJump, Dash
-      SentryJump=2
+    unsafe:  # Paths climbing the right wall start from LowerReach.IceCavern
+      Launch OR GlideHammerJump OR AbilitySwap=5
+      AerialHammerJump  # https://youtu.be/tvLxF_z4054
+      Bash, Grenade=1, DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR PauseFloat  # https://youtu.be/qlVZte4veIc
+      Bash, Grenade=2, DoubleJump
+      SentryJump=1, DoubleJump OR SentryJump=1  # same as above. 2nd sjump is most likely an aerial sjump
       GrenadeJump, DoubleJump  # grenade wall jump off of the microwall under the spikes
-      GlideHammerJump
-      AerialHammerJump, TripleJump OR Glide OR Dash OR Sword OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      AbilitySwap=5  # might be doable with less somehow, blaze swaps are hard
-      DoubleJump, Dash, Spear=1, Damage=20  # https://youtu.be/bzKUNTi45KQ
 
   conn LowerReach.IceCavern:
     moki:
@@ -10269,8 +10266,9 @@ anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after 
       Launch
     gorlek: SentryJump=1
     unsafe:
-      DoubleJump, TripleJump, Sword OR Hammer OR Spear=1 OR Flash=1 OR Sentry=1 OR GlideJump
+      DoubleJump, TripleJump, Dash OR Sword OR Hammer OR Spear=1 OR Flash=1 OR Sentry=1
       DoubleJump, SpearJump=1 OR GlideJump
+      DoubleJump, Dash, Spear=1
       AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=2
       GrenadeJump  # https://youtu.be/14oCijmF2Ro
   conn LowerReach.EastFurnace:
@@ -10288,6 +10286,14 @@ anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after 
       Bash  # use the lizard
 
 anchor LowerReach.IceCavern at -85, -3966:  # On the snaptrap facing upwards at the entrance to the spiky ice cavern after the snowball
+  pickup Reach.Snowball.CeilingSL:
+    unsafe:
+      DoubleJump, TripleJump, Dash
+      DoubleJump, TripleJump OR Dash:
+        Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1
+        Blaze=2  # walljump -> blaze -> jump / dash -> blaze -> jump
+        Damage=20  # https://youtu.be/bzKUNTi45KQ
+
   pickup Reach.IceCave.CeilingSL:
     moki: Launch
     gorlek:
