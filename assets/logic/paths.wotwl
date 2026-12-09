@@ -10384,6 +10384,17 @@ anchor LowerReach.HalfwayIceCavern at -44, -3955:  # On the snaptrap halfway thr
       Sword OR GlideJump OR AbilitySwap=1 OR PauseFloat OR GrenadeJump OR SpearJump=1
       Dash  # if frozen, dash ramp from the left of the snaptrap
 
+# This entire room can be in two mutually exclusive states: Frozen or Thawed.
+# Additionally, you can only change the state if you have access to the furnace.
+# This is important, because you have to avoid writing logic that requires a frozen furnace on its first half and a thawed furnace on its second half when going to LowerReach.ArenaArea
+# To account for this, LowerReach.SnaptrapPool have three variant:
+# - Main Variant ("LowerReach.SnaptrapPool"):
+#     Paths to this anchor have to work with both furnace states! Outgoing connections can use either furnace state.
+# - Frozen Variant ("LowerReach.SnaptrapPoolFrozen):
+#     Paths to this anchor have to use the frozen furnace state! Likewise, outgoing connections have to use the frozen furnace state
+# - Thawed Variant ("LowerReach.SnaptrapPoolThawed):
+#     Paths to this anchor have to use the thawed furnace state! Likewise, outgoing connections have to use the thawed furnace state
+
 anchor LowerReach.SwimmingPool at -44, -4001:  # At the platform in the freezable water
   refill Energy=4:
     moki: BreakCrystal, LowerReach.FreezeEastFurnace OR Water
@@ -10394,48 +10405,6 @@ anchor LowerReach.SwimmingPool at -44, -4001:  # At the platform in the freezabl
   pickup Reach.IceCave.SwimShard:
     moki: LowerReach.ThawEastFurnace, Water
 
-  conn LowerReach.ArenaArea:
-    # Paths using WaterDash for verticality requires LowerReach.ThawEastFurnace to ensure that the water is melted.
-    # For any other paths, you can write them as LowerReach.FreezeEastFurnace OR Water OR Damage=XX + WaterDash, Damage=YY
-    moki, Reach.IceCave.Lantern:
-      LowerReach.FreezeEastFurnace, Bash, Grenade=1  # LowerReach.FreezeEastFurnace required for freezing the snaptrap
-      Launch, LowerReach.FreezeEastFurnace OR DoubleJump OR Dash OR Glide OR Water
-    gorlek, Reach.IceCave.Lantern:
-      Launch  # Launch into the ceiling then into the wall near the energy cristal and again to the platform
-      SwordSJump=1:
-        LowerReach.FreezeEastFurnace OR Water
-        SwordSJump=1, DoubleJump, Glide
-      HammerSJump=1, LowerReach.FreezeEastFurnace  # LowerReach.FreezeEastFurnace required for freezing the snaptrap
-      LowerReach.ThawEastFurnace, WaterDash, Water, DoubleJump  # Wall jump from the right wall
-    kii, Reach.IceCave.Lantern:
-      Bash, Grenade=1:
-        Water OR Damage=60  # LowerReach.FreezeEastFurnace variant in moki
-        Damage=20, WaterDash OR DoubleJump OR Dash OR Sword
-        Sword, DoubleJump OR Dash  # pogo the worm
-        DoubleJump, Dash, TripleJump OR Glide OR Hammer OR Sentry=2
-      Bash, Grenade=2, Dash OR Glide OR DoubleJump OR Sword OR Sentry=2 OR Damage=20
-      LowerReach.ThawEastFurnace:
-        Bash, Water  # bash the fish under the door
-        Bash, WaterDash, Damage=20, Damage=40
-        WaterDash, Water OR Damage=20:
-          Hammer OR Spear=1  # Wall jump from the right wall
-        DoubleJump, TripleJump, Hammer, Water OR Dash OR Glide OR Sword OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=20  # tjump+ hammer upslash from the closed snaptrap to walljump on the left wall
-        DoubleJump, TripleJump, Spear=1, Water OR Dash OR Glide OR Sword OR Sentry=3 OR Damage=20  # tjump+spear from the closed snaptrap to walljump on the left wall
-    unsafe, Reach.IceCave.Lantern:  # technically, all water dboosts paths could dboost on the worm when it's near the surface for 4 damage instead of 20
-      AerialHammerJump OR GlideHammerJump OR AbilitySwap=4
-      Bash, Grenade=2, Shuriken=1
-      SwordSJump=1:
-        Damage=20  # water / freeze variant in gorlek
-        DoubleJump, TripleJump OR Dash OR Glide  # double jump from the platform, refill dash/jumps by slashing the energy cristal then sjump on the plant
-        SwordSJump=1, DoubleJump OR Glide OR Dash
-      DoubleJump, SpearJump=1, Dash OR LowerReach.FreezeEastFurnace OR Water OR Damage=20
-      LowerReach.FreezeEastFurnace OR Water OR Damage=40:
-        GrenadeJump OR BlazeSwap=2 OR SentrySwap=2
-      WaterDash, Damage=20:
-        GrenadeJump OR BlazeSwap=2 OR SentrySwap=2
-      LowerReach.ThawEastFurnace, WaterDash, Water OR Damage=20:
-          GlideJump  # Waterdash-Glidejump starting from the left side of the muncher. Other ledges are difficult to set up for the grounded wdash.
-          BlazeSwap=1 OR SentrySwap=1
   conn LowerReach.EastFurnace:
     moki:
       Bash, Grenade=1
@@ -10466,6 +10435,33 @@ anchor LowerReach.SwimmingPool at -44, -4001:  # At the platform in the freezabl
       DoubleJump, TripleJump OR Dash  # https://youtu.be/V_Gzv4W34nU
       LowerReach.ThawEastFurnace, DoubleJump, Sword  # pogo the worm then slash the crystal to climb the wall
       LowerReach.FreezeEastFurnace, BlazeSwap=6 OR SentrySwap=6  # wall jump on the energy cristal before it breaks to save one swap
+  conn LowerReach.ArenaArea:  # Paths that don't land near the snaptrap for resource management reasons
+    unsafe, Reach.IceCave.Lantern:
+      LowerReach.ThawEastFurnace, WaterDash, Water OR Damage=20:
+          GlideJump  # Waterdash-Glidejump starting from the left side of the muncher. Other ledges are difficult to set up for the grounded wdash.
+          BlazeSwap=1 OR SentrySwap=1
+  conn LowerReach.SnaptrapPool:  # Paths that work regardless of the room state. This include paths going in the water because if its frozen you can just walk on the ice for free.
+    moki:
+      Water, Bash OR WaterDash
+      Launch, DoubleJump OR Dash OR Glide OR Water
+    gorlek:
+      Water OR Launch
+      SentryJump=1, Glide, DoubleJump OR Dash
+    kii:
+      Damage=60
+      Damage=40, Glide OR Hammer
+      Damage=20, DoubleJump OR Dash OR Sword OR WaterDash
+      Bash, Grenade=1, Dash OR Glide OR DoubleJump OR Sword OR Sentry=2 OR Damage=20
+      Sword, DoubleJump OR Dash  # pogo the worm
+    unsafe:
+      SwordSJump=1 OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=2
+      Damage=24  # augmented dboost on the worm when it's close to the surface
+      Damage=20, Hammer OR Shuriken=2 OR Sentry=2 OR GlideJump  # Could work with flash but since you can't cancel it in the water it's way harder than sentry
+      Bash, Grenade=1, Shuriken=1
+      GlideJump, DoubleJump OR Dash OR Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1
+  conn LowerReach.SnaptrapPoolFrozen:  # Paths that use LowerReach.FreezeEastFurnace
+    moki: LowerReach.FreezeEastFurnace
+  # From here, every paths using LowerReach.ThawEastFurnace also solve in the other state so no paths goes directly to LowerReach.SnaptrapPoolThawed
 
 anchor LowerReach.EastFurnace at -61, -3987:  # At the furnace above the swimming pool
   refill Checkpoint
@@ -10479,22 +10475,102 @@ anchor LowerReach.EastFurnace at -61, -3987:  # At the furnace above the swimmin
 
   conn LowerReach.PastSnowball:
     moki: Reach.IceCave.FurnaceWall
+  conn LowerReach.SnaptrapPool:  # Make sure it's not redundant with paths going to LowerReach.SwimmingPool first
+    gorlek: Glide, DoubleJump, TripleJump OR Dash
+    kii: Glide, DoubleJump, Hammer
+    unsafe:
+      PauseFloat
+      DoubleJump, Spear=1 OR Shuriken=1 OR Blaze=1 OR Sentry=1  # Those have to break the cristal https://youtu.be/svwuSlILhUw
+      DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer OR Flash=2  # same but they don't care about the cristal
+      Glide, Sword  # When the worm is at a nice position, pogoing it will give you more height but it's offscreen so it's basically rng
   conn LowerReach.SwimmingPool: free
+
+anchor LowerReach.SnaptrapPool at 4, -4002:  # Right of the freezable water, at the snaptrap
+  # /!\ Those paths have to work regardless of the state of the area /!\
+
+  conn LowerReach.ArenaArea:
+    moki, Reach.IceCave.Lantern: Launch
+    gorlek, Reach.IceCave.Lantern: SwordSJump=1
+    kii, Reach.IceCave.Lantern: Bash, Grenade=1
+    unsafe, Reach.IceCave.Lantern:
+      HammerSJump=1 OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=2 OR GrenadeJump
+      SpearJump=1, DoubleJump
+      GlideJump, DoubleJump, TripleJump OR Hammer OR Spear=1  # when frozen, stay on the left part of the snaptrap until it stop tilting then run to the right and glidejump so you get a biiit more height
+  conn LowerReach.SwimmingPool:
+    moki:
+      Water
+      Launch, DoubleJump OR Dash OR Glide
+    gorlek:
+      DoubleJump, TripleJump, Glide
+      DoubleJump, Dash, Glide, Sword
+      Damage=20, DoubleJump OR Dash OR Glide OR Sword  # Swim in dirty water
+      WaterDash, Damage=20, Hammer
+    kii:
+      Launch
+      WaterDash, Damage=20
+    unsafe:
+      Sword, DoubleJump OR Dash OR Glide  # Pogo something in the water
+      DoubleJump, TripleJump, Dash
+  conn LowerReach.SnaptrapPoolFrozen:
+    moki: LowerReach.FreezeEastFurnace
+  conn LowerReach.SnaptrapPoolThawed:
+    moki: LowerReach.ThawEastFurnace
+
+anchor LowerReach.SnaptrapPoolFrozen at 4, -4002:  # Right of the freezable water, at the snaptrap
+  nospawn
+  # /!\ Those paths are just for the frozen state of this area /!\
+
+  conn LowerReach.SnaptrapPool: free
+  conn LowerReach.SwimmingPool: free
+  conn LowerReach.ArenaArea:
+    moki, Reach.IceCave.Lantern: Bash, Grenade=1
+    gorlek, Reach.IceCave.Lantern: SentryJump=1
+
+anchor LowerReach.SnaptrapPoolThawed at 4, -4002:  # Right of the freezable water, at the snaptrap
+  nospawn
+  # /!\ Those paths are just for the thawed state of this area /!\
+
+  conn LowerReach.SnaptrapPool: free
+  conn LowerReach.ArenaArea:
+    gorlek, Reach.IceCave.Lantern: WaterDash, Water, DoubleJump  # Wall jump from the right wall
+    kii, Reach.IceCave.Lantern:
+      Bash, DoubleJump, Water OR Damage=40  # bash the fish under the door
+      WaterDash, Water OR Damage=20:
+        Hammer OR Spear=1  # Wall jump from the right wall
+      DoubleJump, TripleJump, Hammer OR Spear=1  # tjump+spear from the closed snaptrap to walljump on the left wall
+    unsafe, Reach.IceCave.Lantern:
+      AbilitySwap=1 OR SpearJump=1
+      GlideJump, DoubleJump, Sword OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
+      Bash, Water OR Damage=40  # Damage=20 looks possible by bashing the fish near the snaptrap and using bash iframes so you only take one water poison tick
+      WaterDash, Water OR Damage=20:
+        GlideJump OR BlazeSwap=1 OR SentrySwap=1
 
 anchor LowerReach.ArenaArea at 44, -3992:  # To the left of the combat arena
   refill Checkpoint
   refill Life=1
   refill Energy=3:
-    moki, BreakCrystal:
-      DoubleJump, Dash
-      Launch
+    moki:
+      BreakCrystal:
+        DoubleJump, Dash
+        Launch
+      Bow=1 OR Spear=1 OR Shuriken=1 OR Grenade=1 OR Blaze=2 OR Sentry=1
+    kii:
+      BreakCrystal, DoubleJump OR GlideJump
+      Dash, Hammer
+    unsafe:
+      BreakCrystal, Dash OR GrenadeJump OR BlazeSwap=1 OR FlashSwap
+      CoyoteHammerJump OR WallHammerJump
 
   state Reach.WispClimb.Fight:
     moki: Regenerate, Damage=40, Combat=3xShieldMiner+Hornbug+2xBee
-    unsafe: Combat=3xShieldMiner+Hornbug+2xBee
+    unsafe:
+      Combat=ShieldMiner, Combat=Hornbug OR Bash:
+        Combat=2xShieldMiner  # https://youtu.be/k7ONGruopm0 with bash, redirect bees projectile on the hornbug while its stunned
 
   conn LowerReach.TrialStart:
     moki: Reach.WispClimb.Fight
+  conn LowerReach.SnaptrapPool:
+    moki: Reach.IceCave.Lantern
   conn LowerReach.WindSpinners:
     moki, Reach.WispClimb.Fight: Glide
     gorlek, Reach.WispClimb.Fight: Launch, DoubleJump OR Dash OR Damage=20
@@ -10502,30 +10578,12 @@ anchor LowerReach.ArenaArea at 44, -3992:  # To the left of the combat arena
       Launch
       DoubleJump, TripleJump
     unsafe, Reach.WispClimb.Fight:
-      FlashSwap
+      AbilitySwap=5 OR WallHammerJump
       DoubleJump  # Ceiling jump next to the door of the arena
-  conn LowerReach.SwimmingPool:
-    moki, Reach.IceCave.Lantern:
-      LowerReach.FreezeEastFurnace OR Water
-      Launch, DoubleJump, Dash OR Glide
-    gorlek, Reach.IceCave.Lantern:
-      DoubleJump, TripleJump, Glide
-      DoubleJump, Dash, Glide, Sword
-      Damage=20, DoubleJump OR Dash OR Glide OR Sword  # Swim in dirty water
-      WaterDash, Damage=20, Hammer
-      Launch  # refresh on wall above crystal
-    unsafe, Reach.IceCave.Lantern:
-      Sword, DoubleJump OR Dash OR Glide  # Pogo something in the water
-      DoubleJump, TripleJump, Dash
-
-# checkpoint at just kidding, placed this mark because the refill logic below kind of sucks
 
 anchor LowerReach.WindSpinners at 73,-3929:  # midway through the wind column above the combat arena
-# This anchor is just so ArenaArea->WispsPath is easier to pathfind for
-  conn LowerReach.WispPathCheckpoint:
-    moki:
-      Glide, Grapple OR Launch
-      Glide, DoubleJump, Bash, Grenade=1
+  conn LowerReach.TopWindSpinners:
+    moki: Glide
     gorlek:
       Glide, SentryJump=1
       Glide, Bash, Grenade=1
@@ -10537,53 +10595,66 @@ anchor LowerReach.WindSpinners at 73,-3929:  # midway through the wind column ab
       DoubleJump, TripleJump, Damage=60  # 2 dboosts to reach the right wall, climb it, pass between the two spinners to reach the left wall, climb it and take a third dboost
       DoubleJump, TripleJump, Damage=40, Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1  # pass under the 1st spinner by using tjump, dboost, tjump again and use your other mobility option to reach the right wall, climb it, pass between the two spinners to reach the left wall, climb it and take a second dboost
     unsafe:
-      Glide, Dash, Hammer
-      Launch, Spear=1 OR Shuriken=1 OR Sentry=1 OR Spear=1 OR Flash=1  # Pass under the first spinner and launch to the wall above it
-      DoubleJump, TripleJump, Damage=20
-      Bash, Grenade=1, DoubleJump, TripleJump  # Precise grenade throw above the first spinner, pass under the spinner to catch the grenade and bash glide to the right wall
-      FlashSwap
       Launch  # There are multiple ways to do this, and all of them look awesome.
+      AbilitySwap=4
+      Glide:
+        GlideJump OR AbilitySwap=2
+        Dash, Hammer
+      AerialHammerJump, TripleJump OR Glide OR Dash OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR Damage=20  # condition to pass under the first wheel then upslash+hjump above it
+      GrenadeJump, DoubleJump, TripleJump OR Hammer OR Damage=20
       DoubleJump, Dash, Damage=20, Spear=1  # dboost in the spikes bellow the spinners to reach the right wall then djump+spear directly to the cristal
+      DoubleJump, TripleJump:
+        Damage=20
+        Bash, Grenade=1  # Precise grenade throw above the first spinner, pass under the spinner to catch the grenade and bash glide to the right wall
   conn LowerReach.ArenaArea:
     moki: Glide, Reach.WispClimb.Fight
     gorlek: Reach.WispClimb.Fight
 
-anchor LowerReach.WispPathCheckpoint at 83, -3874:  # At the checkpoint just after the grappable plant
-  refill Checkpoint
-  refill Life=1:  # Requirements are here so you can return to the checkpoint afterwards
-    # paths using energy or life AFTER grabbing the refill would be invalid here because they would misrepresent the resulting life or energy
+anchor LowerReach.TopWindSpinners at 99, -3887:  # At the energy crystal after the wind spinners
+  refill Energy=4:
+    moki: BreakCrystal
+
+  conn LowerReach.WispPathLife:
+    moki: DoubleJump OR Dash OR Launch OR Grapple
+    gorlek:
+      Damage=20, Glide OR Sword OR Hammer
+      Glide, Hammer
+    kii: Sword OR Hammer OR Damage=20
+    unsafe: free  # wall jump into friendly spikes
+  conn LowerReach.WindSpinners:
+    moki: Glide
+    gorlek: Launch, Damage=20
+    kii: Launch OR DoubleJump OR Dash OR Sword OR Hammer OR Damage=20
+    unsafe: free
+
+anchor LowerReach.WispPathLife at 75,-3886:  # At the life plant after the wind spinners
+  refill Life=1
+
+  conn LowerReach.TopWindSpinners:
+    moki: DoubleJump OR Dash OR Glide OR Launch
+    gorlek: Sword OR Hammer
+    kii:
+      Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
+      Bash, Grenade=1
+    unsafe: free
+  conn LowerReach.WispPathCheckpoint:
     moki:
       Grapple OR Launch
-      # Bash, Grenade=1  # wasted energy...
+      Bash, Grenade=1
     gorlek:
-      DoubleJump, TripleJump OR Dash
-      # SentryJump=1
+      SentryJump=1
+      DoubleJump, TripleJump
     kii:
-      DoubleJump, Hammer
-      # DoubleJump, Damage=20
+      DoubleJump, Dash OR Hammer OR Damage=20
+      Dash, Damage=20
     unsafe:
-      DoubleJump, Sword OR Hammer
-      Dash, Hammer
-  refill Energy=4:  # Requirements are here so you can return to the checkpoint afterwards
-    # paths using energy or life AFTER grabbing the refill would be invalid here because they would misrepresent the resulting life or energy
-    moki, BreakCrystal:
-      DoubleJump, Grapple
-      # DoubleJump, Bash, Grenade=1  # wasted energy...
-      # Dash, Damage=20, Grapple
-      # Dash, Damage=20, Bash, Grenade=1  # wasted energy...
-      Launch
-    gorlek, BreakCrystal:
-      Grapple, Dash OR Glide OR Sword
-      # SentryJump=1
-      # Bash, Grenade=1, Dash OR Glide OR Sword
-      DoubleJump, TripleJump OR Dash
-    kii, BreakCrystal:
-      Hammer, DoubleJump OR Grapple
-      # Grapple, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      # DoubleJump, Damage=20
-    unsafe, BreakCrystal:
-      DoubleJump, Sword
-      Dash, Hammer
+      DoubleJump OR AbilitySwap=1 OR GlideJump OR GrenadeJump OR SpearJump=1
+      WallHammerJump  # hjump then wall jump on the branch from where the grapple plant is hanging
+      Sword, Dash OR Shuriken=1 OR Grenade=1
+      Damage=20, PauseFloat OR Glide OR Sword OR Hammer OR Shuriken=1
+
+anchor LowerReach.WispPathCheckpoint at 83, -3874:  # At the checkpoint just after the grappable plant
+  refill Checkpoint
 
   conn LowerReach.BridgeWispPath:  # The gorlek isn't here if you respawn at the chekpoint
     moki: Bash, Grenade=3 OR Launch
@@ -10594,20 +10665,15 @@ anchor LowerReach.WispPathCheckpoint at 83, -3874:  # At the checkpoint just aft
       Bash, Grenade=1, DoubleJump, TripleJump OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
       Bash, DoubleJump, TripleJump, Damage=40
     unsafe:
-      Bash, Grenade=1, DoubleJump
-      Bash, DoubleJump, TripleJump, Damage=20
-      Bash, SwordSJump=1
-      Bash, HammerSJump=1, Glide OR DoubleJump OR Dash
-      FlashSwap
       LaunchSwap
+      SentryJump=2  # Combat the miner then climb the right wall + hover to reach the slime
+      AbilitySwap=7  # 2 to get to the slime + 2 to reach the turret + 3 for the bridge
+      Bash, Grenade=1 OR SentryJump=1 OR AerialHammerJump OR GlideHammerJump OR WallHammerJump
+      Bash, DoubleJump, TripleJump, Damage=20
       DoubleJump, Dash, Damage=26, SpearJump=2  # https://youtu.be/1feC7UjIVfI technically damage=20+spear+damage=6+spear
-  conn LowerReach.WindSpinners:
-    moki: Glide
-    gorlek: Launch, Damage=20
-    kii: Launch OR DoubleJump OR Dash OR Sword OR Hammer OR Damage=20
-    unsafe: free
-
-# checkpoint at 80, -3805
+      AerialHammerJump, TripleJump OR GlideHammerJump OR WallHammerJump OR Deflector OR Damage=20
+      SwordJump, TripleJump, Deflector OR Bash
+  conn LowerReach.WispPathLife: free
 
 anchor LowerReach.BridgeWispPath at 67, -3808:  # At the bridge checkpoint, next to the wind column
   refill Checkpoint
@@ -10628,10 +10694,12 @@ anchor LowerReach.BridgeWispPath at 67, -3808:  # At the bridge checkpoint, next
       DoubleJump, TripleJump, Sentry=2, Combat=2xWeakSlug  # Climb the left wall then go to the right one
       DoubleJump, TripleJump, Sentry=2, Damage=10, Damage=10  # Climb the left wall then go to the right one. dboost through the slimes.
     unsafe:
+      GlideJump OR AbilitySwap=4 OR AerialHammerJump
+      WallHammerJump, Grapple
+      GrenadeJump, DoubleJump OR Glide
+      Glide, Hammer  # Not sure why it's not in kii
       Bash, DoubleJump OR Dash OR Grapple OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
       DoubleJump, TripleJump, Shuriken=2
-      FlashSwap
-      Launch
       DoubleJump, Dash, Damage=20, Spear=1  # dboost in the right spikes to climb the wall
   conn LowerReach.WispPathCheckpoint:
     moki:
@@ -10639,15 +10707,14 @@ anchor LowerReach.BridgeWispPath at 67, -3808:  # At the bridge checkpoint, next
       Combat=WeakSlug, Combat=Miner
     gorlek: free
 
-anchor LowerReach.SnowEscape at 79, -3733:
-  nospawn
+anchor LowerReach.SnowEscape at 58, -3728:
   refill Full
 
   # state winterForestGroupDescriptor.springBlossomTimelinePlayed (28287|6764) disables the slow walk zone and the cutscene trigger when the cutscene starts
   # state winterForestGroupDescriptor.thawStateDescriptor (28287|16339) disables the snowstorm effect when the cutscene starts
   # state questUberstateGroup.winterForestWispQuestUberstate (14019|8973=2) is set when the cutscene starts
 
-  conn LowerReach.SnowEscapeEnd:  # currently based on the requirements of getting here to simplify
+  conn LowerReach.SnowEscapeEnd:
     moki:
       Dash, Bash, Grapple, Glide, Water OR DoubleJump
       Bash, Glide, Launch
@@ -10662,6 +10729,8 @@ anchor LowerReach.SnowEscape at 79, -3733:
       Glide, Grapple, Bash, Water, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
       Glide, Grapple, Bash, Damage=20, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
     unsafe:
+      AbilitySwap=8  # 1 branch + 1 start wind column + 1 after + 1 sliding block + 1 bashable plant to spring + 1 spikes before burrow obstacles + 1 after stalactite + 1 water
+      GlideJump OR AerialHammerJump
       Glide, Sentry=2
       DoubleJump, Glide
       Dash, Glide, Damage=20
@@ -10669,7 +10738,6 @@ anchor LowerReach.SnowEscape at 79, -3733:
       SentryJump=2, DoubleJump, Dash  # 1st sjump on a friendly spike and 2nd one on the branch to pass the 1st wind column
       SentryJump=3, Dash, Grapple OR Damage=20
       Dash, SentryJump=4
-      FlashSwap  # Dodging the water is scary but totally doable.
       DoubleJump, Dash, Spear=1  # Spear is used at the first updraft
   pickup Reach.Escape.RevisitSL:
     moki: Reach.HighestReach.Completed  # Completing the quest blocks the escape and spawns the pickup
@@ -10685,23 +10753,22 @@ anchor LowerReach.SnowEscapeEnd at -585, -3870:  # At the end of the escape, bef
 anchor LowerReach.VeralHome at -140, -4096:  # At the soup
   refill Checkpoint
 
+  state Reach.Veral.Furnace:
+    moki:
+      Grenade=1
+      Bash, Flap
+    #unsafe: Water, Flap, Sentry=2  # theoretical double redirect, still in testing
+
   pickup Reach.HandToHand.Soup:
     moki: Wellspring.HandToHand.Herbs
   pickup Glades.Veral.LeafPileSL:
     moki: Flap
   pickup Reach.Veral.Shard:
-    moki:
-      Water, Bash, Flap  # seems to be a casual strat the game suggests you to do
-      Water, Grenade=1
-    kii:
-      Damage=80, Grenade=1
-      Damage=80, Bash, Flap
-      WaterDash, Damage=60, Grenade=1
-      WaterDash, Damage=60, Bash, Flap
-    unsafe:
-      WaterDash, Damage=40, Grenade=1
-      WaterDash, Damage=40, Bash, Flap
-      # Water, Flap, Sentry=2  # theoretical double redirect, still in testing
+    moki, Reach.Veral.Furnace: Water
+    kii, Reach.Veral.Furnace:
+      Damage=80
+      WaterDash, Damage=60
+    unsafe, Reach.Veral.Furnace: WaterDash, Damage=40
 
   conn GladesTown.BelowHoleHut:
     moki: Dash OR Glide  # check for redundancies with PlayfulMoki
@@ -10718,10 +10785,13 @@ anchor LowerReach.VeralHome at -140, -4096:  # At the soup
       SentryJump=1
     kii: DoubleJump, TripleJump  # climb the wall above the gorlek
     unsafe:
-      GrenadeJump, DoubleJump OR Dash OR Sword OR Hammer
+      DoubleJump OR AbilitySwap=2  # Djump climb the wall above the Gorlek
+      GlideJump, Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel
+      GrenadeJump, Dash OR Sword OR Hammer OR PauseFloat
       Dash, Glide, Sword  # Needs a ramp on the left side corner of the platform near the cauldron
+      SpearJump=1, Hammer, Spear=1
+      Sword, Shuriken=1  # sword movement to get onto the floating wood platform -> jump -> shuriken pogo -> full hover combo
       # DoubleJump, Glide OR Sword OR Hammer  # Jump on the floating platform next to the soup then wall jump from the wall above it
-      DoubleJump  # Go on the wall above the Gorlek
 
 anchor LowerReach.TownEntry at -35, -4077:  # Where the wind starts
   conn LowerReach.VeralHome: free
@@ -10736,9 +10806,19 @@ anchor LowerReach.TownEntry at -35, -4077:  # Where the wind starts
       Launch, Damage=20, Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1  # Avoid the second dboost
       Bash, Grenade=1, DoubleJump, TripleJump, Dash, Hammer, Damage=20
     unsafe:
+      FlashSwap
+      SentrySwap=5, Damage=20, SentrySwap=1  # 1 to reach the wall above, 2 wall jump twice on it so you can use 3 more sentries to go above the spikes, fell into them, 5th swap to get out of the spikes + 1 to reach the anchor
+      BlazeSwap=4 OR SentrySwap=4:  # 1 to reach the wall above + 3 to get over the spikes
+        DoubleJump OR Dash OR Sword OR Hammer OR Shuriken=2 OR Flash=2 OR GrenadeCancel OR PauseFloat  # Get on the platform + get over the second spikes
+        Shuriken=1 OR Flash=1 OR BlazeSwap=1:
+          BlazeSwap=1 OR SentrySwap=1 OR Damage=20
       Bash, Grenade=1, DoubleJump, TripleJump, Dash, Hammer OR Damage=20
       Bash, Grenade=1, DoubleJump, TripleJump, Spear=1, Damage=20  # extend your bash with spear
       Bash, Grenade=1, DoubleJump, TripleJump, Damage=40
+      GrenadeJump, DoubleJump, Damage=20
+      GrenadeJump, DoubleJump, TripleJump, Dash OR Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1
+      AerialHammerJump, Damage=30  # dboost in the spikes then augmented dboost on the falling slug
+      AerialHammerJump, TripleJump, Damage=10
       DoubleJump, TripleJump, Damage=80, Hammer OR Spear=1  # tjump + hammer/spear to reach the wall
       DoubleJump, TripleJump, Dash, Damage=60, Hammer OR Spear=1  # tjump + hammer/spear to reach the wall
       Launch, DoubleJump, Dash OR TripleJump
@@ -10768,31 +10848,38 @@ anchor LowerReach.TrialStart at 64, -4045:  # At trial start
       Dash, DoubleJump, TripleJump, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1  # Start from the right
       DoubleJump, TripleJump, Hammer, Spear=1  # Start from the left and reach the wall
     unsafe:
+      AbilitySwap=3
       Dash, DoubleJump, TripleJump  # Start from the right
       DoubleJump, TripleJump, Hammer, Shuriken=1 OR Flash=1 OR Sentry=1  # Start from the left and reach the wall
+      DoubleJump, SpearJump=1
       AerialHammerJump OR WallHammerJump
-  pickup Reach.TrialLeftLoop.TopKS:
-    moki: Glide
-    kii:  # TP out after taking the pickup
-      Launch, DoubleJump, TripleJump, Damage=30  # dboost in the spikes+ dboost on the slime next to the keystone
-      DoubleJump, TripleJump, Combat=BombSlug, Damage=80
-    unsafe:
-      Launch, DoubleJump, TripleJump, Damage=20  # Launch against the walls. When on the wall above LowerReach.VeralHome, first use triple jump then launch, triple jump again to take a damage boost to refresh launch then launch and triple jump again to take the pickup and tp out
-      DoubleJump, TripleJump, Combat=BombSlug, Damage=60
   pickup Reach.Trial.DeadEndKS:
     moki: Glide
     kii:  # TP out after taking the pickup
       Launch, Damage=40
       Launch, DoubleJump, Damage=20, TripleJump OR Dash
     unsafe:
+      BlazeSwap=6 OR FlashSwap  # 1 to get above the first spikes + 2 to pass the falling slugs + 2 low ones to avoid the spikes + 1 to get to the pickup
+      SentrySwap=7  # same as above but use 3 sentries at the falling slugs so you can wait until they explode
       Launch, Damage=20, DoubleJump OR Dash  # Launch against the walls. When on the wall above LowerReach.VeralHome, first use djump/dash then launch, reuse your mobility option, take a damage boost to refresh launch, take the pickup and TP out
       DoubleJump, TripleJump, Damage=40
+  pickup Reach.TrialLeftLoop.TopKS:
+    moki: Glide
+    kii:  # TP out after taking the pickup
+      Launch, DoubleJump, TripleJump, Damage=30  # dboost in the spikes+ dboost on the slime next to the keystone
+      DoubleJump, TripleJump, Combat=BombSlug, Damage=80
+    unsafe:
+      FlashSwap OR BlazeSwap=8:
+        Damage=20  # yeeeeah I kinda gave up on that one
+      Launch, DoubleJump, TripleJump, Damage=20  # Launch against the walls. When on the wall above LowerReach.VeralHome, first use triple jump then launch, triple jump again to take a damage boost to refresh launch then launch and triple jump again to take the pickup and tp out
+      DoubleJump, TripleJump, Combat=BombSlug, Damage=60
   pickup Reach.TrialLeftLoop.BottomKS:
     moki: Glide
     kii:  # TP out after taking the pickup
       Launch, DoubleJump OR Dash OR Sword OR Hammer OR Sentry=3 OR Damage=20  # sentry where the two bomb slug are, walljump launch, 2 sentries
       DoubleJump, TripleJump, Combat=BombSlug, Damage=20, Sword OR Dash OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=20
     unsafe:
+      FlashSwap OR BlazeSwap=10  # would not be surprised if it's possible with less
       Launch, Shuriken=1 OR Flash=1 OR Sentry=1  # shuriken/flash/sentry before using launch
       DoubleJump, TripleJump, Sword OR Dash OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=10  # dboost on the flying spikes, which only deal 10 damages
       DoubleJump, Dash, Spear=2, Damage=20  # https://youtu.be/EzWvMR4jR9w technically Spear=1+Damage=20+Spear=1
@@ -10806,7 +10893,8 @@ anchor LowerReach.TrialStart at 64, -4045:  # At trial start
       Launch, DoubleJump, TripleJump
       GrenadeJump, DoubleJump, TripleJump, Damage=20
       AerialHammerJump, TripleJump, Damage=20
-      FlashSwap OR BlazeSwap=9  # Do a late swap after the last slime so you avoid getting a dboost on the spikes in the ceiling
+      FlashSwap OR BlazeSwap=8  # Do a low swap after the last slime so you avoid getting a dboost on the spikes in the ceiling
+      SentrySwap=9, Damage=40  # https://youtu.be/dp7Rjm5M8D4
 
   conn LowerReach.TownEntry:
     moki: Glide
@@ -10824,6 +10912,7 @@ anchor LowerReach.TrialStart at 64, -4045:  # At trial start
       Bash, Grenade=1, Hammer OR Shuriken=2 OR Blaze=4 OR Sentry=3
       Bash, Grenade=1, Damage=20, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
     unsafe:
+      AbilitySwap=3
       Damage=20, Hammer
       Damage=10, Damage=40
       Bash, Grenade=1, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR Damage=10
