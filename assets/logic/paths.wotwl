@@ -10689,6 +10689,7 @@ anchor LowerReach.BridgeWispPath at 67, -3808:  # At the bridge checkpoint, next
       Bash, SwordSJump=2, Grapple  # SentryJump to get on the right wall at the 1st wind column
       Bash, Grenade=1, Glide
     kii:
+      Glide, Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1
       Bash, DoubleJump OR Dash OR Sword OR Hammer
       DoubleJump, TripleJump, Grapple OR Sword OR Hammer  # Climb the left wall then go to the right one. You can kill the slimes with weapons.
       DoubleJump, TripleJump, Sentry=2, Combat=2xWeakSlug  # Climb the left wall then go to the right one
@@ -10697,7 +10698,6 @@ anchor LowerReach.BridgeWispPath at 67, -3808:  # At the bridge checkpoint, next
       GlideJump OR AbilitySwap=4 OR AerialHammerJump
       WallHammerJump, Grapple
       GrenadeJump, DoubleJump OR Glide
-      Glide, Hammer  # Not sure why it's not in kii
       Bash, DoubleJump OR Dash OR Grapple OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
       DoubleJump, TripleJump, Shuriken=2
       DoubleJump, Dash, Damage=20, Spear=1  # dboost in the right spikes to climb the wall
@@ -10871,6 +10871,7 @@ anchor LowerReach.TrialStart at 64, -4045:  # At trial start
     unsafe:
       FlashSwap OR BlazeSwap=8:
         Damage=20  # yeeeeah I kinda gave up on that one
+      SentrySwap=8, Damage=40
       Launch, DoubleJump, TripleJump, Damage=20  # Launch against the walls. When on the wall above LowerReach.VeralHome, first use triple jump then launch, triple jump again to take a damage boost to refresh launch then launch and triple jump again to take the pickup and tp out
       DoubleJump, TripleJump, Combat=BombSlug, Damage=60
   pickup Reach.TrialLeftLoop.BottomKS:
@@ -10880,6 +10881,7 @@ anchor LowerReach.TrialStart at 64, -4045:  # At trial start
       DoubleJump, TripleJump, Combat=BombSlug, Damage=20, Sword OR Dash OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=20
     unsafe:
       FlashSwap OR BlazeSwap=10  # would not be surprised if it's possible with less
+      SentrySwap=9, Damage=20
       Launch, Shuriken=1 OR Flash=1 OR Sentry=1  # shuriken/flash/sentry before using launch
       DoubleJump, TripleJump, Sword OR Dash OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=10  # dboost on the flying spikes, which only deal 10 damages
       DoubleJump, Dash, Spear=2, Damage=20  # https://youtu.be/EzWvMR4jR9w technically Spear=1+Damage=20+Spear=1
