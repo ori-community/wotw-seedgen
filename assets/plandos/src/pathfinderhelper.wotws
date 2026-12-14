@@ -923,7 +923,7 @@ on change howlsDenGRoup.areaText uber_state_log_message("#howlsDenGRoup.areaText
 on change howlsDenGRoup.saveRoomDoor uber_state_log_message("#howlsDenGRoup.saveRoomDoor# (11666|4932) -> " + howlsDenGRoup.saveRoomDoor)
 on change 11666|20829 uber_state_log_message("#howlsDenGRoup.savePedestalUberState# (11666|20829) -> " + 11666|20829)
 on change Hollow.OutsideDepths.MortarLF uber_state_log_message("#Hollow.OutsideDepths.MortarLF# / #bashIntroductionA__clone1Group.healthContainerA# (13428|59730) -> " + Hollow.OutsideDepths.MortarLF)
-on change debugRenderer.positionTriggers uber_state_log_message("#debugRenderer.positionTriggers# (18|2) -> " + debugRenderer.positionTriggers)
+on change debugRenderer.shapes uber_state_log_message("#debugRenderer.shapes# (18|2) -> " + debugRenderer.shapes)
 on change Glades.AboveTokk.Shard uber_state_log_message("#Glades.AboveTokk.Shard# / #pickupsGroup.focusShardPickup# (23987|14014) -> " + Glades.AboveTokk.Shard)
 on change Wellspring.OutsideTopDoor.Shard uber_state_log_message("#Wellspring.OutsideTopDoor.Shard# / #pickupsGroup.ultraLeashShardPickup# (23987|12104) -> " + Wellspring.OutsideTopDoor.Shard)
 on change Glades.RoughDiamondShard uber_state_log_message("#Glades.RoughDiamondShard# / #pickupsGroup.secretShardPickup# (23987|14832) -> " + Glades.RoughDiamondShard)
