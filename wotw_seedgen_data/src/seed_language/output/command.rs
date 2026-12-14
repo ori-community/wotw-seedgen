@@ -3,7 +3,7 @@ use super::{
     StringOrPlaceholder,
 };
 use crate::{
-    seed_language::{ast::ClientEvent, compile, output::operation::Concatenator},
+    seed_language::{ast::ClientTrigger, compile, output::operation::Concatenator},
     Alignment, Area, CoordinateSystem, EquipSlot, Equipment, HorizontalAnchor, MapIcon,
     UberIdentifier, VerticalAnchor, WheelBind, WheelItemPosition,
 };
@@ -554,23 +554,23 @@ pub enum CommandVoid {
         id: usize,
         fade: CommandBoolean,
     },
-    /// Store `value` in `uber_identifier` and check if any events are triggered
+    /// Store `value` in `uber_identifier` and fire any matching triggers
     StoreBoolean {
         uber_identifier: UberIdentifier,
         value: CommandBoolean,
-        trigger_events: bool,
+        fire_triggers: bool,
     },
-    /// Store `value` in `uber_identifier` and check if any events are triggered
+    /// Store `value` in `uber_identifier` and fire any matching triggers
     StoreInteger {
         uber_identifier: UberIdentifier,
         value: CommandInteger,
-        trigger_events: bool,
+        fire_triggers: bool,
     },
-    /// Store `value` in `uber_identifier` and check if any events are triggered
+    /// Store `value` in `uber_identifier` and fire any matching triggers
     StoreFloat {
         uber_identifier: UberIdentifier,
         value: CommandFloat,
-        trigger_events: bool,
+        fire_triggers: bool,
     },
     /// Temporarily store `value` under `id`. The value should live at least until the next tick
     SetBoolean {
@@ -650,9 +650,9 @@ pub enum CommandVoid {
     Unequip {
         equipment: Equipment,
     },
-    /// Act as though the client would have sent `client_event`
-    TriggerClientEvent {
-        client_event: ClientEvent,
+    /// Act as though the client would have sent `client_trigger`
+    FireClientTrigger {
+        client_trigger: ClientTrigger,
     },
     /// Act as though the user would have pressed `bind`
     // TODO add possible binds to data crate and then simulate

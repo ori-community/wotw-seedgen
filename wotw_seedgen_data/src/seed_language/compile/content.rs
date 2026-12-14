@@ -3,7 +3,8 @@ use crate::seed_language::{
     ast::{self, TriggerBinding},
     compile::error::type_error,
     output::{
-        Command, CommandVoid, Literal, Trigger, TriggerCondition, TriggerEvent, VariableValue,
+        Command, CommandVoid, Literal, TriggerCondition, UberStateEvent, UberStateTrigger,
+        VariableValue,
     },
     types::Type,
 };
@@ -42,29 +43,31 @@ impl<'source> Compile<'source> for ast::Event<'source> {
             .and_then(|command| command.expect_void(compiler, span));
 
         match self.trigger {
-            ast::Trigger::Client(client_event) => {
+            ast::Trigger::Client(client_trigger) => {
                 if let Some(command) = command {
-                    compiler.global.output.commands.events[client_event.data].push(command);
+                    compiler.global.output.commands.events[client_trigger.data].push(command);
                 }
             }
-            ast::Trigger::Event(event_trigger) => {
+            ast::Trigger::UberState(event_trigger) => {
                 let trigger = event_trigger.compile(compiler);
 
                 if let (Some(trigger), Some(command)) = (trigger, command) {
                     let events = &mut compiler.global.output.commands.events;
-                    events.trigger.insert(TriggerEvent { trigger, command });
+                    events
+                        .uber_state
+                        .insert(UberStateEvent { trigger, command });
                 }
             }
         }
     }
 }
 
-impl<'source> Compile<'source> for ast::EventTrigger<'source> {
-    type Output = Option<Trigger>;
+impl<'source> Compile<'source> for ast::UberStateTrigger<'source> {
+    type Output = Option<UberStateTrigger>;
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
         match self {
-            ast::EventTrigger::Binding(_, binding) => {
+            ast::UberStateTrigger::Binding(_, binding) => {
                 let binding = binding.value.into_option()?;
 
                 let span = binding.span();
@@ -93,7 +96,7 @@ impl<'source> Compile<'source> for ast::EventTrigger<'source> {
                 };
 
                 if uber_state.value.is_none() {
-                    Some(Trigger::Binding(uber_state.uber_identifier))
+                    Some(UberStateTrigger::Binding(uber_state.uber_identifier))
                 } else {
                     let mut error = Error::error(
                         "cannot bind to an alias which resolves to an integer comparison"
@@ -118,10 +121,10 @@ impl<'source> Compile<'source> for ast::EventTrigger<'source> {
                     None
                 }
             }
-            ast::EventTrigger::Condition(expression) => expression
+            ast::UberStateTrigger::Condition(expression) => expression
                 .compile_into(compiler)
                 .map(TriggerCondition::new)
-                .map(Trigger::Condition),
+                .map(UberStateTrigger::Condition),
         }
     }
 }

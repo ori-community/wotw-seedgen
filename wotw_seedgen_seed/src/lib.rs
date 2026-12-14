@@ -52,7 +52,7 @@ impl Seed {
 
         let CommandsOutput { events, lookup } = output.commands;
         context.compile_lookup(lookup);
-        let events = context.compile_events(events);
+        let triggers = context.compile_triggers(events);
 
         output.preload.tags.sort_unstable();
 
@@ -60,7 +60,7 @@ impl Seed {
             format_version: FORMAT_VERSION,
             preload: Preload::new(output.preload),
             assembly: Assembly {
-                events,
+                triggers,
                 command_lookup: context.command_lookup,
             },
             seedgen_info: None,

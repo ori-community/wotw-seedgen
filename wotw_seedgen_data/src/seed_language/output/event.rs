@@ -1,4 +1,4 @@
-pub use crate::seed_language::ast::ClientEvent;
+pub use crate::seed_language::ast::ClientTrigger;
 
 use super::{CommandBoolean, CommandVoid};
 use crate::{
@@ -20,18 +20,18 @@ use utoipa::ToSchema;
 /// The main event (:badumtsss:)
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Events {
-    /// Special Client Events
-    pub client: ClientEvents,
-    /// Events that trigger based on UberState changes
-    pub trigger: TriggerEvents,
+    /// Special Client Triggers
+    pub client: ClientTriggerEvents,
+    /// Triggers that fire based on UberState changes
+    pub uber_state: UberStateEvents,
 }
 
 impl Events {
     pub const NONE: Self = Self {
-        client: ClientEvents {
-            inner: [const { PartiallyOnlySimulation::new() }; ClientEvent::VARIANTS.len()],
+        client: ClientTriggerEvents {
+            inner: [const { PartiallyOnlySimulation::new() }; ClientTrigger::VARIANTS.len()],
         },
-        trigger: TriggerEvents::NONE,
+        uber_state: UberStateEvents::NONE,
     };
 
     /// Open a scope for only_simulation events.
@@ -40,7 +40,7 @@ impl Events {
         for (_, client) in &mut self.client {
             client.start_only_simulation();
         }
-        self.trigger.start_only_simulation();
+        self.uber_state.start_only_simulation();
     }
 
     /// Closes a scope for only_simulation events.
@@ -48,7 +48,7 @@ impl Events {
         for (_, client) in &mut self.client {
             client.end_only_simulation();
         }
-        self.trigger.end_only_simulation();
+        self.uber_state.end_only_simulation();
     }
 
     /// Purges all only_simulation events.
@@ -57,87 +57,87 @@ impl Events {
         for (_, client) in &mut self.client {
             client.purge_only_simulation();
         }
-        self.trigger.purge_only_simulation();
+        self.uber_state.purge_only_simulation();
     }
 }
 
-impl Index<ClientEvent> for Events {
-    type Output = ClientEventCommands;
+impl Index<ClientTrigger> for Events {
+    type Output = PartiallyOnlySimulation<CommandVoid>;
 
-    fn index(&self, index: ClientEvent) -> &Self::Output {
+    fn index(&self, index: ClientTrigger) -> &Self::Output {
         &self.client[index]
     }
 }
 
-impl IndexMut<ClientEvent> for Events {
-    fn index_mut(&mut self, index: ClientEvent) -> &mut Self::Output {
+impl IndexMut<ClientTrigger> for Events {
+    fn index_mut(&mut self, index: ClientTrigger) -> &mut Self::Output {
         &mut self.client[index]
     }
 }
 
 impl Index<usize> for Events {
-    type Output = TriggerEvent;
+    type Output = UberStateEvent;
 
     fn index(&self, index: usize) -> &Self::Output {
-        &self.trigger.inner[index]
+        &self.uber_state.inner[index]
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ClientEvents {
-    pub inner: [ClientEventCommands; ClientEvent::VARIANTS.len()],
+pub struct ClientTriggerEvents {
+    pub inner: [PartiallyOnlySimulation<CommandVoid>; ClientTrigger::VARIANTS.len()],
 }
 
-impl Index<ClientEvent> for ClientEvents {
-    type Output = ClientEventCommands;
+impl Index<ClientTrigger> for ClientTriggerEvents {
+    type Output = PartiallyOnlySimulation<CommandVoid>;
 
-    fn index(&self, index: ClientEvent) -> &Self::Output {
+    fn index(&self, index: ClientTrigger) -> &Self::Output {
         &self.inner[index as usize]
     }
 }
 
-impl IndexMut<ClientEvent> for ClientEvents {
-    fn index_mut(&mut self, index: ClientEvent) -> &mut Self::Output {
+impl IndexMut<ClientTrigger> for ClientTriggerEvents {
+    fn index_mut(&mut self, index: ClientTrigger) -> &mut Self::Output {
         &mut self.inner[index as usize]
     }
 }
 
-impl IntoIterator for ClientEvents {
-    type Item = (ClientEvent, ClientEventCommands);
+impl IntoIterator for ClientTriggerEvents {
+    type Item = (ClientTrigger, PartiallyOnlySimulation<CommandVoid>);
 
     type IntoIter = iter::Zip<
-        array::IntoIter<ClientEvent, { ClientEvent::VARIANTS.len() }>,
-        array::IntoIter<ClientEventCommands, { ClientEvent::VARIANTS.len() }>,
+        array::IntoIter<ClientTrigger, { ClientTrigger::VARIANTS.len() }>,
+        array::IntoIter<PartiallyOnlySimulation<CommandVoid>, { ClientTrigger::VARIANTS.len() }>,
     >;
 
     fn into_iter(self) -> Self::IntoIter {
-        iter::zip(ClientEvent::VARIANTS, self.inner)
+        iter::zip(ClientTrigger::VARIANTS, self.inner)
     }
 }
 
-impl<'a> IntoIterator for &'a ClientEvents {
-    type Item = (ClientEvent, &'a ClientEventCommands);
+impl<'a> IntoIterator for &'a ClientTriggerEvents {
+    type Item = (ClientTrigger, &'a PartiallyOnlySimulation<CommandVoid>);
 
     type IntoIter = iter::Zip<
-        array::IntoIter<ClientEvent, { ClientEvent::VARIANTS.len() }>,
-        slice::Iter<'a, ClientEventCommands>,
+        array::IntoIter<ClientTrigger, { ClientTrigger::VARIANTS.len() }>,
+        slice::Iter<'a, PartiallyOnlySimulation<CommandVoid>>,
     >;
 
     fn into_iter(self) -> Self::IntoIter {
-        iter::zip(ClientEvent::VARIANTS, &self.inner)
+        iter::zip(ClientTrigger::VARIANTS, &self.inner)
     }
 }
 
-impl<'a> IntoIterator for &'a mut ClientEvents {
-    type Item = (ClientEvent, &'a mut ClientEventCommands);
+impl<'a> IntoIterator for &'a mut ClientTriggerEvents {
+    type Item = (ClientTrigger, &'a mut PartiallyOnlySimulation<CommandVoid>);
 
     type IntoIter = iter::Zip<
-        array::IntoIter<ClientEvent, { ClientEvent::VARIANTS.len() }>,
-        slice::IterMut<'a, ClientEventCommands>,
+        array::IntoIter<ClientTrigger, { ClientTrigger::VARIANTS.len() }>,
+        slice::IterMut<'a, PartiallyOnlySimulation<CommandVoid>>,
     >;
 
     fn into_iter(self) -> Self::IntoIter {
-        iter::zip(ClientEvent::VARIANTS, &mut self.inner)
+        iter::zip(ClientTrigger::VARIANTS, &mut self.inner)
     }
 }
 
@@ -245,22 +245,20 @@ impl<T> IntoIterator for PartiallyOnlySimulation<T> {
     }
 }
 
-pub type ClientEventCommands = PartiallyOnlySimulation<CommandVoid>;
-
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct TriggerEvents {
-    inner: PartiallyOnlySimulation<TriggerEvent>,
+pub struct UberStateEvents {
+    inner: PartiallyOnlySimulation<UberStateEvent>,
     state_map: FxHashMap<UberIdentifier, Vec<usize>>,
 }
 
-impl TriggerEvents {
+impl UberStateEvents {
     pub const NONE: Self = Self {
         inner: PartiallyOnlySimulation::new(),
         state_map: FxHashMap::with_hasher(FxBuildHasher),
     };
 
     /// Initialize with `events` without registering any triggers. The events will be ignored in simulation.
-    pub fn from_vec_without_registering(events: Vec<TriggerEvent>) -> Self {
+    pub fn from_vec_without_registering(events: Vec<UberStateEvent>) -> Self {
         Self {
             inner: PartiallyOnlySimulation::from_vec(events),
             ..Self::NONE
@@ -269,14 +267,14 @@ impl TriggerEvents {
 
     /// Get a mutable reference to the underlying events.
     /// Changes may invalidate references, such as for `!only_simulation` and [`Self::get_triggers`].
-    pub fn get_mut_without_registering(&mut self) -> &mut Vec<TriggerEvent> {
+    pub fn get_mut_without_registering(&mut self) -> &mut Vec<UberStateEvent> {
         &mut self.inner
     }
 
     /// Insert `event`, registering its triggers to function correctly in simulation.
     ///
     /// Returns the index where `event` was inserted
-    pub fn insert(&mut self, event: TriggerEvent) -> usize {
+    pub fn insert(&mut self, event: UberStateEvent) -> usize {
         let reads = event.trigger.contained_reads().collect::<Vec<_>>();
 
         let mut reads_iter = reads.iter();
@@ -317,7 +315,7 @@ impl TriggerEvents {
     }
 
     /// Extend from `iter`, registering all triggers to function correctly in simulation.
-    pub fn extend<I: IntoIterator<Item = TriggerEvent>>(&mut self, iter: I) {
+    pub fn extend<I: IntoIterator<Item = UberStateEvent>>(&mut self, iter: I) {
         for event in iter {
             self.insert(event);
         }
@@ -358,28 +356,28 @@ impl TriggerEvents {
     }
 }
 
-impl Deref for TriggerEvents {
-    type Target = PartiallyOnlySimulation<TriggerEvent>;
+impl Deref for UberStateEvents {
+    type Target = PartiallyOnlySimulation<UberStateEvent>;
 
     fn deref(&self) -> &Self::Target {
         &self.inner
     }
 }
 
-impl IntoIterator for TriggerEvents {
-    type Item = TriggerEvent;
+impl IntoIterator for UberStateEvents {
+    type Item = UberStateEvent;
 
-    type IntoIter = vec::IntoIter<TriggerEvent>;
+    type IntoIter = vec::IntoIter<UberStateEvent>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.inner.into_iter()
     }
 }
 
-impl<'a> IntoIterator for &'a TriggerEvents {
-    type Item = &'a TriggerEvent;
+impl<'a> IntoIterator for &'a UberStateEvents {
+    type Item = &'a UberStateEvent;
 
-    type IntoIter = slice::Iter<'a, TriggerEvent>;
+    type IntoIter = slice::Iter<'a, UberStateEvent>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.inner.iter()
@@ -387,23 +385,23 @@ impl<'a> IntoIterator for &'a TriggerEvents {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct TriggerEvent {
+pub struct UberStateEvent {
     /// When to execute `command`
-    pub trigger: Trigger,
+    pub trigger: UberStateTrigger,
     /// What to execute then `trigger` fires
     pub command: CommandVoid,
 }
 
-/// Trigger for a [`TriggerEvent`]
+/// Trigger for an [`UberStateEvent`]
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
-pub enum Trigger {
+pub enum UberStateTrigger {
     /// Trigger on every change to an [`UberIdentifier`]
     Binding(UberIdentifier),
     /// Trigger when the [`TriggerCondition`]'s evaluation changes from `false` to `true`
     Condition(TriggerCondition),
 }
 
-impl Trigger {
+impl UberStateTrigger {
     pub fn pickup_trigger(uber_identifier: UberIdentifier, value: Option<i32>) -> Self {
         Self::Condition(TriggerCondition::new(CommandBoolean::pickup_condition(
             uber_identifier,
@@ -424,7 +422,7 @@ impl Trigger {
 
     pub const fn as_condition(&self) -> Option<&CommandBoolean> {
         match self {
-            Trigger::Condition(TriggerCondition { id: _, condition }) => Some(condition),
+            UberStateTrigger::Condition(TriggerCondition { id: _, condition }) => Some(condition),
             _ => None,
         }
     }

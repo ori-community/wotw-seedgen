@@ -1,5 +1,5 @@
 use crate::seed_language::{
-    output::TriggerEvents,
+    output::UberStateEvents,
     simulate::{
         shop_state::ShopState, CloneSnapshot, ConditionValues, Heap, Simulation, Snapshot, Stack,
         UberStates,
@@ -17,7 +17,7 @@ pub struct WorldState {
 
 impl WorldState {
     #[inline]
-    pub fn new(uber_states: UberStates, events: &mut TriggerEvents) -> Self {
+    pub fn new(uber_states: UberStates, events: &mut UberStateEvents) -> Self {
         let mut world_state = Self {
             uber_states,
             stack: Stack::default(),

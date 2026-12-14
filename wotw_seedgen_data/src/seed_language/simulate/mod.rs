@@ -23,11 +23,11 @@ pub use world_state::WorldState;
 use crate::{
     assets::UberStateValue,
     seed_language::{
-        ast::ClientEvent,
+        ast::ClientTrigger,
         output::{
             Command, CommandArea, CommandBoolean, CommandFloat, CommandInteger, CommandString,
-            CommandVoid, CommandsOutput, ExecuteOperator, Operation, StringOrPlaceholder, Trigger,
-            TriggerCondition,
+            CommandVoid, CommandsOutput, ExecuteOperator, Operation, StringOrPlaceholder,
+            TriggerCondition, UberStateTrigger,
         },
     },
     Area, UberIdentifier,
@@ -49,7 +49,7 @@ impl<S: Simulation, T: Simulate<S>> Simulate<S> for Vec<T> {
     }
 }
 
-impl<S: Simulation> Simulate<S> for ClientEvent {
+impl<S: Simulation> Simulate<S> for ClientTrigger {
     type Return = ();
 
     fn simulate(&self, simulation: &mut S, output: &CommandsOutput) -> Self::Return {
@@ -290,26 +290,26 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
             CommandVoid::StoreBoolean {
                 uber_identifier,
                 value,
-                trigger_events,
+                fire_triggers,
             } => {
                 let value = value.simulate(simulation, output).into();
-                set_uber_state(simulation, output, *uber_identifier, value, *trigger_events);
+                set_uber_state(simulation, output, *uber_identifier, value, *fire_triggers);
             }
             CommandVoid::StoreInteger {
                 uber_identifier,
                 value,
-                trigger_events,
+                fire_triggers,
             } => {
                 let value = value.simulate(simulation, output).into();
-                set_uber_state(simulation, output, *uber_identifier, value, *trigger_events);
+                set_uber_state(simulation, output, *uber_identifier, value, *fire_triggers);
             }
             CommandVoid::StoreFloat {
                 uber_identifier,
                 value,
-                trigger_events,
+                fire_triggers,
             } => {
                 let value = value.simulate(simulation, output).into();
-                set_uber_state(simulation, output, *uber_identifier, value, *trigger_events);
+                set_uber_state(simulation, output, *uber_identifier, value, *fire_triggers);
             }
             CommandVoid::SetBoolean { id, value } => {
                 let value = value.simulate(simulation, output);
@@ -327,8 +327,8 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
                 let value = value.simulate(simulation, output);
                 simulation.heap_mut().set_string(*id, value);
             }
-            CommandVoid::TriggerClientEvent { client_event } => {
-                client_event.simulate(simulation, output);
+            CommandVoid::FireClientTrigger { client_trigger } => {
+                client_trigger.simulate(simulation, output);
             }
             CommandVoid::SetShopItemHidden {
                 uber_identifier,
@@ -419,7 +419,7 @@ fn set_uber_state<S: Simulation>(
     output: &CommandsOutput,
     uber_identifier: UberIdentifier,
     value: UberStateValue,
-    trigger_events: bool,
+    fire_triggers: bool,
 ) {
     if simulation.fetch(uber_identifier) == value {
         return;
@@ -430,7 +430,7 @@ fn set_uber_state<S: Simulation>(
         return;
     }
 
-    if trigger_events {
+    if fire_triggers {
         let triggers = simulation.store_impl(uber_identifier, value).to_vec();
         side_effects(simulation, output, uber_identifier, value);
         process_triggers(simulation, output, triggers);
@@ -452,8 +452,8 @@ fn process_triggers<S: Simulation>(
         .into_iter()
         .map(|index| &output.events[index])
         .filter(|event| match &event.trigger {
-            Trigger::Binding(_) => true,
-            Trigger::Condition(condition) => condition.simulate(simulation, output),
+            UberStateTrigger::Binding(_) => true,
+            UberStateTrigger::Condition(condition) => condition.simulate(simulation, output),
         })
         .collect::<Vec<_>>();
 

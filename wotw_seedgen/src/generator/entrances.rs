@@ -9,9 +9,11 @@ use rustc_hash::FxHashMap;
 use wotw_seedgen_data::{
     logic_language::output::EntranceId,
     seed_language::{
-        ast::ClientEvent,
+        ast::ClientTrigger,
         compile::{store_boolean, store_integer},
-        output::{CommandBoolean, CommandsOutput, Trigger, TriggerCondition, TriggerEvent},
+        output::{
+            CommandBoolean, CommandsOutput, TriggerCondition, UberStateEvent, UberStateTrigger,
+        },
         simulate::Simulation,
     },
     UberIdentifier,
@@ -111,15 +113,15 @@ pub fn generate_entrances(
                 ArrayVec::from_iter([31]),     // willowTopOutside
             ];
 
-            let spawn_events = &mut output.events[ClientEvent::Spawn];
-            spawn_events.reserve(34);
-            spawn_events.push(store_boolean(
+            let spawn_commands = &mut output.events[ClientTrigger::Spawn];
+            spawn_commands.reserve(34);
+            spawn_commands.push(store_boolean(
                 UberIdentifier::TRACKER_SHOW_VISITED_ENTRANCE_COUNT,
                 true,
             ));
-            spawn_events.push(store_boolean(UberIdentifier::SHOW_SMALL_ENTRANCES, true));
+            spawn_commands.push(store_boolean(UberIdentifier::SHOW_SMALL_ENTRANCES, true));
             // mark entrance connections as unknown
-            spawn_events.extend((1..=32).map(|entrance_id| {
+            spawn_commands.extend((1..=32).map(|entrance_id| {
                 store_boolean(UberIdentifier::entrances_known(entrance_id), false)
             }));
 
@@ -139,15 +141,18 @@ pub fn generate_entrances(
         let uber_identifier = UberIdentifier::entrances(entrance_id);
 
         world.store_integer(uber_identifier, target_entrance_id, output);
-        output.events[ClientEvent::Spawn].push(store_integer(uber_identifier, target_entrance_id));
+        output.events[ClientTrigger::Spawn]
+            .push(store_integer(uber_identifier, target_entrance_id));
 
         // If the target entrance is known to connect back to this entrance, mark
         // the target entrance as visited too once we went through this entrance
         if loop_size == 2 {
-            output.events.trigger.insert(TriggerEvent {
-                trigger: Trigger::Condition(TriggerCondition::new(CommandBoolean::FetchBoolean {
-                    uber_identifier: UberIdentifier::entrances_known(entrance_id),
-                })),
+            output.events.uber_state.insert(UberStateEvent {
+                trigger: UberStateTrigger::Condition(TriggerCondition::new(
+                    CommandBoolean::FetchBoolean {
+                        uber_identifier: UberIdentifier::entrances_known(entrance_id),
+                    },
+                )),
                 command: store_boolean(UberIdentifier::entrances_known(target_entrance_id), true),
             });
         }

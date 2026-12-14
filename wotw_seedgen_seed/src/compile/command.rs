@@ -469,25 +469,25 @@ impl Compile for input::CommandVoid {
             Self::StoreBoolean {
                 uber_identifier,
                 value,
-                trigger_events,
+                fire_triggers,
             } => Args::new(context).boolean(0, value).call(
-                Command::StoreBoolean(uber_identifier, trigger_events),
+                Command::StoreBoolean(uber_identifier, fire_triggers),
                 MemoryUsed::ZERO,
             ),
             Self::StoreInteger {
                 uber_identifier,
                 value,
-                trigger_events,
+                fire_triggers,
             } => Args::new(context).integer(0, value).call(
-                Command::StoreInteger(uber_identifier, trigger_events),
+                Command::StoreInteger(uber_identifier, fire_triggers),
                 MemoryUsed::ZERO,
             ),
             Self::StoreFloat {
                 uber_identifier,
                 value,
-                trigger_events,
+                fire_triggers,
             } => Args::new(context).float(0, value).call(
-                Command::StoreFloat(uber_identifier, trigger_events),
+                Command::StoreFloat(uber_identifier, fire_triggers),
                 MemoryUsed::ZERO,
             ),
             Self::SetBoolean { id, value } => Args::new(context)
@@ -546,10 +546,10 @@ impl Compile for input::CommandVoid {
                 (vec![Command::Equip(slot, equipment)], MemoryUsed::ZERO)
             }
             Self::Unequip { equipment } => (vec![Command::Unequip(equipment)], MemoryUsed::ZERO),
-            Self::TriggerClientEvent { client_event } => {
+            Self::FireClientTrigger { client_trigger } => {
                 let index = *context
-                    .client_events
-                    .entry(client_event)
+                    .client_triggers
+                    .entry(client_trigger)
                     .or_insert_with(|| {
                         let index = context.command_lookup.len();
                         context.command_lookup.push(vec![]);

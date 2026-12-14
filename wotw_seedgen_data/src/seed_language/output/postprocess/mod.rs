@@ -8,12 +8,6 @@ use std::{
     ops::{Deref, Index},
 };
 
-use super::{
-    ArithmeticOperator, Command, CommandArea, CommandBoolean, CommandFloat, CommandInteger,
-    CommandString, CommandVoid, Comparator, Concatenator, EqualityComparator, IntermediateOutput,
-    ItemMetadata, Operation, StringOrPlaceholder, Trigger,
-};
-
 use crate::{
     assets::{Pickups, PickupsEntry},
     seed_language::{
@@ -22,8 +16,11 @@ use crate::{
             event::PartiallyOnlySimulation,
             item_metadata::{random_shop_description, single_item, DEFAULT_SHOP_PRICE},
             postprocess::price_noise::PriceNoise,
-            ClientEvent, CommandsOutput, ContainedWrites, ContainedWritesExt, Events, IntoConstant,
-            ItemMetadataRef, TriggerCondition, TriggerEvent,
+            ArithmeticOperator, ClientTrigger, Command, CommandArea, CommandBoolean, CommandFloat,
+            CommandInteger, CommandString, CommandVoid, CommandsOutput, Comparator, Concatenator,
+            ContainedWrites, ContainedWritesExt, EqualityComparator, Events, IntermediateOutput,
+            IntoConstant, ItemMetadata, ItemMetadataRef, Operation, StringOrPlaceholder,
+            TriggerCondition, UberStateEvent, UberStateTrigger,
         },
     },
     Area, Position, ShopKind, UberIdentifier,
@@ -59,13 +56,13 @@ pub fn postprocess(
         output.purge_only_simulation();
 
         let events = &mut output.commands.events;
-        pickup_triggers.generate_message_origins(events.trigger.get_mut_without_registering());
+        pickup_triggers.generate_message_origins(events.uber_state.get_mut_without_registering());
 
-        events[ClientEvent::Spawn].splice(0..0, spawn);
-        events[ClientEvent::Initialize].splice(0..0, initialize);
+        events[ClientTrigger::Spawn].splice(0..0, spawn);
+        events[ClientTrigger::Initialize].splice(0..0, initialize);
         // TODO merge?
         events
-            .trigger
+            .uber_state
             .get_mut_without_registering()
             .splice(0..0, trigger);
     }
@@ -87,7 +84,7 @@ struct UniversePostprocessor<'output, 'pickups, 'log> {
 
 struct WorldPostprocessor<'output, 'log> {
     output: &'output IntermediateOutput<'log>,
-    pickup_events: IndexMap<&'output Trigger, Vec<&'output TriggerEvent>, FxBuildHasher>,
+    pickup_events: IndexMap<&'output UberStateTrigger, Vec<&'output UberStateEvent>, FxBuildHasher>,
 }
 
 struct PickupsTriggers<'pickups> {
@@ -109,7 +106,7 @@ struct MultiworldEvent<'output> {
 #[derive(Clone, Copy)]
 enum SpawnOrTrigger<'output> {
     Spawn,
-    Trigger(&'output Trigger),
+    Trigger(&'output UberStateTrigger),
 }
 
 impl Display for SpawnOrTrigger<'_> {
@@ -174,7 +171,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
 
         let target_world = &self.worlds[target_world_index];
 
-        let mut matches = spawn_and_trigger_events(&target_world.output.commands.events)
+        let mut matches = spawn_and_uber_state_events(&target_world.output.commands.events)
             .filter(|(_, command)| command_contains(command, item))
             .filter_map(|(trigger, _)| self.area_of_trigger(trigger, target_world_index))
             .map(|(origin_world_index, area)| AreaOfMatch {
@@ -224,7 +221,11 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         }
     }
 
-    fn resolve_item_on(&self, trigger: &Trigger, origin_world_index: usize) -> CommandString {
+    fn resolve_item_on(
+        &self,
+        trigger: &UberStateTrigger,
+        origin_world_index: usize,
+    ) -> CommandString {
         self.worlds[origin_world_index].resolve_item_on(trigger)
     }
 
@@ -261,7 +262,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
                 CommandVoid::StoreBoolean {
                     uber_identifier,
                     value: CommandBoolean::Constant { value: true },
-                    trigger_events: true,
+                    fire_triggers: true,
                 } => uber_identifier
                     .as_multiworld()
                     .and_then(|id| self.multiworld_lookup.get(&id))
@@ -333,7 +334,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
 
     fn find_metadata(
         &self,
-        events: &[&'output TriggerEvent],
+        events: &[&'output UberStateEvent],
         origin_world: &WorldPostprocessor<'output, 'log>,
     ) -> Option<MetadataMatches<'output, 'log>> {
         let mut matches = vec![];
@@ -452,7 +453,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
     fn generate_spoiler_defaults(
         &self,
         spoiler_icon_id: usize,
-        trigger: &Trigger,
+        trigger: &UberStateTrigger,
         map_position: Position,
         matches: &MetadataMatches,
         extra_events: &mut ExtraEvents,
@@ -476,7 +477,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
                 label: name.clone(),
             });
 
-        extra_events.trigger.push(TriggerEvent {
+        extra_events.trigger.push(UberStateEvent {
             trigger: trigger.clone(),
             command: CommandVoid::MarkSpoilerMapIconCollected {
                 id: spoiler_icon_id,
@@ -492,7 +493,7 @@ impl<'output, 'log> WorldPostprocessor<'output, 'log> {
         for event in output
             .commands
             .events
-            .trigger
+            .uber_state
             .iter()
             .filter(|event| pickup_triggers.contains(&event.trigger))
         {
@@ -505,12 +506,12 @@ impl<'output, 'log> WorldPostprocessor<'output, 'log> {
         }
     }
 
-    fn resolve_item_on(&self, trigger: &Trigger) -> CommandString {
+    fn resolve_item_on(&self, trigger: &UberStateTrigger) -> CommandString {
         let names = self
             .output
             .commands
             .events
-            .trigger
+            .uber_state
             .iter()
             .filter(|event| &event.trigger == trigger)
             .filter_map(|event| {
@@ -541,17 +542,17 @@ impl<'pickups> PickupsTriggers<'pickups> {
         }
     }
 
-    fn get(&self, trigger: &Trigger) -> Option<&PickupsEntry> {
+    fn get(&self, trigger: &UberStateTrigger) -> Option<&PickupsEntry> {
         self.inner.get(trigger.as_condition()?).copied()
     }
 
-    fn contains(&self, trigger: &Trigger) -> bool {
+    fn contains(&self, trigger: &UberStateTrigger) -> bool {
         trigger
             .as_condition()
             .is_some_and(|condition| self.inner.contains_key(condition))
     }
 
-    fn generate_message_origins(&self, events: &mut [TriggerEvent]) {
+    fn generate_message_origins(&self, events: &mut [UberStateEvent]) {
         for event in events {
             if let Some(pickup_position) = self.get(&event.trigger).and_then(|entry| entry.position)
             {
@@ -566,10 +567,10 @@ impl<'pickups> PickupsTriggers<'pickups> {
     }
 }
 
-impl Index<&Trigger> for PickupsTriggers<'_> {
+impl Index<&UberStateTrigger> for PickupsTriggers<'_> {
     type Output = PickupsEntry;
 
-    fn index(&self, index: &Trigger) -> &Self::Output {
+    fn index(&self, index: &UberStateTrigger) -> &Self::Output {
         self.get(index).unwrap()
     }
 }
@@ -583,7 +584,7 @@ impl<'output> MultiworldLookup<'output> {
         for (world_index, output) in worlds.iter().enumerate() {
             let events = &output.commands.events;
 
-            for (trigger, command) in spawn_and_trigger_events(events) {
+            for (trigger, command) in spawn_and_uber_state_events(events) {
                 if let SpawnOrTrigger::Trigger(trigger) = trigger {
                     if let Some(id) = trigger.as_multiworld() {
                         match unmatched_triggers.entry(id) {
@@ -680,7 +681,7 @@ struct MetadataMatch<'output, 'log> {
 struct ExtraEvents {
     spawn: Vec<CommandVoid>,
     initialize: Vec<CommandVoid>,
-    trigger: Vec<TriggerEvent>,
+    trigger: Vec<UberStateEvent>,
 }
 
 // TODO maybe this adds stats tracking?
@@ -762,18 +763,18 @@ impl ResolvePlaceholders for CommandsOutput {
 impl ResolvePlaceholders for Events {
     fn resolve(&self, context: &mut ResolveContext) {
         self.client.inner.resolve(context);
-        (*self.trigger).resolve(context);
+        (*self.uber_state).resolve(context);
     }
 }
 
-impl ResolvePlaceholders for TriggerEvent {
+impl ResolvePlaceholders for UberStateEvent {
     fn resolve(&self, context: &mut ResolveContext) {
         self.trigger.resolve(context);
         self.command.resolve(context);
     }
 }
 
-impl ResolvePlaceholders for Trigger {
+impl ResolvePlaceholders for UberStateTrigger {
     fn resolve(&self, context: &mut ResolveContext) {
         if let Self::Condition(condition) = self {
             condition.resolve(context);
@@ -1047,7 +1048,7 @@ impl ResolvePlaceholders for CommandVoid {
             | Self::Save { .. }
             | Self::Equip { .. }
             | Self::Unequip { .. }
-            | Self::TriggerClientEvent { .. }
+            | Self::FireClientTrigger { .. }
             | Self::TriggerKeybind { .. }
             | Self::EnableServerSync { .. }
             | Self::DisableServerSync { .. }
@@ -1087,15 +1088,15 @@ impl Display for AreaOfMatch {
     }
 }
 
-fn spawn_and_trigger_events<'output>(
+fn spawn_and_uber_state_events<'output>(
     events: &'output Events,
 ) -> impl Iterator<Item = (SpawnOrTrigger<'output>, &'output CommandVoid)> {
-    events[ClientEvent::Spawn]
+    events[ClientTrigger::Spawn]
         .iter()
         .map(|command| (SpawnOrTrigger::Spawn, command))
         .chain(
             events
-                .trigger
+                .uber_state
                 .iter()
                 .map(|event| (SpawnOrTrigger::Trigger(&event.trigger), &event.command)),
         )
@@ -1211,7 +1212,7 @@ where
 }
 
 fn count_in_area_message(
-    matches: Vec<(&TriggerEvent, &PickupsEntry)>,
+    matches: Vec<(&UberStateEvent, &PickupsEntry)>,
     item_metadata: &ItemMetadata,
 ) -> CommandString {
     if matches.is_empty() {

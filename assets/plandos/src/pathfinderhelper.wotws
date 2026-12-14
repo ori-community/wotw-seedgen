@@ -648,7 +648,7 @@ fun world_reset() {
         + "|58674\|44798|14019\|(34504|54675|8973|35087|35399|45931)"
         + ")"
     )
-    trigger_client_event(spawn) // Fallback if an exclude is missing above, will spam the UberState log though
+    fire_client_trigger(spawn) // Fallback if an exclude is missing above, will spam the UberState log though
     controlled_priority_message("response", "@World Reset@", 4)
 }
 

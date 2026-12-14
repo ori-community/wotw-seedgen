@@ -3,7 +3,7 @@ use std::iter;
 use crate::{
     seed_language::output::{
         CommandArea, CommandBoolean, CommandFloat, CommandInteger, CommandString, Operation,
-        Trigger, TriggerCondition,
+        UberStateTrigger, TriggerCondition,
     },
     UberIdentifier,
 };
@@ -16,7 +16,7 @@ fn one<'a, T: 'a>(t: T) -> Box<dyn Iterator<Item = T> + 'a> {
     Box::new(iter::once(t))
 }
 
-impl Trigger {
+impl UberStateTrigger {
     pub fn contained_reads(&self) -> impl Iterator<Item = UberIdentifier> + '_ {
         match self {
             Self::Binding(uber_identifier) => one(*uber_identifier),

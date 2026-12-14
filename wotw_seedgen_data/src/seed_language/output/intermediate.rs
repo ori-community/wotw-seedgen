@@ -73,7 +73,7 @@ pub use ast::Constant;
 impl Display for Constant {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Constant::ClientEvent(value) => value.fmt(f),
+            Constant::ClientTrigger(value) => value.fmt(f),
             Constant::Skill(value) => value.code_name().fmt(f),
             Constant::Shard(value) => value.code_name().fmt(f),
             Constant::Teleporter(value) => value.code_name().fmt(f),

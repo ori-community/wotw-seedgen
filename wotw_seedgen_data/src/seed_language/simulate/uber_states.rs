@@ -1,6 +1,6 @@
 use crate::{
     assets::{UberStateData, UberStateValue},
-    seed_language::{output::Trigger, simulate::Snapshot},
+    seed_language::{output::UberStateTrigger, simulate::Snapshot},
     UberIdentifier,
 };
 use log::{trace, warn};
@@ -31,7 +31,7 @@ impl UberStates {
     }
 
     /// Register `trigger` to be checked in simulation.
-    pub fn register_trigger(&mut self, trigger: &Trigger, event_index: usize) {
+    pub fn register_trigger(&mut self, trigger: &UberStateTrigger, event_index: usize) {
         for uber_identifier in trigger.contained_reads() {
             match self.states.get_mut(&uber_identifier) {
                 None => warn!("Trigger contained unknown UberState {uber_identifier}"),

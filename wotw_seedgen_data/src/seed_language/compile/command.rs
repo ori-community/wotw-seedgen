@@ -4,7 +4,7 @@ use super::{Compile, ExportedValue, SnippetCompiler};
 use crate::{
     assets::UberStateAlias,
     seed_language::{
-        ast::{self, get_command_arg, ClientEvent, UberStateType},
+        ast::{self, get_command_arg, ClientTrigger, UberStateType},
         compile::{error::type_error, ids::IdMap, FunctionSignature},
         output::{
             CommandBoolean, CommandVoid, GameDifficultyConfig, ItemMetadataEntry, Literal,
@@ -762,7 +762,7 @@ impl<'source> Compile<'source> for ast::TimerArgs<'source> {
         };
         let timer = float_uber_state(compiler, timer_identifier.data.0, timer_identifier.span);
 
-        compiler.global.output.commands.events[ClientEvent::Spawn]
+        compiler.global.output.commands.events[ClientTrigger::Spawn]
             .push(CommandVoid::DefineTimer { toggle, timer });
 
         compiler.define_variable(
@@ -1289,12 +1289,15 @@ impl<'source> Compile<'source> for ast::ItemOnArgs<'source> {
             return;
         };
 
-        let ast::Trigger::Event(trigger) = trigger else {
-            compiler.errors.push(Error::error(
-                "cannot use !item_on for client event".to_string(),
-                trigger.span(),
-            ));
-            return;
+        let trigger = match trigger {
+            ast::Trigger::Client(_) => {
+                compiler.errors.push(Error::error(
+                    "cannot use !item_on for client trigger".to_string(),
+                    trigger.span(),
+                ));
+                return;
+            }
+            ast::Trigger::UberState(trigger) => trigger,
         };
 
         let Some(trigger) = trigger.compile(compiler) else {

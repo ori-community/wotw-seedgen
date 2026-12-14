@@ -2,7 +2,7 @@ use super::{Compile, SnippetCompiler};
 use crate::{
     assets::UberStateAlias,
     seed_language::{
-        ast::{self, ClientEvent, UberStateType},
+        ast::{self, ClientTrigger, UberStateType},
         compile::error::{
             alias_type_error, operation_error, type_error, type_error_message,
             uber_state_type_error,
@@ -861,12 +861,12 @@ impl<T: CompileIntoConstant> CompileIntoLiteral for T {
     }
 }
 
-impl CompileIntoConstant for ClientEvent {
-    const TYPE: Type = Type::ClientEvent;
+impl CompileIntoConstant for ClientTrigger {
+    const TYPE: Type = Type::ClientTrigger;
 
     fn coerce_constant(constant: Constant) -> Option<Self> {
         match constant {
-            Constant::ClientEvent(skill) => Some(skill),
+            Constant::ClientTrigger(skill) => Some(skill),
             _ => None,
         }
     }

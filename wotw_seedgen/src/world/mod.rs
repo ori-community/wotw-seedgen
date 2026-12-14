@@ -29,7 +29,7 @@ use wotw_seedgen_data::{
     assets::UberStateValue,
     logic_language::output::{Graph, RefillValue},
     seed_language::{
-        output::{CommandsOutput, TriggerEvents},
+        output::{CommandsOutput, UberStateEvents},
         simulate::{Simulation, SimulationCache, Snapshot, UberStates, WorldState},
     },
     Difficulty, Shard, Skill, Teleporter, UberIdentifier, WeaponUpgrade, WorldSettings,
@@ -64,7 +64,7 @@ impl<'graph, 'settings, 'perf, 'log> World<'graph, 'settings, 'perf, 'log> {
         spawn: usize,
         settings: &'settings WorldSettings,
         uber_states: UberStates,
-        events: &mut TriggerEvents,
+        events: &mut UberStateEvents,
     ) -> Self {
         Self {
             state: SimulationCache::new(WorldState::new(uber_states, events)),
@@ -147,7 +147,7 @@ impl<'graph, 'settings, 'perf, 'log> World<'graph, 'settings, 'perf, 'log> {
     ///
     /// ```
     /// # use wotw_seedgen::World;
-    /// # use wotw_seedgen_data::seed_language::{output::TriggerEvents, simulate::UberStates};
+    /// # use wotw_seedgen_data::seed_language::{output::UberStateEvents, simulate::UberStates};
     /// # use wotw_seedgen_data::logic_language::output::Graph;
     /// # use wotw_seedgen_data::assets::{KnownAssetFileAccess, Pickups, States, TEST_ASSETS};
     /// use wotw_seedgen::data::WorldSettings;
@@ -156,7 +156,7 @@ impl<'graph, 'settings, 'perf, 'log> World<'graph, 'settings, 'perf, 'log> {
     /// # let graph = Graph::empty();
     /// # let spawn = 0;
     /// # let uber_states = TEST_ASSETS.uber_states.clone();
-    /// # let mut events = TriggerEvents::default();
+    /// # let mut events = UberStateEvents::default();
     /// let world_settings = WorldSettings::default();
     /// let world = World::new(&graph, spawn, &world_settings, uber_states, &mut events);
     ///
@@ -181,7 +181,7 @@ impl<'graph, 'settings, 'perf, 'log> World<'graph, 'settings, 'perf, 'log> {
     /// # let mut output = CommandsOutput::NONE;
     /// let mut world_settings = WorldSettings::default();
     /// world_settings.difficulty = Difficulty::Gorlek;
-    /// let mut world = World::new(&graph, spawn, &world_settings, uber_states, &mut output.events.trigger);
+    /// let mut world = World::new(&graph, spawn, &world_settings, uber_states, &mut output.events.uber_state);
     /// world.store_shard(Shard::Vitality, true, &output);
     ///
     /// let mut orbs = Orbs { life: 90.0, energy: 1.0 };
@@ -216,7 +216,7 @@ impl<'graph, 'settings, 'perf, 'log> World<'graph, 'settings, 'perf, 'log> {
     /// # let uber_states = TEST_ASSETS.uber_states.clone();
     /// # let mut output = CommandsOutput::NONE;
     /// let world_settings = WorldSettings::default();
-    /// let mut world = World::new(&graph, spawn, &world_settings, uber_states, &mut output.events.trigger);
+    /// let mut world = World::new(&graph, spawn, &world_settings, uber_states, &mut output.events.uber_state);
     /// assert_eq!(world.max_orbs(), Orbs { life: 30.0, energy: 3.0 });
     /// assert_eq!(world.checkpoint_orbs(), Orbs { life: 30.0, energy: 1.0 });
     ///
@@ -254,7 +254,7 @@ impl<'graph, 'settings, 'perf, 'log> World<'graph, 'settings, 'perf, 'log> {
     /// # let uber_states = TEST_ASSETS.uber_states.clone();
     /// # let mut output = CommandsOutput::NONE;
     /// let world_settings = WorldSettings::default();
-    /// let mut world = World::new(&graph, spawn, &world_settings, uber_states, &mut output.events.trigger);
+    /// let mut world = World::new(&graph, spawn, &world_settings, uber_states, &mut output.events.uber_state);
     /// assert_eq!(world.life_plant_drops(), 1.0);
     ///
     /// world.add_base_max_life(40, &output);

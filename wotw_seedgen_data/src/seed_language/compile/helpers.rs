@@ -17,7 +17,7 @@ where
     CommandVoid::StoreBoolean {
         uber_identifier,
         value: value.into(),
-        trigger_events: true,
+        fire_triggers: true,
     }
 }
 
@@ -28,7 +28,7 @@ where
     CommandVoid::StoreInteger {
         uber_identifier,
         value: value.into(),
-        trigger_events: true,
+        fire_triggers: true,
     }
 }
 
@@ -45,7 +45,7 @@ where
                 right: add.into(),
             }),
         },
-        trigger_events: true,
+        fire_triggers: true,
     }
 }
 
@@ -56,7 +56,7 @@ where
     CommandVoid::StoreFloat {
         uber_identifier,
         value: value.into(),
-        trigger_events: true,
+        fire_triggers: true,
     }
 }
 
@@ -73,7 +73,7 @@ where
                 right: add.into(),
             }),
         },
-        trigger_events: true,
+        fire_triggers: true,
     }
 }
 

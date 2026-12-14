@@ -307,7 +307,7 @@ where
             self.in_progress.extend(
                 self.commands
                     .events
-                    .trigger
+                    .uber_state
                     .get_triggers(next.uber_identifier)
                     .iter()
                     .copied()

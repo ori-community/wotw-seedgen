@@ -4,7 +4,7 @@ use crate::{
     },
     seed_language::{
         ast::{
-            parse_seed_ast, ClientEvent, ConstantDiscriminants, Expression, ExpressionValue,
+            parse_seed_ast, ClientTrigger, ConstantDiscriminants, Expression, ExpressionValue,
             FunctionCall, Literal, UberIdentifier, UberIdentifierName, UberIdentifierNumeric,
         },
         compile::{Compiler, FREE_INTEGERS_START},
@@ -201,9 +201,11 @@ fn coersions() {
 
     for kind in ConstantDiscriminants::VARIANTS {
         match kind {
-            ConstantDiscriminants::ClientEvent => test_variants::<ClientEvent>(|client_event| {
-                format!("trigger_client_event({client_event})")
-            }),
+            ConstantDiscriminants::ClientTrigger => {
+                test_variants::<ClientTrigger>(|client_trigger| {
+                    format!("fire_client_trigger({client_trigger})")
+                })
+            }
             ConstantDiscriminants::Skill => {
                 test_variants::<Skill>(|skill| format!("skill({})", skill.code_name()))
             }
@@ -287,7 +289,7 @@ fn operator_precedence() {
         let source = format!("on spawn set_integer(\"oriLurk\", {term})");
         let output = test_str(source);
         assert_eq!(
-            output.commands.events[ClientEvent::Spawn][0],
+            output.commands.events[ClientTrigger::Spawn][0],
             CommandVoid::SetInteger {
                 id: FREE_INTEGERS_START,
                 value: value.into()

@@ -18,7 +18,8 @@ pub use contained_uber_identifiers::{
     UberStateWriteOwned, Write, WriteCommand, WriteCommandOwned, WriteExtra,
 };
 pub use event::{
-    ClientEvent, ClientEvents, Events, Trigger, TriggerCondition, TriggerEvent, TriggerEvents,
+    ClientTrigger, ClientTriggerEvents, Events, TriggerCondition, UberStateEvent, UberStateEvents,
+    UberStateTrigger,
 };
 pub use intermediate::{Constant, Literal, Reference, VariableValue};
 pub(crate) use item_metadata::ItemMetadataEntry;
@@ -163,7 +164,7 @@ pub enum StringOrPlaceholder {
     #[schema(no_recursion)]
     AreaOfPlaceholder(Box<CommandVoid>),
     #[schema(no_recursion)]
-    ItemOnPlaceholder(Box<Trigger>),
+    ItemOnPlaceholder(Box<UberStateTrigger>),
     CountInAreaPlaceholder(#[schema(no_recursion)] Vec<CommandVoid>, Area),
 }
 

@@ -6,7 +6,7 @@ use wotw_seedgen::{
         UberIdentifier,
         assets::UberStateValue,
         seed_language::{
-            output::{CommandsOutput, TriggerEvents},
+            output::{CommandsOutput, UberStateEvents},
             simulate::Simulation,
         },
     },
@@ -53,7 +53,7 @@ pub fn reachable(
         spawn,
         settings,
         uber_states,
-        &mut TriggerEvents::default(),
+        &mut UberStateEvents::default(),
     );
 
     for (uber_identifier, value) in current_uber_states {

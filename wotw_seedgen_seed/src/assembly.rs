@@ -2,41 +2,44 @@ use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use wotw_seedgen_data::{
     seed_language::output::{
-        ArithmeticOperator, ClientEvent, Comparator, EqualityComparator, LogicOperator,
+        ArithmeticOperator, ClientTrigger, Comparator, EqualityComparator, LogicOperator,
     },
     Alignment, CoordinateSystem, EquipSlot, Equipment, HorizontalAnchor, Icon, MapIcon,
     UberIdentifier, VerticalAnchor, WheelBind, WheelItemPosition,
 };
 
-/// Contains the compiled seedgen output that makes up the seed.
+/// Contains the compiled seedgen output from snippets and generation that make up the seed.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Assembly {
-    /// Events from generation and snippets
-    pub events: Events,
-    /// [`Command`]s that may be referenced from elsewhere by index
+    /// Mappings of triggers to indices in `command_lookup`
+    pub triggers: Triggers,
+    /// [`Command`]s that are referenced from triggers and other commands by index
     ///
     /// Each index may store multiple [`Command`]s to execute
     pub command_lookup: Vec<Vec<Command>>,
 }
 
-// TODO maybe events should have a Vec<Command> instead of usize?
-/// The main event (:badumtsss:)
+/// Map of the various trigger kinds
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct Events {
-    /// Specific client events that execute the command at the index
-    pub client: FxHashMap<ClientEvent, usize>,
-    /// Custom triggers
-    pub trigger: Vec<TriggerEvent>,
+#[serde(rename_all = "camelCase")]
+pub struct Triggers {
+    /// Specific client triggers that execute the command at the index
+    pub client: FxHashMap<ClientTrigger, usize>,
+    /// UberState based triggers
+    ///
+    /// The internal order of these must be preserved!
+    pub uber_state: Vec<UberStateTriggerMapping>,
 }
 
-/// The Trigger defines when to execute the command at the index
+/// Whenever UberState changes should trigger according to the [`UberStateTrigger`],
+/// execute the command at the index.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct TriggerEvent(pub Trigger, pub usize);
+pub struct UberStateTriggerMapping(pub UberStateTrigger, pub usize);
 
-/// Trigger for an [`Event`]
+/// Trigger based on UberState changes
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum Trigger {
+pub enum UberStateTrigger {
     /// Trigger on every change to an UberIdentifier
     Binding(UberIdentifier),
     /// Index into `command_lookup`
@@ -103,17 +106,17 @@ pub enum Command {
     /// Copy the value of Boolean Memory 0 into `uber_identifier`
     StoreBoolean(
         /*uber_identifier*/ UberIdentifier,
-        /*trigger_events*/ bool,
+        /*fire_triggers*/ bool,
     ),
     /// Copy the value of Integer Memory 0 into `uber_identifier`
     StoreInteger(
         /*uber_identifier*/ UberIdentifier,
-        /*trigger_events*/ bool,
+        /*fire_triggers*/ bool,
     ),
     /// Copy the value of Float Memory 0 into `uber_identifier`
     StoreFloat(
         /*uber_identifier*/ UberIdentifier,
-        /*trigger_events*/ bool,
+        /*fire_triggers*/ bool,
     ),
     /// Perform `operator` on Boolean Memory 0 and Boolean Memory 1 and store the result in Boolean Memory 0
     CompareBoolean(/*operator*/ EqualityComparator),

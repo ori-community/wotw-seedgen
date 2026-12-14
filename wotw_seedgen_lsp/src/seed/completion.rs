@@ -10,19 +10,19 @@ use wotw_seedgen_data::{
     seed_language::{
         ast::{
             Action, ActionCondition, AddItemArgs, AddSpiritLightArgs, Annotation, AreaOfArgs,
-            AugmentFunArgs, ChangeItemPoolArgs, ClientEvent, Command, CommandArg, CommandIf,
+            AugmentFunArgs, ChangeItemPoolArgs, ClientTrigger, Command, CommandArg, CommandIf,
             CommandOnlySimulation, CommandRepeat, ConfigArgs, ConfigBooleanArgs, ConfigFloatArgs,
             ConfigFloatRangeArgs, ConfigIntegerArgs, ConfigIntegerRangeArgs, ConfigRangeArgs,
             ConfigType, ConstantDiscriminants, Content, CountInAreaArgs, CountInAreaBinding,
             DifficultyConfirmationArgs, DifficultyLabelArgs, DifficultyVisibleArgs, Event,
-            EventContent, EventTrigger, Expression, ExpressionValue, FunctionCall,
-            FunctionDefinition, GameDifficulty, ItemDataArgs, ItemDataDescriptionArgs,
-            ItemDataIconArgs, ItemDataMapIconArgs, ItemDataNameArgs, ItemDataPriceArgs, ItemOnArgs,
-            LetArgs, Literal, NoRandomPlacementArgs, Operation, PreplaceArgs, RandomFloatArgs,
-            RandomIntegerArgs, RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs,
-            RemoveItemArgs, RemoveSpiritLightArgs, SeparatedNonEmpty, SetConfigArgs, Snippet, Span,
-            SpawnArgs, StateArgs, TagsArg, Trigger, TriggerBinding, UberIdentifier,
-            UberIdentifierName, UberIdentifierNumeric, UberStateType,
+            EventContent, Expression, ExpressionValue, FunctionCall, FunctionDefinition,
+            GameDifficulty, ItemDataArgs, ItemDataDescriptionArgs, ItemDataIconArgs,
+            ItemDataMapIconArgs, ItemDataNameArgs, ItemDataPriceArgs, ItemOnArgs, LetArgs, Literal,
+            NoRandomPlacementArgs, Operation, PreplaceArgs, RandomFloatArgs, RandomIntegerArgs,
+            RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
+            RemoveSpiritLightArgs, SeparatedNonEmpty, SetConfigArgs, Snippet, Span, SpawnArgs,
+            StateArgs, TagsArg, Trigger, TriggerBinding, UberIdentifier, UberIdentifierName,
+            UberIdentifierNumeric, UberStateTrigger, UberStateType,
         },
         compile::FunctionIdentifier,
         types::Type,
@@ -394,7 +394,7 @@ where
 }
 
 static CLIENT_EVENT_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions_detailed(&ClientEvent::VARIANTS, "ClientEvent"));
+    LazyLock::new(|| enum_member_completions_detailed(&ClientTrigger::VARIANTS, "ClientTrigger"));
 
 static SKILL_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full_with_label(
@@ -539,7 +539,7 @@ static CONSTANT_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
 
 fn constant_member_completion(kind: ConstantDiscriminants) -> Vec<CompletionItem> {
     match kind {
-        ConstantDiscriminants::ClientEvent => CLIENT_EVENT_COMPLETION.clone(),
+        ConstantDiscriminants::ClientTrigger => CLIENT_EVENT_COMPLETION.clone(),
         ConstantDiscriminants::Skill => SKILL_COMPLETION.clone(),
         ConstantDiscriminants::Shard => SHARD_COMPLETION.clone(),
         ConstantDiscriminants::Teleporter => TELEPORTER_COMPLETION.clone(),
@@ -761,7 +761,7 @@ impl CompletionInSpan for Trigger<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
             Trigger::Client(_) => None,
-            Trigger::Event(trigger) => trigger.completion(index, cache),
+            Trigger::UberState(trigger) => trigger.completion(index, cache),
         }
     }
 }
@@ -772,13 +772,13 @@ impl ErrCompletion for Trigger<'_> {
     }
 }
 
-impl Completion for EventTrigger<'_> {
+impl Completion for UberStateTrigger<'_> {
     fn completion(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
-            EventTrigger::Binding(change, binding) => {
+            UberStateTrigger::Binding(change, binding) => {
                 binding.span_checked_completion((change, binding).span(), index, cache)
             }
-            EventTrigger::Condition(condition) => {
+            UberStateTrigger::Condition(condition) => {
                 let mut completion = condition.completion(index, cache).unwrap_or_default();
 
                 // If we are returning identifier completions, add relevant non expression completions

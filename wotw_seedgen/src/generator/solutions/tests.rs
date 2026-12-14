@@ -19,7 +19,7 @@ use wotw_seedgen_data::{
         compile::{clean_water, energy_fragment, keystone, life_fragment, shard, skill},
         output::{
             CommandVoid, CommandsOutput, CommonItem, ContainedWrites, ContainedWritesExt,
-            IntermediateOutput, ItemMetadata, TriggerEvents,
+            IntermediateOutput, ItemMetadata, UberStateEvents,
         },
         simulate::{Simulate, Simulation, UberStates},
     },
@@ -45,7 +45,7 @@ fn mock_world<'graph, 'settings>(
         0,
         settings,
         uber_states,
-        &mut TriggerEvents::default(),
+        &mut UberStateEvents::default(),
     );
     world.store_base_max_life(0, &CommandsOutput::NONE);
     world.store_base_max_energy(0., &CommandsOutput::NONE);

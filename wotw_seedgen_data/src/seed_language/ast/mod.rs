@@ -119,12 +119,12 @@ pub struct Event<'source> {
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
 pub enum Trigger<'source> {
-    Client(Spanned<ClientEvent>),
-    Event(EventTrigger<'source>),
+    Client(Spanned<ClientTrigger>),
+    UberState(UberStateTrigger<'source>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub enum EventTrigger<'source> {
+pub enum UberStateTrigger<'source> {
     Binding(
         Spanned<Change>,
         Recoverable<TriggerBinding<'source>, RecoverSkipExpression>,
@@ -148,7 +148,7 @@ pub enum EventTrigger<'source> {
 )]
 #[ast(case = "snake_case")]
 #[strum(serialize_all = "snake_case")]
-pub enum ClientEvent {
+pub enum ClientTrigger {
     /// Trigger when starting a new file
     Spawn,
     /// Whenever respawning after death. Specifically does not include voiding out.
@@ -158,8 +158,8 @@ pub enum ClientEvent {
     SaveLoaded,
     /// Whenever the seed changed in an active save file.
     SeedChanged,
-    /// Helper for initializing static (i.e. non-serialized) data that triggers on [`ClientEvent::Spawn`],
-    /// [`ClientEvent::SaveLoaded`] and [`ClientEvent::SeedChanged`].
+    /// Helper for initializing static (i.e. non-serialized) data that triggers on [`ClientTrigger::Spawn`],
+    /// [`ClientTrigger::SaveLoaded`] and [`ClientTrigger::SeedChanged`].
     /// TODO: This probably shouldn't exist in the end because there probably shouldn't be
     ///       non-serialized data that is kept around.
     Initialize,
@@ -397,7 +397,7 @@ pub enum Literal<'source> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Ast, EnumDiscriminants)]
 #[strum_discriminants(derive(VariantArray))]
 pub enum Constant {
-    ClientEvent(ClientEvent),
+    ClientTrigger(ClientTrigger),
     Skill(#[ast(with = "skill_ast::<E>")] Skill),
     Shard(#[ast(with = "shard_ast::<E>")] Shard),
     Teleporter(#[ast(with = "teleporter_ast::<E>")] Teleporter),

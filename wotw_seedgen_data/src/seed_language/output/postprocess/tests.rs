@@ -9,15 +9,15 @@ use crate::{
         compile::{clean_water, store_boolean},
         output::{
             postprocess::{count_in_area_message, postprocess},
-            ClientEvents, CommandString, CommandVoid, CommandsOutput, Events, IntermediateOutput,
-            ItemMetadata, PlaceholderMap, StringOrPlaceholder, Trigger, TriggerEvent,
-            TriggerEvents,
+            ClientTriggerEvents, CommandString, CommandVoid, CommandsOutput, Events,
+            IntermediateOutput, ItemMetadata, PlaceholderMap, StringOrPlaceholder, UberStateEvent,
+            UberStateEvents, UberStateTrigger,
         },
     },
     Area, UberIdentifier,
 };
 
-static MARSH_TRIGGER: LazyLock<Trigger> = LazyLock::new(|| {
+static MARSH_TRIGGER: LazyLock<UberStateTrigger> = LazyLock::new(|| {
     let uber_identifier = TEST_ASSETS
         .expect_pickups()
         .entries
@@ -26,7 +26,7 @@ static MARSH_TRIGGER: LazyLock<Trigger> = LazyLock::new(|| {
         .unwrap()
         .uber_identifier;
 
-    Trigger::pickup_trigger(uber_identifier, None)
+    UberStateTrigger::pickup_trigger(uber_identifier, None)
 });
 
 macro_rules! test {
@@ -157,16 +157,15 @@ fn test_postprocess<const N: usize>(commands: [CommandsOutput; N]) -> Vec<Placeh
     )
 }
 
-fn test_output(events: Vec<TriggerEvent>) -> CommandsOutput {
+fn test_output(events: Vec<UberStateEvent>) -> CommandsOutput {
     CommandsOutput {
         events: Events {
-            client: ClientEvents::default(),
-            trigger: TriggerEvents::from_vec_without_registering(events),
+            client: ClientTriggerEvents::default(),
+            uber_state: UberStateEvents::from_vec_without_registering(events),
         },
         lookup: vec![CommandVoid::Multi {
             commands: Vec::new(),
         }],
-        ..CommandsOutput::NONE
     }
 }
 
@@ -180,9 +179,9 @@ fn test_call_function() -> CommandVoid {
     }
 }
 
-fn placeholder_event(placeholder: StringOrPlaceholder) -> TriggerEvent {
-    TriggerEvent {
-        trigger: Trigger::Binding(UberIdentifier::custom_boolean(0)),
+fn placeholder_event(placeholder: StringOrPlaceholder) -> UberStateEvent {
+    UberStateEvent {
+        trigger: UberStateTrigger::Binding(UberIdentifier::custom_boolean(0)),
         command: debug_log(placeholder),
     }
 }
@@ -193,22 +192,22 @@ fn debug_log<S: Into<CommandString>>(message: S) -> CommandVoid {
     }
 }
 
-fn on_marsh(command: CommandVoid) -> TriggerEvent {
-    TriggerEvent {
+fn on_marsh(command: CommandVoid) -> UberStateEvent {
+    UberStateEvent {
         trigger: MARSH_TRIGGER.clone(),
         command,
     }
 }
 
-fn on_multiworld(command: CommandVoid) -> TriggerEvent {
-    TriggerEvent {
-        trigger: Trigger::multiworld(0),
+fn on_multiworld(command: CommandVoid) -> UberStateEvent {
+    UberStateEvent {
+        trigger: UberStateTrigger::multiworld(0),
         command,
     }
 }
 
-fn on_marsh_multiworld() -> TriggerEvent {
-    TriggerEvent {
+fn on_marsh_multiworld() -> UberStateEvent {
+    UberStateEvent {
         trigger: MARSH_TRIGGER.clone(),
         command: store_boolean(UberIdentifier::multiworld(0), true),
     }

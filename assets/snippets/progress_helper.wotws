@@ -16,8 +16,8 @@ By default those are bound to
 
 // TODO there's a regression here because previously progress messages were in a consistent order
 
-// To add a progress message from your header, use the write_progress_message event and add_row
-// If you also want to add to the progress displayed over the map, use the write_map_progress_message event and add_row
+// To add a progress message from your header, use the write_progress_message trigger and add_row
+// If you also want to add to the progress displayed over the map, use the write_map_progress_message trigger and add_row
 //
 // This example shows how to add a line "Fun: 10/10" into both the progress message and the map:
 // !include("progress_helper", write_progress_message, write_map_progress_message)
@@ -107,8 +107,8 @@ on initialize {
         progress_summary_icon,
     )
     set_wheel_item_action("root", Top, Ability1, switch_wheel("progress_helper"))
-    set_wheel_item_action("root", Top, Ability2, trigger_client_event(progress_message))
-    set_wheel_item_action("root", Top, Ability3, trigger_client_event(progress_message))
+    set_wheel_item_action("root", Top, Ability2, fire_client_trigger(progress_message))
+    set_wheel_item_action("root", Top, Ability3, fire_client_trigger(progress_message))
 
     set_wheel_item_data(
         "progress_helper",
@@ -117,7 +117,7 @@ on initialize {
         "[Ability1]View Summary",
         progress_summary_icon,
     )
-    set_wheel_item_all_actions("progress_helper", Top, trigger_client_event(progress_message))
+    set_wheel_item_all_actions("progress_helper", Top, fire_client_trigger(progress_message))
 
     set_wheel_item_data(
         "progress_helper",

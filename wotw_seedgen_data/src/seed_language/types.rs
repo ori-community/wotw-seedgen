@@ -27,7 +27,7 @@ pub enum Type {
     String,
     Action,
     Function,
-    ClientEvent,
+    ClientTrigger,
     Skill,
     Shard,
     Teleporter,
@@ -262,7 +262,7 @@ impl<'source> InferType<'source> for FunctionCall<'source> {
             | FunctionIdentifier::InstantWarp
             | FunctionIdentifier::Equip
             | FunctionIdentifier::Unequip
-            | FunctionIdentifier::TriggerClientEvent
+            | FunctionIdentifier::FireClientTrigger
             | FunctionIdentifier::TriggerKeybind
             | FunctionIdentifier::EnableServerSync
             | FunctionIdentifier::DisableServerSync
@@ -374,7 +374,7 @@ impl output::Literal {
 impl Constant {
     pub(crate) fn ty(self) -> Type {
         match self {
-            Constant::ClientEvent(_) => Type::ClientEvent,
+            Constant::ClientTrigger(_) => Type::ClientTrigger,
             Constant::Skill(_) => Type::Skill,
             Constant::Shard(_) => Type::Shard,
             Constant::Teleporter(_) => Type::Teleporter,

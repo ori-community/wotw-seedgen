@@ -143,7 +143,7 @@ where
                         0,
                         world_settings,
                         uber_states,
-                        &mut output.commands.events.trigger,
+                        &mut output.commands.events.uber_state,
                     )
                     .with_perf_data(self.perf_data)
                     .with_log_capture(self.log_capture);
