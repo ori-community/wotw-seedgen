@@ -1,15 +1,16 @@
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
+use serde_with::skip_serializing_none;
 use wotw_seedgen_data::{
     seed_language::output::{
         ArithmeticOperator, ClientTrigger, Comparator, EqualityComparator, LogicOperator,
     },
     Alignment, CoordinateSystem, EquipSlot, Equipment, HorizontalAnchor, Icon, MapIcon,
-    UberIdentifier, VerticalAnchor, WheelBind, WheelItemPosition,
+    UberIdentifier, VerticalAnchor, WheelItemPosition,
 };
 
 /// Contains the compiled seedgen output from snippets and generation that make up the seed.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Assembly {
     /// Mappings of triggers to indices in `command_lookup`
@@ -21,15 +22,38 @@ pub struct Assembly {
 }
 
 /// Map of the various trigger kinds
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Triggers {
     /// Specific client triggers that execute the command at the index
     pub client: FxHashMap<ClientTrigger, usize>,
+    /// Commands for each shape by id
+    pub shape: FxHashMap<usize, ShapeCommands>,
+    /// Commands for wheel item by wheel id and position
+    pub wheel: FxHashMap<usize, FxHashMap<WheelItemPosition, WheelItemCommands>>,
     /// UberState based triggers
     ///
     /// The internal order of these must be preserved!
     pub uber_state: Vec<UberStateTriggerMapping>,
+}
+
+#[skip_serializing_none]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShapeCommands {
+    /// When the shape is entered, execute the command at the index
+    pub enter: Option<usize>,
+    /// When the shape is left, execute the command at the index
+    pub leave: Option<usize>,
+}
+
+#[skip_serializing_none]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WheelItemCommands {
+    pub ability_1: Option<usize>,
+    pub ability_2: Option<usize>,
+    pub ability_3: Option<usize>,
 }
 
 /// Whenever UberState changes should trigger according to the [`UberStateTrigger`],
@@ -173,10 +197,6 @@ pub enum Command {
     MessageTimeout(/*id*/ usize),
     /// Update whether the background of message `id` is enabled based on Boolean Memory 0
     MessageBackground(/*id*/ usize),
-    /// If queued message `id` get shown, execute `command`
-    QueuedMessageShownCallback(/*id*/ usize, /*command*/ usize),
-    /// If queued message `id` get hidden, execute `command`
-    QueuedMessageHiddenCallback(/*id*/ usize, /*command*/ usize),
     /// Show free message `id`, using a fade animation if Boolean Memory 0 is `true` and playing a sound if Boolean Memory 1 is `true`
     FreeMessageShow(/*id*/ usize),
     /// Hide free message `id`, using a fade animation if Boolean Memory 0 is `true`
@@ -201,19 +221,15 @@ pub enum Command {
     ),
     // TODO missing SetSideMapMessage
     /// Create a new circle defined by (Float Memory 0, Float Memory 1) and radius(Float Memory 2
-    PositionTriggerCircle(/*id*/ usize),
+    ShapeCircle(/*id*/ usize),
     /// Create a new rectangle defined by (Float Memory 0, Float Memory 1) and (Float Memory 2, Float Memory 3)
-    PositionTriggerRectangle(/*id*/ usize),
-    /// DESTROY, OBLITERATE and ANNIHILATE box `id`
-    PositionTriggerDestroy(/*id*/ usize),
-    /// Register `action` to trigger when Ori enters box `id`
-    PositionTriggerEnterCallback(/*id*/ usize, /*action*/ usize),
-    /// Register `action` to trigger when Ori leaves box `id`
-    PositionTriggerLeaveCallback(/*id*/ usize, /*action*/ usize),
+    ShapeRectangle(/*id*/ usize),
+    /// DESTROY, OBLITERATE and ANNIHILATE shape `id`
+    ShapeDestroy(/*id*/ usize),
     /// Check if Ori is in the circle defined by (Float Memory 0, Float Memory 1) and radius Float Memory 2 and store the result in Boolean Memory 0
     IsInCircle,
-    /// Check if Ori is in a position trigger
-    IsInPositionTrigger(/*id*/ usize),
+    /// Check if Ori is in a shape
+    IsInShape(/*id*/ usize),
     /// Check if Ori is in the hitbox defined by (Float Memory 0, Float Memory 1) and (Float Memory 2, Float Memory 3) and store the result in Boolean Memory 0
     IsInRectangle,
     /// Save the game. Only save to disk if Boolean Memory 0 is `true`.
@@ -270,13 +286,6 @@ pub enum Command {
     ),
     /// Set the rgba color of the wheel item in `wheel` at `position` to Integer Memory 0, Integer Memory 1, Integer Memory 2, Integer Memory 3
     SetWheelItemColor(/*wheel*/ usize, /*position*/ WheelItemPosition),
-    /// When pressing `bind` with the wheel item in `wheel` at `position` selected, execute `command`
-    SetWheelItemCommand(
-        /*wheel*/ usize,
-        /*position*/ WheelItemPosition,
-        /*bind*/ WheelBind,
-        /*command*/ usize,
-    ),
     /// If something exists in `wheel` at `position`, DESTROY, OBLITERATE and ANNIHILATE it
     DestroyWheelItem(/*wheel*/ usize, /*position*/ WheelItemPosition),
     /// Switch the active wheel to `wheel`

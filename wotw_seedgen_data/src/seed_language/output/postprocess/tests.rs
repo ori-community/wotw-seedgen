@@ -9,9 +9,8 @@ use crate::{
         compile::{clean_water, store_boolean},
         output::{
             postprocess::{count_in_area_message, postprocess},
-            ClientTriggerEvents, CommandString, CommandVoid, CommandsOutput, Events,
-            IntermediateOutput, ItemMetadata, PlaceholderMap, StringOrPlaceholder, UberStateEvent,
-            UberStateEvents, UberStateTrigger,
+            CommandString, CommandVoid, CommandsOutput, Events, IntermediateOutput, ItemMetadata,
+            PlaceholderMap, StringOrPlaceholder, UberStateEvent, UberStateEvents, UberStateTrigger,
         },
     },
     Area, UberIdentifier,
@@ -160,8 +159,8 @@ fn test_postprocess<const N: usize>(commands: [CommandsOutput; N]) -> Vec<Placeh
 fn test_output(events: Vec<UberStateEvent>) -> CommandsOutput {
     CommandsOutput {
         events: Events {
-            client: ClientTriggerEvents::default(),
             uber_state: UberStateEvents::from_vec_without_registering(events),
+            ..Events::NONE
         },
         lookup: vec![CommandVoid::Multi {
             commands: Vec::new(),

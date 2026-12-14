@@ -16,8 +16,9 @@ use crate::seed_language::ast::{
     ItemDataPriceArgs, ItemOnArgs, LetArgs, Literal, NoRandomPlacementArgs, Operation,
     PreplaceArgs, RandomBooleanArgs, RandomFloatArgs, RandomFromPoolArgs, RandomIntegerArgs,
     RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
-    RemoveSpiritLightArgs, SetConfigArgs, SetLogicStateArgs, Snippet, SpawnArgs, StateArgs,
-    TagsArg, TimerArgs, Trigger, TriggerBinding, UberIdentifier, UberStateTrigger,
+    RemoveSpiritLightArgs, SetConfigArgs, SetLogicStateArgs, ShapeTrigger, Snippet, SpawnArgs,
+    StateArgs, TagsArg, TimerArgs, Trigger, TriggerBinding, UberIdentifier, UberStateTrigger,
+    WheelTrigger,
 };
 
 pub fn get_command_arg<T>(arg: CommandArg<T>) -> Option<T> {
@@ -236,8 +237,31 @@ impl<H: Handler> Traverse<H> for Trigger<'_> {
     fn traverse(&self, handler: &mut H) {
         match self {
             Self::Client(client_trigger) => handler.constant(&client_trigger.span),
+            Self::Shape(keyword, trigger) => {
+                handler.keyword(&keyword.span);
+                trigger.traverse(handler);
+            }
+            Self::Wheel(keyword, trigger) => {
+                handler.keyword(&keyword.span);
+                trigger.traverse(handler);
+            }
             Self::UberState(trigger) => trigger.traverse(handler),
         }
+    }
+}
+
+impl<H: Handler> Traverse<H> for ShapeTrigger<'_> {
+    fn traverse(&self, handler: &mut H) {
+        handler.string(&self.id.span);
+        handler.string_literal(self.id.data, &self.id.span);
+    }
+}
+
+impl<H: Handler> Traverse<H> for WheelTrigger<'_> {
+    fn traverse(&self, handler: &mut H) {
+        handler.string(&self.id.span);
+        handler.string_literal(self.id.data, &self.id.span);
+        self.position.traverse(handler);
     }
 }
 

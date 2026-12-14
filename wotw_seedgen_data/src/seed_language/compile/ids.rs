@@ -102,20 +102,20 @@ impl GlobalCompilerData<'_, '_, '_> {
         self.id_resolver.ids.message.id(id)
     }
 
-    pub fn read_position_trigger_id(&mut self, id: String, span: Range<usize>) -> usize {
+    pub fn read_shape_id(&mut self, id: String, span: Range<usize>) -> usize {
         if let Some(lint_data) = &mut self.lint_data {
-            lint_data.id_use.position_trigger.read(id.clone(), span);
+            lint_data.id_use.shape.read(id.clone(), span);
         }
 
-        self.id_resolver.ids.position_trigger.id(id)
+        self.id_resolver.ids.shape.id(id)
     }
 
-    pub fn write_position_trigger_id(&mut self, id: String) -> usize {
+    pub fn write_shape_id(&mut self, id: String) -> usize {
         if let Some(lint_data) = &mut self.lint_data {
-            lint_data.id_use.position_trigger.write(id.clone());
+            lint_data.id_use.shape.write(id.clone());
         }
 
-        self.id_resolver.ids.position_trigger.id(id)
+        self.id_resolver.ids.shape.id(id)
     }
 
     pub fn read_warp_icon_id(&mut self, id: String, span: Range<usize>) -> usize {
@@ -228,7 +228,7 @@ pub struct Ids {
     #[serde(skip_serializing_if = "IdMap::is_empty", default)]
     message: IdMap<0>,
     #[serde(skip_serializing_if = "IdMap::is_empty", default)]
-    position_trigger: IdMap<0>,
+    shape: IdMap<0>,
     // never empty
     // 9000 is the first rando-reserved wheel (aside from root)
     pub wheel: IdMap<0, 9000, IdMapWheel>,
@@ -269,7 +269,7 @@ impl Ids {
             integer_state,
             float_state,
             message,
-            position_trigger,
+            shape,
             wheel,
             warp_icon,
         } = self;
@@ -282,7 +282,7 @@ impl Ids {
         integer_state.validate_limit(log_capture, "integer state");
         float_state.validate_limit(log_capture, "float state");
         message.validate_offset(log_capture, "message");
-        position_trigger.validate_offset(log_capture, "position trigger");
+        shape.validate_offset(log_capture, "shape");
         wheel.validate_limit(log_capture, "wheel");
         warp_icon.validate_offset(log_capture, "warp icon");
     }
@@ -297,7 +297,7 @@ impl Ids {
             integer_state,
             float_state,
             message,
-            position_trigger,
+            shape,
             wheel,
             warp_icon,
         } = self;
@@ -310,7 +310,7 @@ impl Ids {
         integer_state.purge_unused();
         float_state.purge_unused();
         message.purge_unused();
-        position_trigger.purge_unused();
+        shape.purge_unused();
         wheel.purge_unused();
         warp_icon.purge_unused();
     }
@@ -325,7 +325,7 @@ impl Ids {
             integer_state,
             float_state,
             message,
-            position_trigger,
+            shape,
             wheel,
             warp_icon,
         } = self;
@@ -338,7 +338,7 @@ impl Ids {
         integer_state.sort();
         float_state.sort();
         message.sort();
-        position_trigger.sort();
+        shape.sort();
         wheel.sort();
         warp_icon.sort();
     }

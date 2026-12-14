@@ -16,7 +16,7 @@ use crate::{
     },
     Alignment, Area, CoordinateSystem, Corner, EquipSlot, Equipment, GromIcon, HorizontalAnchor,
     LupoIcon, MapIcon, OpherIcon, Shard, Skill, Teleporter, TuleyIcon, VerticalAnchor,
-    WeaponUpgrade, WheelBind, WheelItemPosition,
+    WeaponUpgrade, WheelItemPosition,
 };
 use ordered_float::OrderedFloat;
 use serde::{Deserialize, Serialize};
@@ -120,7 +120,42 @@ pub struct Event<'source> {
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
 pub enum Trigger<'source> {
     Client(Spanned<ClientTrigger>),
+    Shape(
+        Spanned<ShapeTriggerKind>,
+        Recoverable<ShapeTrigger<'source>, RecoverContent>,
+    ),
+    Wheel(
+        Spanned<WheelTriggerKind>,
+        Recoverable<WheelTrigger<'source>, RecoverContent>,
+    ),
     UberState(UberStateTrigger<'source>),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Ast)]
+#[ast(case = "snake_case")]
+pub enum ShapeTriggerKind {
+    EnterShape,
+    LeaveShape,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
+pub struct ShapeTrigger<'source> {
+    pub id: Spanned<&'source str>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Ast)]
+#[ast(case = "snake_case")]
+pub enum WheelTriggerKind {
+    Wheel,
+    WheelAbility1,
+    WheelAbility2,
+    WheelAbility3,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
+pub struct WheelTrigger<'source> {
+    pub id: Spanned<&'source str>,
+    pub position: Expression<'source>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
@@ -412,7 +447,6 @@ pub enum Constant {
     MapIcon(#[ast(with = "constant_ast::<MapIcon, E>")] MapIcon),
     EquipSlot(#[ast(with = "constant_ast::<EquipSlot, E>")] EquipSlot),
     WheelItemPosition(#[ast(with = "constant_ast::<WheelItemPosition, E>")] WheelItemPosition),
-    WheelBind(#[ast(with = "constant_ast::<WheelBind, E>")] WheelBind),
     Alignment(#[ast(with = "constant_ast::<Alignment, E>")] Alignment),
     HorizontalAnchor(#[ast(with = "constant_ast::<HorizontalAnchor, E>")] HorizontalAnchor),
     VerticalAnchor(#[ast(with = "constant_ast::<VerticalAnchor, E>")] VerticalAnchor),

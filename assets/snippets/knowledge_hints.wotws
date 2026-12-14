@@ -9,23 +9,18 @@
 // TODO explain key hints?
 
 !if gate_hints {
-    on spawn {
-        position_trigger_rectangle("depths_entrance", 127, -4306, 183, -4268)
-        position_trigger_enter_callback("depths_entrance", if Hollow.DepthsOpen == false && skills.glide == false
-            item_message("#Motay's Note#\nThe moki will only open the entrance once you find " + skill_string(Glide))
-        )
+    on spawn rectangle_shape("depths_entrance", 127, -4306, 183, -4268)
+    on enter_shape "depths_entrance" if Hollow.DepthsOpen == false && skills.glide == false
+        item_message("#Motay's Note#\nThe moki will only open the entrance once you find " + skill_string(Glide))
 
-        position_trigger_rectangle("baurs_sleep", -527, -4033, -461, -4018)
-        position_trigger_enter_callback("baurs_sleep", if Reach.Baur.Sneezed == false && skills.flap == false
-            item_message("#Motay's Note#\nThe bear will only wake if you use " + skill_string(Flap))
-        )
+    on spawn rectangle_shape("baurs_sleep", -527, -4033, -461, -4018)
+    on enter_shape "baurs_sleep" if Reach.Baur.Sneezed == false && skills.flap == false
+        item_message("#Motay's Note#\nThe bear will only wake if you use " + skill_string(Flap))
 
-        position_trigger_rectangle("voice_door", -102, -4200, -41, -4250)
-        position_trigger_enter_callback("voice_door", {
-            if Hollow.Kwolok.Met == false && is_in_rectangle(-60, -4218, -41, -4200) == false
-                item_message("#Motay's Note#\nThe moki will only open the door to Glades once you get the #Voice of the Forest# from Kwolok")
-        })
-    }
+    on spawn rectangle_shape("voice_door", -102, -4200, -41, -4250)
+    on enter_shape "voice_door" if Hollow.Kwolok.Met == false && is_in_rectangle(-60, -4218, -41, -4200) == false
+        item_message("#Motay's Note#\nThe moki will only open the door to Glades once you get the #Voice of the Forest# from Kwolok")
+
 }
 
 !if regen_logic_hint {

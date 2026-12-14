@@ -43,7 +43,6 @@ pub enum Type {
     MapIcon,
     EquipSlot,
     WheelItemPosition,
-    WheelBind,
     Alignment,
     HorizontalAnchor,
     VerticalAnchor,
@@ -167,7 +166,7 @@ impl<'source> InferType<'source> for FunctionCall<'source> {
                 .map(Type::from)?,
             FunctionIdentifier::GetBoolean
             | FunctionIdentifier::IsInCircle
-            | FunctionIdentifier::IsInPositionTrigger
+            | FunctionIdentifier::IsInShape
             | FunctionIdentifier::IsInRectangle
             | FunctionIdentifier::StringContains => Type::Boolean,
             FunctionIdentifier::GetInteger
@@ -249,11 +248,9 @@ impl<'source> InferType<'source> for FunctionCall<'source> {
             | FunctionIdentifier::SetBoolean
             | FunctionIdentifier::SetInteger
             | FunctionIdentifier::SetFloat
-            | FunctionIdentifier::PositionTriggerCircle
-            | FunctionIdentifier::PositionTriggerRectangle
-            | FunctionIdentifier::PositionTriggerDestroy
-            | FunctionIdentifier::PositionTriggerEnterCallback
-            | FunctionIdentifier::PositionTriggerLeaveCallback
+            | FunctionIdentifier::CircleShape
+            | FunctionIdentifier::RectangleShape
+            | FunctionIdentifier::DestroyShape
             | FunctionIdentifier::Save
             | FunctionIdentifier::SaveToMemory
             | FunctionIdentifier::SaveAt
@@ -282,8 +279,6 @@ impl<'source> InferType<'source> for FunctionCall<'source> {
             | FunctionIdentifier::SetWheelItemDescription
             | FunctionIdentifier::SetWheelItemIcon
             | FunctionIdentifier::SetWheelItemColor
-            | FunctionIdentifier::SetWheelItemAction
-            | FunctionIdentifier::SetWheelItemAllActions
             | FunctionIdentifier::DestroyWheelItem
             | FunctionIdentifier::SwitchWheel
             | FunctionIdentifier::SetWheelPinned
@@ -389,7 +384,6 @@ impl Constant {
             Constant::MapIcon(_) => Type::MapIcon,
             Constant::EquipSlot(_) => Type::EquipSlot,
             Constant::WheelItemPosition(_) => Type::WheelItemPosition,
-            Constant::WheelBind(_) => Type::WheelBind,
             Constant::Alignment(_) => Type::Alignment,
             Constant::HorizontalAnchor(_) => Type::HorizontalAnchor,
             Constant::VerticalAnchor(_) => Type::VerticalAnchor,

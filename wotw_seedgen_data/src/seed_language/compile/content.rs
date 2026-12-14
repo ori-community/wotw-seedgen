@@ -1,12 +1,15 @@
 use super::{Compile, SnippetCompiler};
-use crate::seed_language::{
-    ast::{self, TriggerBinding},
-    compile::error::type_error,
-    output::{
-        Command, CommandVoid, Literal, TriggerCondition, UberStateEvent, UberStateTrigger,
-        VariableValue,
+use crate::{
+    seed_language::{
+        ast::{self, TriggerBinding},
+        compile::error::type_error,
+        output::{
+            Command, CommandVoid, Literal, TriggerCondition, UberStateEvent, UberStateTrigger,
+            VariableValue,
+        },
+        types::Type,
     },
-    types::Type,
+    WheelItemPosition,
 };
 use wotw_seedgen_parse::{Error, Span};
 
@@ -48,6 +51,38 @@ impl<'source> Compile<'source> for ast::Event<'source> {
                     compiler.global.output.commands.events[client_trigger.data].push(command);
                 }
             }
+            ast::Trigger::Shape(kind, shape_trigger) => {
+                let id = shape_trigger.compile(compiler);
+
+                if let (Some(id), Some(command)) = (id, command) {
+                    let commands = compiler.global.output.commands.events.shape(id);
+
+                    match kind.data {
+                        ast::ShapeTriggerKind::EnterShape => commands.enter.push(command),
+                        ast::ShapeTriggerKind::LeaveShape => commands.leave.push(command),
+                    }
+                }
+            }
+            ast::Trigger::Wheel(kind, wheel_trigger) => {
+                let wheel_trigger = wheel_trigger.compile(compiler);
+
+                if let (Some(Some((id, position))), Some(command)) = (wheel_trigger, command) {
+                    let commands = compiler.global.output.commands.events.wheel(id, position);
+
+                    match kind.data {
+                        ast::WheelTriggerKind::Wheel => {
+                            // TODO this would benefit from a dedup at a later stage or from a generated lookup command
+                            // which I think we're not allowed to do due to open index assumptions
+                            commands.ability_1.push(command.clone());
+                            commands.ability_2.push(command.clone());
+                            commands.ability_3.push(command);
+                        }
+                        ast::WheelTriggerKind::WheelAbility1 => commands.ability_1.push(command),
+                        ast::WheelTriggerKind::WheelAbility2 => commands.ability_2.push(command),
+                        ast::WheelTriggerKind::WheelAbility3 => commands.ability_3.push(command),
+                    }
+                }
+            }
             ast::Trigger::UberState(event_trigger) => {
                 let trigger = event_trigger.compile(compiler);
 
@@ -59,6 +94,32 @@ impl<'source> Compile<'source> for ast::Event<'source> {
                 }
             }
         }
+    }
+}
+
+impl<'source> Compile<'source> for ast::ShapeTrigger<'source> {
+    type Output = usize;
+
+    fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
+        compiler
+            .global
+            .read_shape_id(self.id.data.to_string(), self.id.span)
+    }
+}
+
+impl<'source> Compile<'source> for ast::WheelTrigger<'source> {
+    type Output = Option<(usize, WheelItemPosition)>;
+
+    fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
+        let id = compiler.global.id_resolver.wheel.try_id(
+            self.id.data.to_string(),
+            &mut compiler.errors,
+            self.id.span,
+        );
+
+        let position = self.position.compile_into(compiler);
+
+        Some((id, position?))
     }
 }
 

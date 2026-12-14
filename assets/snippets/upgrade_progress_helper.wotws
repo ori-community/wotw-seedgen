@@ -43,21 +43,19 @@ fun upgrades_row() {
     if get_integer("next_item") == next_item_first set_string("row", "No Upgrades")
 }
 
-on initialize {
-    set_wheel_item_data(
-        "progress_helper",
-        TopLeft,
-        "Upgrades",
-        "[Ability1]View Upgrades\n[Ability2]View Effects",
-        message_icon,
-    )
-    set_wheel_item_action("progress_helper", TopLeft, Ability1, {
-        upgrades_row()
-        controlled_priority_message("upgrades", get_string("row"), 4)
-    })
-    set_wheel_item_action("progress_helper", TopLeft, Ability2, show_upgrade_effects())
-    set_wheel_item_action("progress_helper", TopLeft, Ability3, show_upgrade_effects())
+on initialize set_wheel_item_data(
+    "progress_helper",
+    TopLeft,
+    "Upgrades",
+    "[Ability1]View Upgrades\n[Ability2]View Effects",
+    message_icon,
+)
+on wheel_ability1 "progress_helper" TopLeft {
+    upgrades_row()
+    controlled_priority_message("upgrades", get_string("row"), 4)
 }
+on wheel_ability2 "progress_helper" TopLeft show_upgrade_effects()
+on wheel_ability3 "progress_helper" TopLeft show_upgrade_effects()
 
 fun show_upgrade_effects() {
     write_upgrade_effects()

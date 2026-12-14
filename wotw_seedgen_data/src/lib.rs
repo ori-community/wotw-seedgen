@@ -48,4 +48,4 @@ pub use teleporter::Teleporter;
 pub use test_logger::test_logger;
 pub use uber_identifier::{CommonUberIdentifier, ShopKind, UberIdentifier};
 pub use weapon_upgrade::WeaponUpgrade;
-pub use wheel::{WheelBind, WheelItemPosition};
+pub use wheel::WheelItemPosition;

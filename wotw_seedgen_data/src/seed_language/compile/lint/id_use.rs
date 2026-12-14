@@ -12,7 +12,7 @@ pub struct IdUse {
     pub float: IdUseMap,
     pub string: IdUseMap,
     pub message: IdUseMap,
-    pub position_trigger: IdUseMap,
+    pub shape: IdUseMap,
     pub warp_icon: IdUseMap,
 }
 
@@ -24,7 +24,7 @@ impl IdUse {
             float,
             string,
             message,
-            position_trigger,
+            shape,
             warp_icon,
         } = self;
 
@@ -33,7 +33,7 @@ impl IdUse {
         float.finish_snippet(identifier);
         string.finish_snippet(identifier);
         message.finish_snippet(identifier);
-        position_trigger.finish_snippet(identifier);
+        shape.finish_snippet(identifier);
         warp_icon.finish_snippet(identifier);
     }
 
@@ -44,7 +44,7 @@ impl IdUse {
             float,
             string,
             message,
-            position_trigger,
+            shape,
             warp_icon,
         } = self;
 
@@ -53,7 +53,7 @@ impl IdUse {
         float.finish(errors);
         string.finish(errors);
         message.finish(errors);
-        position_trigger.finish(errors);
+        shape.finish(errors);
         warp_icon.finish(errors);
     }
 }

@@ -22,14 +22,14 @@ use wotw_seedgen_data::{
             RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
             RemoveSpiritLightArgs, SeparatedNonEmpty, SetConfigArgs, Snippet, Span, SpawnArgs,
             StateArgs, TagsArg, Trigger, TriggerBinding, UberIdentifier, UberIdentifierName,
-            UberIdentifierNumeric, UberStateTrigger, UberStateType,
+            UberIdentifierNumeric, UberStateTrigger, UberStateType, WheelTrigger,
         },
         compile::FunctionIdentifier,
         types::Type,
     },
     Alignment, Area, CoordinateSystem, Corner, EquipSlot, Equipment, GenericIcon, GromIcon,
     HorizontalAnchor, InputAction, LupoIcon, MapIcon, OpherIcon, Shard, Skill, Teleporter,
-    TuleyIcon, VariantNames, VerticalAnchor, WeaponUpgrade, WheelBind, WheelItemPosition,
+    TuleyIcon, VariantNames, VerticalAnchor, WeaponUpgrade, WheelItemPosition,
 };
 
 // TODO add controlflow functionality to handler trait and use it here?
@@ -489,12 +489,6 @@ static WHEEL_ITEM_POSITION_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock:
     )
 });
 
-static WHELL_BIND_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    enum_member_completions_full(&WheelBind::VARIANTS, "WheelBind", |wheel_bind| {
-        *wheel_bind as u8
-    })
-});
-
 static ALIGNMENT_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full(&Alignment::VARIANTS, "Alignment", |alignment| {
         *alignment as u8
@@ -554,7 +548,6 @@ fn constant_member_completion(kind: ConstantDiscriminants) -> Vec<CompletionItem
         ConstantDiscriminants::MapIcon => MAP_ICON_COMPLETION.clone(),
         ConstantDiscriminants::EquipSlot => EQUIP_SLOT_COMPLETION.clone(),
         ConstantDiscriminants::WheelItemPosition => WHEEL_ITEM_POSITION_COMPLETION.clone(),
-        ConstantDiscriminants::WheelBind => WHELL_BIND_COMPLETION.clone(),
         ConstantDiscriminants::Alignment => ALIGNMENT_COMPLETION.clone(),
         ConstantDiscriminants::HorizontalAnchor => HORIZONTAL_ANCHOR_COMPLETION.clone(),
         ConstantDiscriminants::VerticalAnchor => VERTICAL_ANCHOR_COMPLETION.clone(),
@@ -761,6 +754,10 @@ impl CompletionInSpan for Trigger<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
             Trigger::Client(_) => None,
+            Trigger::Shape(..) => None,
+            Trigger::Wheel(wheel, trigger) => {
+                trigger.span_checked_completion((wheel, trigger).span(), index, cache)
+            }
             Trigger::UberState(trigger) => trigger.completion(index, cache),
         }
     }
@@ -769,6 +766,18 @@ impl CompletionInSpan for Trigger<'_> {
 impl ErrCompletion for Trigger<'_> {
     fn err_completion(cache: &CacheValues) -> Vec<CompletionItem> {
         trigger_completion(cache)
+    }
+}
+
+impl Completion for WheelTrigger<'_> {
+    fn completion(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
+        self.position.completion(index, cache)
+    }
+}
+
+impl ErrCompletion for WheelTrigger<'_> {
+    fn err_completion(_cache: &CacheValues) -> Vec<CompletionItem> {
+        Vec::new()
     }
 }
 

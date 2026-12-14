@@ -304,16 +304,16 @@ where
         };
 
         if let Write::UberState(next) = &next {
+            let uber_state_events = &self.commands.events.uber_state;
+
             self.in_progress.extend(
-                self.commands
-                    .events
-                    .uber_state
+                uber_state_events
                     .get_triggers(next.uber_identifier)
                     .iter()
                     .copied()
                     .filter(|index| self.visited_events.insert(*index))
                     .map(|index| {
-                        self.commands.events[index]
+                        uber_state_events[index]
                             .command
                             .direct_contained_writes(&self.commands.lookup)
                     }),

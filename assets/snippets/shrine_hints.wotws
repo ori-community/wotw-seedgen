@@ -42,10 +42,10 @@ on shrines.depthsWave == 1 {
 on initialize {
     set_wheel_item_name("progress_helper", Left, "Shrine Hints")
     set_wheel_item_icon("progress_helper", Left, shrine_hints_icon)
-    set_wheel_item_all_actions("progress_helper", Left, {
-        write_shrine_hints()
-        controlled_priority_message("shrine_hints", get_string("column"), 4)
-    })
+}
+on wheel "progress_helper" Left {
+    write_shrine_hints()
+    controlled_priority_message("shrine_hints", get_string("column"), 4)
 }
 
 on initialize update_wheel()

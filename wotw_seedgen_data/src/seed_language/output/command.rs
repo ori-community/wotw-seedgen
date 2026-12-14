@@ -5,7 +5,7 @@ use super::{
 use crate::{
     seed_language::{ast::ClientTrigger, compile, output::operation::Concatenator},
     Alignment, Area, CoordinateSystem, EquipSlot, Equipment, HorizontalAnchor, MapIcon,
-    UberIdentifier, VerticalAnchor, WheelBind, WheelItemPosition,
+    UberIdentifier, VerticalAnchor, WheelItemPosition,
 };
 use ordered_float::OrderedFloat;
 use serde::{Deserialize, Serialize};
@@ -96,8 +96,8 @@ pub enum CommandBoolean {
         y: Box<CommandFloat>,
         r: Box<CommandFloat>,
     },
-    /// Check if Ori is in a position trigger with the given id
-    IsInPositionTrigger { id: usize },
+    /// Check if Ori is in a shape with the given id
+    IsInShape { id: usize },
     /// Check if Ori is in box defined by the rectangle (x1, y1) and (x2, y2)
     IsInRectangle {
         x1: Box<CommandFloat>,
@@ -477,11 +477,6 @@ pub enum CommandVoid {
         x: CommandFloat,
         y: CommandFloat,
     },
-    // TODO
-    // /// Update the `callback` that triggers when queued message `id` is shown
-    // QueuedMessageShownCallback { id: usize, callback: usize },
-    // /// Update the `callback` that triggers when queued message `id` is hidden
-    // QueuedMessageHiddenCallback { id: usize, callback: usize },
     /// Show `message` immediately independent of the queue
     FreeMessage {
         id: usize,
@@ -593,14 +588,14 @@ pub enum CommandVoid {
         value: CommandString,
     },
     /// Create a new circular position defined by center (`x`, `y`) and radius `r`
-    PositionTriggerCircle {
+    CircleShape {
         id: usize,
         x: Box<CommandFloat>,
         y: Box<CommandFloat>,
         r: Box<CommandFloat>,
     },
-    /// Create a new rectangular position trigger defined by (`x1`, `y1`) and (`x2`, `y2`)
-    PositionTriggerRectangle {
+    /// Create a new rectangular shape defined by (`x1`, `y1`) and (`x2`, `y2`)
+    RectangleShape {
         id: usize,
         x1: Box<CommandFloat>,
         y1: Box<CommandFloat>,
@@ -608,18 +603,8 @@ pub enum CommandVoid {
         y2: Box<CommandFloat>,
     },
     /// DESTROY box `id`
-    PositionTriggerDestroy {
+    DestroyShape {
         id: usize,
-    },
-    /// Register `action` to trigger when Ori enters box `id`
-    PositionTriggerEnterCallback {
-        id: usize,
-        action: usize,
-    },
-    /// Register `action` to trigger when Ori leaves box `id`
-    PositionTriggerLeaveCallback {
-        id: usize,
-        action: usize,
     },
     /// Save the game
     Save {
@@ -757,13 +742,6 @@ pub enum CommandVoid {
         green: CommandInteger,
         blue: CommandInteger,
         alpha: CommandInteger,
-    },
-    /// When pressing `bind` with the wheel item in `wheel` at `position` selected, lookup and perform `action`
-    SetWheelItemAction {
-        wheel: usize,
-        position: WheelItemPosition,
-        bind: WheelBind,
-        action: usize,
     },
     /// Remove the wheel item in `wheel` at `position`
     DestroyWheelItem {

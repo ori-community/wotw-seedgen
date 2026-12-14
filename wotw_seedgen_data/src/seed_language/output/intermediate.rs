@@ -88,7 +88,6 @@ impl Display for Constant {
             Constant::MapIcon(value) => value.fmt(f),
             Constant::EquipSlot(value) => value.fmt(f),
             Constant::WheelItemPosition(value) => value.fmt(f),
-            Constant::WheelBind(value) => value.fmt(f),
             Constant::Alignment(value) => value.fmt(f),
             Constant::HorizontalAnchor(value) => value.fmt(f),
             Constant::VerticalAnchor(value) => value.fmt(f),

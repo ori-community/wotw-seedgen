@@ -491,9 +491,6 @@ impl<'source, 'compiler, 'snippets, 'uberstates, 'log>
             (Type::Teleporter, Type::Area) | (Type::Area, Type::Teleporter) => Some(Type::Area),
             (Type::Skill | Type::WeaponUpgrade, Type::OpherIcon)
             | (Type::OpherIcon, Type::Skill | Type::WeaponUpgrade) => Some(Type::OpherIcon),
-            (Type::EquipSlot, Type::WheelBind) | (Type::WheelBind, Type::EquipSlot) => {
-                Some(Type::WheelBind)
-            }
             (Type::WheelItemPosition, Type::Alignment)
             | (Type::Alignment, Type::WheelItemPosition) => Some(Type::Alignment),
             (Type::WheelItemPosition | Type::Alignment, Type::HorizontalAnchor)

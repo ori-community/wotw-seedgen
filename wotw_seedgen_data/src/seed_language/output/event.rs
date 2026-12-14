@@ -6,7 +6,7 @@ use crate::{
         output::CommandsOutput,
         simulate::{Simulate, Simulation},
     },
-    EqIgnore, UberIdentifier,
+    EqIgnore, UberIdentifier, WheelItemPosition,
 };
 use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde::{Deserialize, Serialize};
@@ -22,6 +22,10 @@ use utoipa::ToSchema;
 pub struct Events {
     /// Special Client Triggers
     pub client: ClientTriggerEvents,
+    /// Shape enter or leave triggers
+    pub shape: FxHashMap<usize, ShapeCommands>,
+    /// Wheel item triggers
+    pub wheel: FxHashMap<(usize, WheelItemPosition), WheelItemCommands>,
     /// Triggers that fire based on UberState changes
     pub uber_state: UberStateEvents,
 }
@@ -31,33 +35,81 @@ impl Events {
         client: ClientTriggerEvents {
             inner: [const { PartiallyOnlySimulation::new() }; ClientTrigger::VARIANTS.len()],
         },
+        shape: FxHashMap::with_hasher(FxBuildHasher),
+        wheel: FxHashMap::with_hasher(FxBuildHasher),
         uber_state: UberStateEvents::NONE,
     };
+
+    pub fn shape(&mut self, id: usize) -> &mut ShapeCommands {
+        self.shape.entry(id).or_insert_with(|| {
+            let mut shape_commands = ShapeCommands::default();
+
+            if self.uber_state.is_in_only_simulation() {
+                shape_commands.start_only_simulation();
+            }
+
+            shape_commands
+        })
+    }
+
+    pub fn wheel(&mut self, id: usize, position: WheelItemPosition) -> &mut WheelItemCommands {
+        self.wheel.entry((id, position)).or_insert_with(|| {
+            let mut wheel_commands = WheelItemCommands::default();
+
+            if self.uber_state.is_in_only_simulation() {
+                wheel_commands.start_only_simulation();
+            }
+
+            wheel_commands
+        })
+    }
 
     /// Open a scope for only_simulation events.
     /// Everything added until [`Self::end_only_simulation`] will be only_simulation.
     pub fn start_only_simulation(&mut self) {
-        for (_, client) in &mut self.client {
-            client.start_only_simulation();
-        }
+        self.modify_only_simulation_commands(PartiallyOnlySimulation::start_only_simulation);
         self.uber_state.start_only_simulation();
     }
 
     /// Closes a scope for only_simulation events.
     pub fn end_only_simulation(&mut self) {
-        for (_, client) in &mut self.client {
-            client.end_only_simulation();
-        }
+        self.modify_only_simulation_commands(PartiallyOnlySimulation::end_only_simulation);
         self.uber_state.end_only_simulation();
     }
 
     /// Purges all only_simulation events.
     /// This will break index references.
     pub fn purge_only_simulation(&mut self) {
-        for (_, client) in &mut self.client {
-            client.purge_only_simulation();
-        }
+        self.modify_only_simulation_commands(PartiallyOnlySimulation::purge_only_simulation);
         self.uber_state.purge_only_simulation();
+    }
+
+    fn modify_only_simulation_commands<F>(&mut self, mut f: F)
+    where
+        F: FnMut(&mut PartiallyOnlySimulation<CommandVoid>),
+    {
+        for client in &mut self.client.inner.iter_mut() {
+            f(client);
+        }
+
+        for shape in self.shape.values_mut() {
+            let ShapeCommands { enter, leave } = shape;
+
+            f(enter);
+            f(leave);
+        }
+
+        for wheel in self.wheel.values_mut() {
+            let WheelItemCommands {
+                ability_1,
+                ability_2,
+                ability_3,
+            } = wheel;
+
+            f(ability_1);
+            f(ability_2);
+            f(ability_3);
+        }
     }
 }
 
@@ -72,14 +124,6 @@ impl Index<ClientTrigger> for Events {
 impl IndexMut<ClientTrigger> for Events {
     fn index_mut(&mut self, index: ClientTrigger) -> &mut Self::Output {
         &mut self.client[index]
-    }
-}
-
-impl Index<usize> for Events {
-    type Output = UberStateEvent;
-
-    fn index(&self, index: usize) -> &Self::Output {
-        &self.uber_state.inner[index]
     }
 }
 
@@ -138,6 +182,42 @@ impl<'a> IntoIterator for &'a mut ClientTriggerEvents {
 
     fn into_iter(self) -> Self::IntoIter {
         iter::zip(ClientTrigger::VARIANTS, &mut self.inner)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ShapeCommands {
+    pub enter: PartiallyOnlySimulation<CommandVoid>,
+    pub leave: PartiallyOnlySimulation<CommandVoid>,
+}
+
+impl ShapeCommands {
+    fn start_only_simulation(&mut self) {
+        let Self { enter, leave } = self;
+
+        enter.start_only_simulation();
+        leave.start_only_simulation();
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct WheelItemCommands {
+    pub ability_1: PartiallyOnlySimulation<CommandVoid>,
+    pub ability_2: PartiallyOnlySimulation<CommandVoid>,
+    pub ability_3: PartiallyOnlySimulation<CommandVoid>,
+}
+
+impl WheelItemCommands {
+    fn start_only_simulation(&mut self) {
+        let Self {
+            ability_1,
+            ability_2,
+            ability_3,
+        } = self;
+
+        ability_1.start_only_simulation();
+        ability_2.start_only_simulation();
+        ability_3.start_only_simulation();
     }
 }
 
@@ -212,6 +292,10 @@ impl<T> PartiallyOnlySimulation<T> {
         }
 
         false
+    }
+
+    pub fn into_inner(self) -> Vec<T> {
+        self.inner
     }
 }
 
@@ -330,18 +414,18 @@ impl UberStateEvents {
 
     /// Open a scope for only_simulation events.
     /// Everything added until [`Self::end_only_simulation`] will be only_simulation.
-    pub fn start_only_simulation(&mut self) {
+    fn start_only_simulation(&mut self) {
         self.inner.start_only_simulation()
     }
 
     /// Closes a scope for only_simulation events.
-    pub fn end_only_simulation(&mut self) {
+    fn end_only_simulation(&mut self) {
         self.inner.end_only_simulation();
     }
 
     /// Purges all only_simulation events.
     /// This will break index references.
-    pub fn purge_only_simulation(&mut self) {
+    fn purge_only_simulation(&mut self) {
         self.inner.purge_only_simulation();
     }
 

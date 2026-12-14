@@ -833,7 +833,7 @@ impl ResolvePlaceholders for CommandBoolean {
             | Self::FunctionArgument { .. }
             | Self::FetchBoolean { .. }
             | Self::GetBoolean { .. }
-            | Self::IsInPositionTrigger { .. } => {}
+            | Self::IsInShape { .. } => {}
         }
     }
 }
@@ -976,12 +976,12 @@ impl ResolvePlaceholders for CommandVoid {
             Self::SetInteger { value, .. } => value.resolve(context),
             Self::SetFloat { value, .. } => value.resolve(context),
             Self::SetString { value, .. } => value.resolve(context),
-            Self::PositionTriggerCircle { x, y, r, .. } => {
+            Self::CircleShape { x, y, r, .. } => {
                 x.resolve(context);
                 y.resolve(context);
                 r.resolve(context);
             }
-            Self::PositionTriggerRectangle { x1, y1, x2, y2, .. } => {
+            Self::RectangleShape { x1, y1, x2, y2, .. } => {
                 x1.resolve(context);
                 y1.resolve(context);
                 x2.resolve(context);
@@ -1042,9 +1042,7 @@ impl ResolvePlaceholders for CommandVoid {
             | Self::FreeMessageVerticalAnchor { .. }
             | Self::FreeMessageBoxWidth { .. }
             | Self::FreeMessageCoordinateSystem { .. }
-            | Self::PositionTriggerDestroy { .. }
-            | Self::PositionTriggerEnterCallback { .. }
-            | Self::PositionTriggerLeaveCallback { .. }
+            | Self::DestroyShape { .. }
             | Self::Save { .. }
             | Self::Equip { .. }
             | Self::Unequip { .. }
@@ -1055,7 +1053,6 @@ impl ResolvePlaceholders for CommandVoid {
             | Self::DestroyWarpIcon { .. }
             | Self::SetShopItemIcon { .. }
             | Self::SetWheelItemIcon { .. }
-            | Self::SetWheelItemAction { .. }
             | Self::DestroyWheelItem { .. }
             | Self::SwitchWheel { .. }
             | Self::ResetAllWheels {}

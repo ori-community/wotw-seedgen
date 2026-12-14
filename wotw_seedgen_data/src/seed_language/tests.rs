@@ -12,7 +12,7 @@ use crate::{
     },
     Alignment, Area, CoordinateSystem, Corner, EquipSlot, Equipment, GenericIcon, GromIcon,
     HorizontalAnchor, LupoIcon, MapIcon, OpherIcon, Shard, Skill, Teleporter, TuleyIcon,
-    VerticalAnchor, WeaponUpgrade, WheelBind, WheelItemPosition,
+    VerticalAnchor, WeaponUpgrade, WheelItemPosition,
 };
 use rustc_hash::FxHashMap;
 use wotw_seedgen_parse::{
@@ -255,9 +255,6 @@ fn coersions() {
                     format!("destroy_wheel_item(\"root\", {wheel_item_position})")
                 })
             }
-            ConstantDiscriminants::WheelBind => test_variants::<WheelBind>(|wheel_bind| {
-                format!("set_wheel_item_action(\"root\", Top, {wheel_bind}, {{}})")
-            }),
             ConstantDiscriminants::Alignment => test_variants::<Alignment>(|alignment| {
                 format!("set_message_alignment(\"\", {alignment})")
             }),

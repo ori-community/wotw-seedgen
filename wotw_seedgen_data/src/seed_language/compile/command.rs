@@ -1289,15 +1289,12 @@ impl<'source> Compile<'source> for ast::ItemOnArgs<'source> {
             return;
         };
 
-        let trigger = match trigger {
-            ast::Trigger::Client(_) => {
-                compiler.errors.push(Error::error(
-                    "cannot use !item_on for client trigger".to_string(),
-                    trigger.span(),
-                ));
-                return;
-            }
-            ast::Trigger::UberState(trigger) => trigger,
+        let ast::Trigger::UberState(trigger) = trigger else {
+            compiler.errors.push(Error::error(
+                "!item_on can only be used for UberState triggers".to_string(),
+                trigger.span(),
+            ));
+            return;
         };
 
         let Some(trigger) = trigger.compile(compiler) else {

@@ -62,7 +62,7 @@ impl ContainedReads for CommandBoolean {
             | Self::FunctionArgument { .. }
             | Self::GetBoolean { .. }
             | Self::IsInCircle { .. }
-            | Self::IsInPositionTrigger { .. }
+            | Self::IsInShape { .. }
             | Self::IsInRectangle { .. }
             | Self::StringContains { .. } => none(),
         }

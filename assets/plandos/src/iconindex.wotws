@@ -23,27 +23,26 @@ on initialize {
 
 fun root() {
     set_wheel_item_data("root", LeftBottom, "Message icons", "[Ability1]View", message_icon)
-    set_wheel_item_all_actions("root", LeftBottom, icons_message())
     set_wheel_item_data("root", Left, "Message xbox icons", "[Ability1]View", message_icon)
-    set_wheel_item_all_actions("root", Left, xbox_icons_message())
     set_wheel_item_data("root", LeftTop, "Shards", "[Ability1]View", Overcharge)
-    set_wheel_item_all_actions("root", LeftTop, switch_wheel("shards"))
     set_wheel_item_data("root", TopLeft, "Equipment", "[Ability1]View", Hammer)
-    set_wheel_item_all_actions("root", TopLeft, switch_wheel("equipment"))
     set_wheel_item_data("root", Top, "Opher", "[Ability1]View", Sentry)
-    set_wheel_item_all_actions("root", Top, switch_wheel("opher"))
     set_wheel_item_data("root", TopRight, "Lupo", "[Ability1]View", EnergyFragmentsMap)
-    set_wheel_item_all_actions("root", TopRight, switch_wheel("lupo"))
     set_wheel_item_data("root", RightTop, "Grom", "[Ability1]View", RepairTheSpiritWell)
-    set_wheel_item_all_actions("root", RightTop, switch_wheel("grom"))
     set_wheel_item_data("root", Right, "Tuley", "[Ability1]View", SelaFlowers)
-    set_wheel_item_all_actions("root", Right, switch_wheel("tuley"))
     set_wheel_item_data("root", RightBottom, "Placeholder", "", Placeholder)
 }
+on wheel "root" LeftBottom icons_message()
+on wheel "root" Left xbox_icons_message()
+on wheel "root" LeftTop switch_wheel("shards")
+on wheel "root" TopLeft switch_wheel("equipment")
+on wheel "root" Top switch_wheel("opher")
+on wheel "root" TopRight switch_wheel("lupo")
+on wheel "root" RightTop switch_wheel("grom")
+on wheel "root" Right switch_wheel("tuley")
 
 fun shards() {
     set_wheel_item_data("shards", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("shards", Top, switch_wheel("shards_2"))
     set_wheel_item_data("shards", TopRight, "Overcharge", "", Overcharge)
     set_wheel_item_data("shards", RightTop, "TripleJump", "", TripleJump)
     set_wheel_item_data("shards", Right, "Wingclip", "", Wingclip)
@@ -56,7 +55,6 @@ fun shards() {
     set_wheel_item_data("shards", LeftTop, "BlazeDeprecated", "", BlazeDeprecated)
     set_wheel_item_data("shards", TopLeft, "FrostDeprecated", "", FrostDeprecated)
     set_wheel_item_data("shards_2", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("shards_2", Top, switch_wheel("shards_3"))
     set_wheel_item_data("shards_2", TopRight, "LifeLeechDeprecated", "", LifeLeechDeprecated)
     set_wheel_item_data("shards_2", RightTop, "Reckless", "", Reckless)
     set_wheel_item_data("shards_2", Right, "Quickshot", "", Quickshot)
@@ -69,7 +67,6 @@ fun shards() {
     set_wheel_item_data("shards_2", LeftTop, "WaterbreathingDeprecated", "", WaterbreathingDeprecated)
     set_wheel_item_data("shards_2", TopLeft, "Vitality", "", Vitality)
     set_wheel_item_data("shards_3", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("shards_3", Top, switch_wheel("shards_4"))
     set_wheel_item_data("shards_3", TopRight, "LifeHarvest", "", LifeHarvest)
     set_wheel_item_data("shards_3", RightTop, "SpiritWellShieldDeprecated", "", SpiritWellShieldDeprecated)
     set_wheel_item_data("shards_3", Right, "EnergyHarvest", "", EnergyHarvest)
@@ -82,7 +79,6 @@ fun shards() {
     set_wheel_item_data("shards_3", LeftTop, "UltraBash", "", UltraBash)
     set_wheel_item_data("shards_3", TopLeft, "UltraGrapple", "", UltraGrapple)
     set_wheel_item_data("shards_4", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("shards_4", Top, switch_wheel("shards_5"))
     set_wheel_item_data("shards_4", TopRight, "Overflow", "", Overflow)
     set_wheel_item_data("shards_4", RightTop, "Thorn", "", Thorn)
     set_wheel_item_data("shards_4", Right, "Catalyst", "", Catalyst)
@@ -95,15 +91,18 @@ fun shards() {
     set_wheel_item_data("shards_4", LeftTop, "Lifeforce", "", Lifeforce)
     set_wheel_item_data("shards_4", TopLeft, "Deflector", "", Deflector)
     set_wheel_item_data("shards_5", Top, "Return", "[Ability1]Return", Ricochet)
-    set_wheel_item_all_actions("shards_5", Top, switch_wheel("root"))
     set_wheel_item_data("shards_5", TopRight, "Stinger", "", Stinger)
     set_wheel_item_data("shards_5", RightTop, "Fracture", "", Fracture)
     set_wheel_item_data("shards_5", Right, "Arcing", "", Arcing)
 }
+on wheel "shards" Top switch_wheel("shards_2")
+on wheel "shards_2" Top switch_wheel("shards_3")
+on wheel "shards_3" Top switch_wheel("shards_4")
+on wheel "shards_4" Top switch_wheel("shards_5")
+on wheel "shards_5" Top switch_wheel("root")
 
 fun equipment() {
     set_wheel_item_data("equipment", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("equipment", Top, switch_wheel("equipment_2"))
     set_wheel_item_data("equipment", TopRight, "Hammer", "", Hammer)
     set_wheel_item_data("equipment", RightTop, "Bow", "", Bow)
     set_wheel_item_data("equipment", Right, "Sword", "", Sword)
@@ -116,7 +115,6 @@ fun equipment() {
     set_wheel_item_data("equipment", LeftTop, "Whirl", "", Whirl)
     set_wheel_item_data("equipment", TopLeft, "Flash", "", Flash)
     set_wheel_item_data("equipment_2", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("equipment_2", Top, switch_wheel("equipment_3"))
     set_wheel_item_data("equipment_2", TopRight, "LockOn", "", LockOn)
     set_wheel_item_data("equipment_2", RightTop, "Shield", "", Shield)
     set_wheel_item_data("equipment_2", Right, "Invisibility", "", Invisibility)
@@ -129,7 +127,6 @@ fun equipment() {
     set_wheel_item_data("equipment_2", LeftTop, "Teleport", "", Teleport)
     set_wheel_item_data("equipment_2", TopLeft, "Shuriken", "", Shuriken)
     set_wheel_item_data("equipment_3", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("equipment_3", Top, switch_wheel("equipment_4"))
     set_wheel_item_data("equipment_3", TopRight, "Blaze", "", Blaze)
     set_wheel_item_data("equipment_3", RightTop, "Sentry", "", Sentry)
     set_wheel_item_data("equipment_3", Right, "Seir", "", Seir)
@@ -142,7 +139,6 @@ fun equipment() {
     set_wheel_item_data("equipment_3", LeftTop, "Flap", "", Flap)
     set_wheel_item_data("equipment_3", TopLeft, "Dash", "", Dash)
     set_wheel_item_data("equipment_4", Top, "Return", "[Ability1]Return", Ricochet)
-    set_wheel_item_all_actions("equipment_4", Top, switch_wheel("root"))
     set_wheel_item_data("equipment_4", TopRight, "Bounce", "", Bounce)
     set_wheel_item_data("equipment_4", RightTop, "Glide", "", Glide)
     set_wheel_item_data("equipment_4", Right, "ChargeJump", "", ChargeJump)
@@ -153,10 +149,13 @@ fun equipment() {
     set_wheel_item_data("equipment_4", LeftBottom, "DamageUpgradeB", "", DamageUpgradeB)
     // set_wheel_item_data("equipment_4", Left, "WaterBreath", "", WaterBreath) no icon
 }
+on wheel "equipment" Top switch_wheel("equipment_2")
+on wheel "equipment_2" Top switch_wheel("equipment_3")
+on wheel "equipment_3" Top switch_wheel("equipment_4")
+on wheel "equipment_4" Top switch_wheel("root")
 
 fun opher() {
     set_wheel_item_data("opher", Top, "Next Page", "[Ability1]View", Ricochet)
-    set_wheel_item_all_actions("opher", Top, switch_wheel("opher_2"))
     set_wheel_item_data("opher", TopRight, "Sentry", "", Sentry)
     set_wheel_item_data("opher", RightTop, "RapidSentry", "", RapidSentry)
     set_wheel_item_data("opher", Right, "Hammer", "", Hammer)
@@ -169,21 +168,21 @@ fun opher() {
     set_wheel_item_data("opher", LeftTop, "ChargeBlaze", "", ChargeBlaze)
     set_wheel_item_data("opher", TopLeft, "WaterBreath", "", WaterBreath)
     set_wheel_item_data("opher_2", Top, "Return", "[Ability1]Return", Ricochet)
-    set_wheel_item_all_actions("opher_2", Top, switch_wheel("root"))
     set_wheel_item_data("opher_2", TopRight, "FastTravel", "", FastTravel)
 }
+on wheel "opher" Top switch_wheel("opher_2")
+on wheel "opher_2" Top switch_wheel("root")
 
 fun lupo() {
     set_wheel_item_data("lupo", Top, "Return", "[Ability1]Return", Ricochet)
-    set_wheel_item_all_actions("lupo", Top, switch_wheel("root"))
     set_wheel_item_data("lupo", TopRight, "EnergyFragmentsMap", "", EnergyFragmentsMap)
     set_wheel_item_data("lupo", RightTop, "LifeFragmentsMap", "", LifeFragmentsMap)
     set_wheel_item_data("lupo", Right, "ShardsMap", "", ShardsMap)
 }
+on wheel "lupo" Top switch_wheel("root")
 
 fun grom() {
     set_wheel_item_data("grom", Top, "Return", "[Ability1]Return", Ricochet)
-    set_wheel_item_all_actions("grom", Top, switch_wheel("root"))
     set_wheel_item_data("grom", TopRight, "RepairTheSpiritWell", "", RepairTheSpiritWell)
     set_wheel_item_data("grom", RightTop, "DwellingRepairs", "", DwellingRepairs)
     set_wheel_item_data("grom", Right, "RoofsOverHeads", "", RoofsOverHeads)
@@ -192,10 +191,10 @@ fun grom() {
     set_wheel_item_data("grom", Bottom, "ThornySituation", "", ThornySituation)
     set_wheel_item_data("grom", BottomLeft, "TheGorlekTouch", "", TheGorlekTouch)
 }
+on wheel "grom" Top switch_wheel("root")
 
 fun tuley() {
     set_wheel_item_data("tuley", Top, "Return", "[Ability1]Return", Ricochet)
-    set_wheel_item_all_actions("tuley", Top, switch_wheel("root"))
     set_wheel_item_data("tuley", TopRight, "SelaFlowers", "", SelaFlowers)
     set_wheel_item_data("tuley", RightTop, "StickyGrass", "", StickyGrass)
     set_wheel_item_data("tuley", Right, "Lightcatchers", "", Lightcatchers)
@@ -203,6 +202,7 @@ fun tuley() {
     set_wheel_item_data("tuley", BottomRight, "SpringPlants", "", SpringPlants)
     set_wheel_item_data("tuley", Bottom, "TheLastSeed", "", TheLastSeed)
 }
+on wheel "tuley" Top switch_wheel("root")
 
 fun icons_message() {
     free_message(

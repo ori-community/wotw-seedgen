@@ -144,10 +144,7 @@ impl Compile for input::CommandBoolean {
                 .float(1, *y)
                 .float(2, *r)
                 .call(Command::IsInRectangle, MemoryUsed::ONE_BOOLEAN),
-            Self::IsInPositionTrigger { id } => (
-                vec![Command::IsInPositionTrigger(id)],
-                MemoryUsed::ONE_BOOLEAN,
-            ),
+            Self::IsInShape { id } => (vec![Command::IsInShape(id)], MemoryUsed::ONE_BOOLEAN),
             Self::IsInRectangle { x1, y1, x2, y2 } => Args::new(context)
                 .float(0, *x1)
                 .float(1, *y1)
@@ -502,28 +499,18 @@ impl Compile for input::CommandVoid {
             Self::SetString { id, value } => Args::new(context)
                 .string(0, value)
                 .call(Command::CopyString(0, id), MemoryUsed::ZERO),
-            Self::PositionTriggerCircle { id, x, y, r } => Args::new(context)
+            Self::CircleShape { id, x, y, r } => Args::new(context)
                 .float(0, *x)
                 .float(1, *y)
                 .float(2, *r)
-                .call(Command::PositionTriggerCircle(id), MemoryUsed::ZERO),
-            Self::PositionTriggerRectangle { id, x1, y1, x2, y2 } => Args::new(context)
+                .call(Command::ShapeCircle(id), MemoryUsed::ZERO),
+            Self::RectangleShape { id, x1, y1, x2, y2 } => Args::new(context)
                 .float(0, *x1)
                 .float(1, *y1)
                 .float(2, *x2)
                 .float(3, *y2)
-                .call(Command::PositionTriggerRectangle(id), MemoryUsed::ZERO),
-            Self::PositionTriggerDestroy { id } => {
-                (vec![Command::PositionTriggerDestroy(id)], MemoryUsed::ZERO)
-            }
-            Self::PositionTriggerEnterCallback { id, action } => (
-                vec![Command::PositionTriggerEnterCallback(id, action)],
-                MemoryUsed::ZERO,
-            ),
-            Self::PositionTriggerLeaveCallback { id, action } => (
-                vec![Command::PositionTriggerLeaveCallback(id, action)],
-                MemoryUsed::ZERO,
-            ),
+                .call(Command::ShapeRectangle(id), MemoryUsed::ZERO),
+            Self::DestroyShape { id } => (vec![Command::ShapeDestroy(id)], MemoryUsed::ZERO),
             Self::Save { to_disk } => (
                 vec![Command::SetBoolean(to_disk), Command::Save],
                 MemoryUsed::ONE_BOOLEAN,
@@ -548,11 +535,13 @@ impl Compile for input::CommandVoid {
             Self::Unequip { equipment } => (vec![Command::Unequip(equipment)], MemoryUsed::ZERO),
             Self::FireClientTrigger { client_trigger } => {
                 let index = *context
-                    .client_triggers
+                    .assembly
+                    .triggers
+                    .client
                     .entry(client_trigger)
                     .or_insert_with(|| {
-                        let index = context.command_lookup.len();
-                        context.command_lookup.push(vec![]);
+                        let index = context.assembly.command_lookup.len();
+                        context.assembly.command_lookup.push(vec![]);
                         index
                     });
 
@@ -673,15 +662,6 @@ impl Compile for input::CommandVoid {
                     Command::SetWheelItemColor(wheel, position),
                     MemoryUsed::ZERO,
                 ),
-            Self::SetWheelItemAction {
-                wheel,
-                position,
-                bind,
-                action,
-            } => (
-                vec![Command::SetWheelItemCommand(wheel, position, bind, action)],
-                MemoryUsed::ZERO,
-            ),
             Self::DestroyWheelItem { wheel, position } => (
                 vec![Command::DestroyWheelItem(wheel, position)],
                 MemoryUsed::ZERO,

@@ -136,7 +136,7 @@ impl<S: Simulation> Simulate<S> for CommandBoolean {
                 .simulate(simulation, output)
                 .contains(&needle.simulate(simulation, output)),
             CommandBoolean::IsInCircle { .. }
-            | CommandBoolean::IsInPositionTrigger { .. }
+            | CommandBoolean::IsInShape { .. }
             | CommandBoolean::IsInRectangle { .. } => false,
         }
     }
@@ -372,11 +372,9 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
             | CommandVoid::FreeMessageHide { .. }
             | CommandVoid::CreateWarpIcon { .. }
             | CommandVoid::DestroyWarpIcon { .. }
-            | CommandVoid::PositionTriggerCircle { .. }
-            | CommandVoid::PositionTriggerRectangle { .. }
-            | CommandVoid::PositionTriggerDestroy { .. }
-            | CommandVoid::PositionTriggerEnterCallback { .. }
-            | CommandVoid::PositionTriggerLeaveCallback { .. }
+            | CommandVoid::CircleShape { .. }
+            | CommandVoid::RectangleShape { .. }
+            | CommandVoid::DestroyShape { .. }
             | CommandVoid::Save { .. }
             | CommandVoid::SaveAt { .. }
             | CommandVoid::Warp { .. }
@@ -398,7 +396,6 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
             | CommandVoid::SetWheelItemDescription { .. }
             | CommandVoid::SetWheelItemIcon { .. }
             | CommandVoid::SetWheelItemColor { .. }
-            | CommandVoid::SetWheelItemAction { .. }
             | CommandVoid::DestroyWheelItem { .. }
             | CommandVoid::SwitchWheel { .. }
             | CommandVoid::SetWheelPinned { .. }
@@ -450,7 +447,7 @@ fn process_triggers<S: Simulation>(
     // triggered commands modify states relevant to the conditions.
     let triggered_events = triggers
         .into_iter()
-        .map(|index| &output.events[index])
+        .map(|index| &output.events.uber_state[index])
         .filter(|event| match &event.trigger {
             UberStateTrigger::Binding(_) => true,
             UberStateTrigger::Condition(condition) => condition.simulate(simulation, output),

@@ -18,8 +18,8 @@ pub use contained_uber_identifiers::{
     UberStateWriteOwned, Write, WriteCommand, WriteCommandOwned, WriteExtra,
 };
 pub use event::{
-    ClientTrigger, ClientTriggerEvents, Events, TriggerCondition, UberStateEvent, UberStateEvents,
-    UberStateTrigger,
+    ClientTrigger, ClientTriggerEvents, Events, PartiallyOnlySimulation, ShapeCommands,
+    TriggerCondition, UberStateEvent, UberStateEvents, UberStateTrigger, WheelItemCommands,
 };
 pub use intermediate::{Constant, Literal, Reference, VariableValue};
 pub(crate) use item_metadata::ItemMetadataEntry;

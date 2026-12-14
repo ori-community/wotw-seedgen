@@ -17,12 +17,11 @@ use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde::Serialize;
 use std::error::Error;
 use wotw_seedgen_data::seed_language::output::{
-    CommandsOutput, DebugOutput, GameDifficultyConfigs, IntermediateOutput, PlaceholderMap,
-    PreloadOutput,
+    DebugOutput, GameDifficultyConfigs, IntermediateOutput, PlaceholderMap, PreloadOutput,
 };
 use wotw_seedgen_data::Position;
 
-use crate::compile::CompileContext;
+use crate::compile::{Compile, CompileContext};
 
 pub type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -50,19 +49,13 @@ impl Seed {
 
         let mut context = CompileContext::new(placeholder_map);
 
-        let CommandsOutput { events, lookup } = output.commands;
-        context.compile_lookup(lookup);
-        let triggers = context.compile_triggers(events);
-
+        output.commands.compile(&mut context);
         output.preload.tags.sort_unstable();
 
         let mut seed = Self {
             format_version: FORMAT_VERSION,
             preload: Preload::new(output.preload),
-            assembly: Assembly {
-                triggers,
-                command_lookup: context.command_lookup,
-            },
+            assembly: context.assembly,
             seedgen_info: None,
             plando_attributes: None,
             assets: output.assets.icons.into_iter().collect(), // TODO decide on a consistent data structure

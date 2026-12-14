@@ -17,7 +17,7 @@ use crate::{
     },
     Alignment, Area, CoordinateSystem, Corner, EquipSlot, Equipment, GromIcon, HorizontalAnchor,
     Icon, LupoIcon, MapIcon, OpherIcon, Shard, Skill, Teleporter, TuleyIcon, UberIdentifier,
-    VerticalAnchor, WeaponUpgrade, WheelBind, WheelItemPosition,
+    VerticalAnchor, WeaponUpgrade, WheelItemPosition,
 };
 use ordered_float::OrderedFloat;
 use std::{borrow::Cow, ops::Range};
@@ -976,22 +976,6 @@ impl CompileIntoConstant for WheelItemPosition {
     fn coerce_constant(constant: Constant) -> Option<Self> {
         match constant {
             Constant::WheelItemPosition(wheel_item_position) => Some(wheel_item_position),
-            _ => None,
-        }
-    }
-}
-
-impl CompileIntoConstant for WheelBind {
-    const TYPE: Type = Type::WheelBind;
-
-    fn coerce_constant(constant: Constant) -> Option<Self> {
-        match constant {
-            Constant::EquipSlot(equip_slot) => Some(match equip_slot {
-                EquipSlot::Ability1 => WheelBind::Ability1,
-                EquipSlot::Ability2 => WheelBind::Ability2,
-                EquipSlot::Ability3 => WheelBind::Ability3,
-            }),
-            Constant::WheelBind(wheel_bind) => Some(wheel_bind),
             _ => None,
         }
     }

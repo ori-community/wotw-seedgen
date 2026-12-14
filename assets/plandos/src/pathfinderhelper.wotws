@@ -42,248 +42,238 @@ fun respond(message: String) {
     controlled_priority_message("response", message, 4)
 }
 
-on initialize {
-    set_wheel_item_data(
-        "root",
-        BottomLeft,
-        "Toggle UberState log",
-        "[Ability1]Toggle\nShortcut: [Binding5]",
-        message_icon,
-    )
-    set_wheel_item_all_actions("root", BottomLeft, toggle_uber_state_log())
+on initialize set_wheel_item_data(
+    "root",
+    BottomLeft,
+    "Toggle UberState log",
+    "[Ability1]Toggle\nShortcut: [Binding5]",
+    message_icon,
+)
+on wheel "root" BottomLeft toggle_uber_state_log()
 
-    set_wheel_item_data(
-        "root",
-        LeftBottom,
-        "Save",
-        "[Ability1]Save\nShortcut: [Binding1]",
-        save_icon,
-    )
-    set_wheel_item_all_actions("root", LeftBottom, {
-        save()
-        respond("Game Saved!")
-    })
-
-    set_wheel_item_data(
-        "root",
-        Left,
-        "Refill",
-        "[Ability1]Refill\n[Ability2]Toggle Auto-Refill\nShortcut: [Binding1]",
-        life_icon,
-    )
-    set_wheel_item_action("root", Left, Ability1, {
-        refill()
-        respond("Life and Energy restored")
-    })
-    set_wheel_item_action("root", Left, Ability2, toggle_auto_refill())
-    set_wheel_item_action("root", Left, Ability3, toggle_auto_refill())
-
-    set_wheel_item_data(
-        "root",
-        LeftTop,
-        "Choose target for Warp to x/y",
-        "[Ability1]Choose\nShortcut: [Binding2]",
-        teleporter_icon,
-    )
-    set_wheel_item_all_actions("root", LeftTop, choose_teleport_target())
-
-    set_wheel_item_data(
-        "root",
-        TopLeft,
-        "Warp to x/y",
-        "[Ability1]Warp\nShortcut: [Binding2]",
-        teleporter_icon,
-    )
-    set_wheel_item_all_actions("root", TopLeft, {
-        set_boolean("warp_set", warp_x != 0 || warp_y != 0)
-        if get_boolean("warp_set") teleport()
-        if get_boolean("warp_set") == false respond("No warp target set")
-    })
-
-    set_wheel_item_data(
-        "root",
-        Top,
-        "Toggle Difficulty",
-        "[Ability1]Toggle\nShortcut: [Binding3]",
-        gears_icon,
-    )
-    set_wheel_item_all_actions("root", Top, toggle_difficulty())
-
-    set_wheel_item_data(
-        "root",
-        TopRight,
-        "Toggle Clean Water",
-        "[Ability1]Toggle\nShortcut: [Binding3]",
-        clean_water_icon,
-    )
-    set_wheel_item_all_actions("root", TopRight, toggle_clean_water())
-
-    set_wheel_item_data(
-        "root",
-        RightTop,
-        "Toggle Glades Projects",
-        "[Ability1]Toggle All\n[Ability2]Open Menu\nShortcut: [Binding3]",
-        gears_icon,
-    )
-    set_wheel_item_action("root", RightTop, Ability1, toggle_glades_projects())
-    set_wheel_item_action("root", RightTop, Ability2, switch_wheel("glades_projects"))
-    set_wheel_item_action("root", RightTop, Ability3, switch_wheel("glades_projects"))
-
-    set_wheel_item_data(
-        "root",
-        Right,
-        "Toggle Area States",
-        "[Ability1]Toggle All\n[Ability2]Open Menu\nShortcut: [Binding3]",
-        gears_icon,
-    )
-    set_wheel_item_action("root", Right, Ability1, toggle_area_states())
-    set_wheel_item_action("root", Right, Ability2, switch_wheel("area_states"))
-    set_wheel_item_action("root", Right, Ability3, switch_wheel("area_states"))
-
-    set_wheel_item_data(
-        "root",
-        RightBottom,
-        "World Reset",
-        "[Ability1]Reset\nShortcut: [Binding4]",
-        wall_icon,
-    )
-    set_wheel_item_all_actions("root", RightBottom, world_reset())
-
-    set_wheel_item_data(
-        "glades_projects",
-        Left,
-        "Toggle Glades Projects",
-        "[Ability1]Toggle All\n[Ability2]Open Menu",
-        wall_icon,
-    )
-
-    set_wheel_item_data(
-        "glades_projects",
-        TopLeft,
-        "Toggle Dwelling Repairs",
-        "[Ability1]Toggle",
-        DwellingRepairs,
-    )
-    set_wheel_item_all_actions("glades_projects", TopLeft, store(Glades.Buildings.DwellingRepairs, Glades.Buildings.DwellingRepairs == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        LeftTop,
-        "Toggle Roofs Over Heads",
-        "[Ability1]Toggle",
-        RoofsOverHeads,
-    )
-    set_wheel_item_all_actions("glades_projects", LeftTop, store(Glades.Buildings.RoofsOverHeads, Glades.Buildings.RoofsOverHeads == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        Left,
-        "Toggle Onwards and Upwards",
-        "[Ability1]Toggle",
-        OnwardsAndUpwards,
-    )
-    set_wheel_item_all_actions("glades_projects", Left, store(Glades.Buildings.OnwardsAndUpwards, Glades.Buildings.OnwardsAndUpwards == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        LeftBottom,
-        "Toggle Thorny Situation",
-        "[Ability1]Toggle",
-        ThornySituation,
-    )
-    set_wheel_item_all_actions("glades_projects", LeftBottom, store(Glades.Buildings.ThornySituation, Glades.Buildings.ThornySituation == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        BottomLeft,
-        "Toggle Clear the Cave Entrance",
-        "[Ability1]Toggle",
-        ClearTheCaveEntrance,
-    )
-    set_wheel_item_all_actions("glades_projects", BottomLeft, store(Glades.Buildings.ClearTheCaveEntrance, Glades.Buildings.ClearTheCaveEntrance == false))
-
-
-    set_wheel_item_data(
-        "glades_projects",
-        Top,
-        "Toggle Sela Flowers",
-        "[Ability1]Toggle",
-        SelaFlowers,
-    )
-    set_wheel_item_all_actions("glades_projects", Top, store(Glades.Plants.SelaFlowers, Glades.Plants.SelaFlowers == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        TopRight,
-        "Toggle Sticky Grass",
-        "[Ability1]Toggle",
-        StickyGrass,
-    )
-    set_wheel_item_all_actions("glades_projects", TopRight, store(Glades.Plants.StickyGrass, Glades.Plants.StickyGrass == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        RightTop,
-        "Toggle Lightcatchers",
-        "[Ability1]Toggle",
-        Lightcatchers,
-    )
-    set_wheel_item_all_actions("glades_projects", RightTop, store(Glades.Plants.Lightcatchers, Glades.Plants.Lightcatchers == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        Right,
-        "Toggle Blue Moon",
-        "[Ability1]Toggle",
-        BlueMoon,
-    )
-    set_wheel_item_all_actions("glades_projects", Right, store(Glades.Plants.BlueMoon, Glades.Plants.BlueMoon == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        RightBottom,
-        "Toggle Spring Plants",
-        "[Ability1]Toggle",
-        SpringPlants,
-    )
-    set_wheel_item_all_actions("glades_projects", RightBottom, store(Glades.Plants.SpringPlants, Glades.Plants.SpringPlants == false))
-
-    set_wheel_item_data(
-        "glades_projects",
-        BottomRight,
-        "Toggle Last Tree",
-        "[Ability1]Toggle",
-        TheLastSeed,
-    )
-    set_wheel_item_all_actions("glades_projects", BottomRight, store(Glades.Plants.LastTree, Glades.Plants.LastTree == false))
-
-    set_wheel_item_data(
-        "area_states",
-        TopLeft,
-        "Toggle Marsh Weather",
-        "[Ability1]Toggle",
-        gears_icon,
-    )
-    set_wheel_item_all_actions("area_states", TopLeft, toggle_marsh_weather())
-
-    set_wheel_item_data(
-        "area_states",
-        Top,
-        "Toggle Depths Light\n(Mora defeated)",
-        "[Ability1]Toggle",
-        Flash,
-    )
-    set_wheel_item_all_actions("area_states", Top, toggle_depths_light())
-
-    set_wheel_item_data(
-        "area_states",
-        TopRight,
-        "Toggle Depths Enemies\n(Wisp quest completed)",
-        "[Ability1]Toggle",
-        Bounty,
-    )
-    set_wheel_item_all_actions("area_states", TopRight, toggle_depths_enemies())
+on initialize set_wheel_item_data(
+    "root",
+    LeftBottom,
+    "Save",
+    "[Ability1]Save\nShortcut: [Binding1]",
+    save_icon,
+)
+on wheel "root" LeftBottom {
+    save()
+    respond("Game Saved!")
 }
+
+on initialize set_wheel_item_data(
+    "root",
+    Left,
+    "Refill",
+    "[Ability1]Refill\n[Ability2]Toggle Auto-Refill\nShortcut: [Binding1]",
+    life_icon,
+)
+on wheel_ability1 "root" Left {
+    refill()
+    respond("Life and Energy restored")
+}
+on wheel_ability2 "root" Left toggle_auto_refill()
+on wheel_ability3 "root" Left toggle_auto_refill()
+
+on initialize set_wheel_item_data(
+    "root",
+    LeftTop,
+    "Choose target for Warp to x/y",
+    "[Ability1]Choose\nShortcut: [Binding2]",
+    teleporter_icon,
+)
+on wheel "root" LeftTop choose_teleport_target()
+
+on initialize set_wheel_item_data(
+    "root",
+    TopLeft,
+    "Warp to x/y",
+    "[Ability1]Warp\nShortcut: [Binding2]",
+    teleporter_icon,
+)
+on wheel "root" TopLeft {
+    set_boolean("warp_set", warp_x != 0 || warp_y != 0)
+    if get_boolean("warp_set") teleport()
+    if get_boolean("warp_set") == false respond("No warp target set")
+}
+
+on initialize set_wheel_item_data(
+    "root",
+    Top,
+    "Toggle Difficulty",
+    "[Ability1]Toggle\nShortcut: [Binding3]",
+    gears_icon,
+)
+on wheel "root" Top toggle_difficulty()
+
+on initialize set_wheel_item_data(
+    "root",
+    TopRight,
+    "Toggle Clean Water",
+    "[Ability1]Toggle\nShortcut: [Binding3]",
+    clean_water_icon,
+)
+on wheel "root" TopRight toggle_clean_water()
+
+on initialize set_wheel_item_data(
+    "root",
+    RightTop,
+    "Toggle Glades Projects",
+    "[Ability1]Toggle All\n[Ability2]Open Menu\nShortcut: [Binding3]",
+    gears_icon,
+)
+on wheel_ability1 "root" RightTop toggle_glades_projects()
+on wheel_ability2 "root" RightTop switch_wheel("glades_projects")
+on wheel_ability3 "root" RightTop switch_wheel("glades_projects")
+
+on initialize set_wheel_item_data(
+    "root",
+    Right,
+    "Toggle Area States",
+    "[Ability1]Toggle All\n[Ability2]Open Menu\nShortcut: [Binding3]",
+    gears_icon,
+)
+on wheel_ability1 "root" Right toggle_area_states()
+on wheel_ability2 "root" Right switch_wheel("area_states")
+on wheel_ability3 "root" Right switch_wheel("area_states")
+
+on initialize set_wheel_item_data(
+    "root",
+    RightBottom,
+    "World Reset",
+    "[Ability1]Reset\nShortcut: [Binding4]",
+    wall_icon,
+)
+on wheel "root" RightBottom world_reset()
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    TopLeft,
+    "Toggle Dwelling Repairs",
+    "[Ability1]Toggle",
+    DwellingRepairs,
+)
+on wheel "glades_projects" TopLeft store(Glades.Buildings.DwellingRepairs, Glades.Buildings.DwellingRepairs == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    LeftTop,
+    "Toggle Roofs Over Heads",
+    "[Ability1]Toggle",
+    RoofsOverHeads,
+)
+on wheel "glades_projects" LeftTop store(Glades.Buildings.RoofsOverHeads, Glades.Buildings.RoofsOverHeads == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    Left,
+    "Toggle Onwards and Upwards",
+    "[Ability1]Toggle",
+    OnwardsAndUpwards,
+)
+on wheel "glades_projects" Left store(Glades.Buildings.OnwardsAndUpwards, Glades.Buildings.OnwardsAndUpwards == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    LeftBottom,
+    "Toggle Thorny Situation",
+    "[Ability1]Toggle",
+    ThornySituation,
+)
+on wheel "glades_projects" LeftBottom store(Glades.Buildings.ThornySituation, Glades.Buildings.ThornySituation == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    BottomLeft,
+    "Toggle Clear the Cave Entrance",
+    "[Ability1]Toggle",
+    ClearTheCaveEntrance,
+)
+on wheel "glades_projects" BottomLeft store(Glades.Buildings.ClearTheCaveEntrance, Glades.Buildings.ClearTheCaveEntrance == false)
+
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    Top,
+    "Toggle Sela Flowers",
+    "[Ability1]Toggle",
+    SelaFlowers,
+)
+on wheel "glades_projects" Top store(Glades.Plants.SelaFlowers, Glades.Plants.SelaFlowers == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    TopRight,
+    "Toggle Sticky Grass",
+    "[Ability1]Toggle",
+    StickyGrass,
+)
+on wheel "glades_projects" TopRight store(Glades.Plants.StickyGrass, Glades.Plants.StickyGrass == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    RightTop,
+    "Toggle Lightcatchers",
+    "[Ability1]Toggle",
+    Lightcatchers,
+)
+on wheel "glades_projects" RightTop store(Glades.Plants.Lightcatchers, Glades.Plants.Lightcatchers == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    Right,
+    "Toggle Blue Moon",
+    "[Ability1]Toggle",
+    BlueMoon,
+)
+on wheel "glades_projects" Right store(Glades.Plants.BlueMoon, Glades.Plants.BlueMoon == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    RightBottom,
+    "Toggle Spring Plants",
+    "[Ability1]Toggle",
+    SpringPlants,
+)
+on wheel "glades_projects" RightBottom store(Glades.Plants.SpringPlants, Glades.Plants.SpringPlants == false)
+
+on initialize set_wheel_item_data(
+    "glades_projects",
+    BottomRight,
+    "Toggle Last Tree",
+    "[Ability1]Toggle",
+    TheLastSeed,
+)
+on wheel "glades_projects" BottomRight store(Glades.Plants.LastTree, Glades.Plants.LastTree == false)
+
+on initialize set_wheel_item_data(
+    "area_states",
+    TopLeft,
+    "Toggle Marsh Weather",
+    "[Ability1]Toggle",
+    gears_icon,
+)
+on wheel "area_states" TopLeft toggle_marsh_weather()
+
+on initialize set_wheel_item_data(
+    "area_states",
+    Top,
+    "Toggle Depths Light\n(Mora defeated)",
+    "[Ability1]Toggle",
+    Flash,
+)
+on wheel "area_states" Top toggle_depths_light()
+
+on initialize set_wheel_item_data(
+    "area_states",
+    TopRight,
+    "Toggle Depths Enemies\n(Wisp quest completed)",
+    "[Ability1]Toggle",
+    Bounty,
+)
+on wheel "area_states" TopRight toggle_depths_enemies()
 
 on first_spawn {
     store(player.spiritLight, 10000)

@@ -136,16 +136,14 @@ on Woods.FamilyReunion.DollCollected if Woods.MokiHut.CanOpen == false {
     if Glades.Buildings.DwellingRepairs store(questUberStateGroup.familyReunionQuest, 1)
 }
 // Patience Skip can lock you out of the escape reward. This fix gives the expected rewards when teleporting away in the cutscene area.
-on Ruins.Escape.Completed if is_in_rectangle(2048, -3573, 2154, -3539) {
-    position_trigger_rectangle("seir_walk", 2048, -3573, 2154, -3539)
-    position_trigger_leave_callback("seir_walk", if Ruins.Wisp == false {
-        store(Ruins.Wisp, true)
-        store(player.baseMaxLife, player.baseMaxLife + 10)
-        store(player.life, player.maxLife)
-        store(player.baseMaxEnergy, player.baseMaxEnergy + 1)
-        store(player.energy, player.maxEnergy)
-        position_trigger_destroy("seir_walk")
-    })
+on Ruins.Escape.Completed if is_in_rectangle(2048, -3573, 2154, -3539) rectangle_shape("seir_walk", 2048, -3573, 2154, -3539)
+on leave_shape "seir_walk" if Ruins.Wisp == false {
+    store(Ruins.Wisp, true)
+    store(player.baseMaxLife, player.baseMaxLife + 10)
+    store(player.life, player.maxLife)
+    store(player.baseMaxEnergy, player.baseMaxEnergy + 1)
+    store(player.energy, player.maxEnergy)
+    destroy_shape("seir_walk")
 }
 // Enable the spoiler map on game finished
 // TODO: Move this to a separate snippet to allow for more customization?

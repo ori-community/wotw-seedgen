@@ -94,8 +94,8 @@ impl Display for CommandBoolean {
             CommandBoolean::IsInCircle { x, y, r } => {
                 write!(f, "is_in_circle({x}, {y}, {r})")
             }
-            CommandBoolean::IsInPositionTrigger { id } => {
-                write!(f, "is_in_position_trigger({id})")
+            CommandBoolean::IsInShape { id } => {
+                write!(f, "is_in_shape({id})")
             }
             CommandBoolean::IsInRectangle { x1, y1, x2, y2 } => {
                 write!(f, "is_in_rectangle({x1}, {y1}, {x2}, {y2})")
@@ -310,23 +310,14 @@ impl Display for CommandVoid {
             CommandVoid::SetInteger { id, value } => write!(f, "set_integer({id}, {value})"),
             CommandVoid::SetFloat { id, value } => write!(f, "set_float({id}, {value})"),
             CommandVoid::SetString { id, value } => write!(f, "set_string({id}, {value})"),
-            CommandVoid::PositionTriggerCircle { id, x, y, r } => {
-                write!(f, "position_trigger_circle({id}, {x}, {y}, {r})")
+            CommandVoid::CircleShape { id, x, y, r } => {
+                write!(f, "circle_shape({id}, {x}, {y}, {r})")
             }
-            CommandVoid::PositionTriggerRectangle { id, x1, y1, x2, y2 } => {
-                write!(
-                    f,
-                    "position_trigger_rectangle({id}, {x1}, {y1}, {x2}, {y2})"
-                )
+            CommandVoid::RectangleShape { id, x1, y1, x2, y2 } => {
+                write!(f, "rectangle_shape({id}, {x1}, {y1}, {x2}, {y2})")
             }
-            CommandVoid::PositionTriggerDestroy { id } => {
-                write!(f, "position_trigger_destroy({id})")
-            }
-            CommandVoid::PositionTriggerEnterCallback { id, action } => {
-                write!(f, "position_trigger_enter_callback({id}, {action})")
-            }
-            CommandVoid::PositionTriggerLeaveCallback { id, action } => {
-                write!(f, "position_trigger_leave_callback({id}, {action})")
+            CommandVoid::DestroyShape { id } => {
+                write!(f, "destroy_shape({id})")
             }
             CommandVoid::Save { to_disk } => write!(f, "save{}()", save_suffix(*to_disk)),
             CommandVoid::SaveAt { to_disk, x, y } => {
@@ -426,15 +417,6 @@ impl Display for CommandVoid {
             } => write!(
                 f,
                 "set_wheel_item_color({wheel}, {position}, {red}, {green}, {blue}, {alpha})"
-            ),
-            CommandVoid::SetWheelItemAction {
-                wheel,
-                position,
-                bind,
-                action,
-            } => write!(
-                f,
-                "set_wheel_item_action({wheel}, {position}, {bind}, {action})"
             ),
             CommandVoid::DestroyWheelItem { wheel, position } => {
                 write!(f, "destroy_wheel_item({wheel}, {position})")

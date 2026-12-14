@@ -35,28 +35,3 @@ pub enum WheelItemPosition {
     LeftTop = 10,
     TopLeft = 11,
 }
-
-// TODO shifting `All` to 3 would allow seemless conversion from `EquipSlot` to `WheelBind`
-/// Possible input configurations for an item in a weapon wheel like menu
-#[derive(
-    Debug,
-    Clone,
-    Copy,
-    PartialEq,
-    Eq,
-    PartialOrd,
-    Ord,
-    Hash,
-    Deserialize_repr,
-    Serialize_repr,
-    ToSchema,
-    Display,
-    FromStr,
-    VariantArray,
-)]
-#[repr(u8)]
-pub enum WheelBind {
-    Ability1 = 0,
-    Ability2 = 1,
-    Ability3 = 2,
-}
