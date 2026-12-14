@@ -368,8 +368,8 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
             | CommandVoid::FreeMessageVerticalAnchor { .. }
             | CommandVoid::FreeMessageBoxWidth { .. }
             | CommandVoid::FreeMessageCoordinateSystem { .. }
-            | CommandVoid::FreeMessageShow { .. }
-            | CommandVoid::FreeMessageHide { .. }
+            | CommandVoid::ShowFreeMessage { .. }
+            | CommandVoid::HideFreeMessage { .. }
             | CommandVoid::WarpIcon { .. }
             | CommandVoid::DestroyWarpIcon { .. }
             | CommandVoid::CircleShape { .. }

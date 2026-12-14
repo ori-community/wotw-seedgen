@@ -94,5 +94,5 @@ fun update_missing_goals() {
     set_message_text("missing_goals", get_string("column"))
 }
 
-on map.focusedArea != -1 free_message_hide("missing_goals", false)
-on map.focusedArea == -1 free_message_show("missing_goals", false, false)
+on map.focusedArea != -1 hide_free_message("missing_goals", false)
+on map.focusedArea == -1 show_free_message("missing_goals", false, false)

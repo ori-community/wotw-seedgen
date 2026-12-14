@@ -273,11 +273,11 @@ impl Display for CommandVoid {
                 f,
                 "set_message_coordinate_system({id}, {coordinate_system})"
             ),
-            CommandVoid::FreeMessageShow { id, fade, sound } => {
-                write!(f, "free_message_show({id}, {fade}, {sound})")
+            CommandVoid::ShowFreeMessage { id, fade, sound } => {
+                write!(f, "show_free_message({id}, {fade}, {sound})")
             }
-            CommandVoid::FreeMessageHide { id, fade } => {
-                write!(f, "free_message_hide({id}, {fade})")
+            CommandVoid::HideFreeMessage { id, fade } => {
+                write!(f, "hide_free_message({id}, {fade})")
             }
             CommandVoid::StoreBoolean {
                 uber_identifier,

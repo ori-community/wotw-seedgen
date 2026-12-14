@@ -29,7 +29,7 @@ on binding5 set_integer("bind_pointer", bind_pointer)
 fun open_dialogue() {
     destroy_message("response")
     free_message_uninitialized("dialogue")
-    free_message_show("dialogue", true, true)
+    show_free_message("dialogue", true, true)
 }
 
 fun close_dialogue() {

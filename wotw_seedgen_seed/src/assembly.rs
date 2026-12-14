@@ -183,12 +183,12 @@ pub enum Command {
     WorldName(/*index*/ usize),
     // TODO control whether messages play sound
     /// Create a queued message with String Memory 0 as content and Float Memory 0 as timeout
-    QueuedMessage(/*index*/ Option<usize>, /*priority*/ bool),
+    MessageQueued(/*index*/ Option<usize>, /*priority*/ bool),
     /// Sets the pickup position for queued messages to (Float Memory 0, Float Memory 1) until the
     /// end of the current command scope
-    QueuedMessageScopedPickupPosition,
+    MessageQueuedScopedPickupPosition,
     /// Create a free message with `id`
-    FreeMessage(/*id*/ usize),
+    MessageFree(/*id*/ usize),
     /// DESTROY, OBLITERATE and ANNIHILATE message `id`
     MessageDestroy(/*id*/ usize),
     /// Update the content of message `id` with String Memory 0
@@ -198,24 +198,24 @@ pub enum Command {
     /// Update whether the background of message `id` is enabled based on Boolean Memory 0
     MessageBackground(/*id*/ usize),
     /// Show free message `id`, using a fade animation if Boolean Memory 0 is `true` and playing a sound if Boolean Memory 1 is `true`
-    FreeMessageShow(/*id*/ usize),
+    MessageFreeShow(/*id*/ usize),
     /// Hide free message `id`, using a fade animation if Boolean Memory 0 is `true`
-    FreeMessageHide(/*id*/ usize),
+    MessageFreeHide(/*id*/ usize),
     /// Set the position of free message `id` to (Float Memory 0, Float Memory 1)
-    FreeMessagePosition(/*id*/ usize),
+    MessageFreePosition(/*id*/ usize),
     /// Set the `alignment` of free message `id`
-    FreeMessageAlignment(/*id*/ usize, /*alignment*/ Alignment),
+    MessageFreeAlignment(/*id*/ usize, /*alignment*/ Alignment),
     /// Set the `horizontal_anchor` of free message `id`
-    FreeMessageHorizontalAnchor(
+    MessageFreeHorizontalAnchor(
         /*id*/ usize,
         /*horizontal_anchor*/ HorizontalAnchor,
     ),
     /// Set the `vertical_anchor` of free message `id`
-    FreeMessageVerticalAnchor(/*id*/ usize, /*vertical_anchor*/ VerticalAnchor),
+    MessageFreeVerticalAnchor(/*id*/ usize, /*vertical_anchor*/ VerticalAnchor),
     /// Sets the box width of free message `id` to Float Memory 0
-    FreeMessageBoxWidth(/*id*/ usize),
+    MessageFreeBoxWidth(/*id*/ usize),
     /// Sets the coordinate system of free message `id` to `coordinate_system`
-    FreeMessageCoordinateSystem(
+    MessageFreeCoordinateSystem(
         /*id*/ usize,
         /*coordinate_system*/ CoordinateSystem,
     ),
@@ -246,56 +246,56 @@ pub enum Command {
     /// Act as though the user would have pressed `bind`
     TriggerKeybind(/*bind*/ String),
     /// Start syncing `uber_identifier` in co-op
-    EnableServerSync(/*uber_identifier*/ UberIdentifier),
+    ServerSyncEnable(/*uber_identifier*/ UberIdentifier),
     /// Stop syncing `uber_identifier` in co-op
-    DisableServerSync(/*uber_identifier*/ UberIdentifier),
+    ServerSyncDisable(/*uber_identifier*/ UberIdentifier),
     /// Create a spoiler map icon with `id` and `icon` at (Float Memory 0, Float Memory 1) with the label set to String Memory 0
     SpoilerMapIcon(/*id*/ usize, /*icon*/ MapIcon),
     /// Marks spoiler map icon with id `id` as collected
-    MarkSpoilerMapIconCollected(/*id*/ usize),
+    SpoilerMapIconMarkCollected(/*id*/ usize),
     /// Create a stats entry with `icon` and the label set to String Memory 0
     StatsEntry(/*icon*/ MapIcon),
     /// Create a spirit well map icon with `id` that you can warp to at (Float Memory 0, Float Memory 1)
     WarpIcon(/*id*/ usize),
     /// If `id` refers to an existing spirit well icon, set its label to String Memory 0
-    SetWarpIconLabel(/*id*/ usize),
+    WarpIconLabel(/*id*/ usize),
     /// If `id` refers to an existing spirit well icon, DESTROY, OBLITERATE and ANNIHILATE it
-    DestroyWarpIcon(/*id*/ usize),
+    WarpIconDestroy(/*id*/ usize),
     // TODO could instead do a SelectShopItem command and then omit the uber_identifier from all the other commands and similarly for other commands, might reduce seed size?
     /// Set the price of the shop item at `uber_identifier` to Integer Memory 0
-    SetShopItemPrice(/*uber_identifier*/ UberIdentifier),
+    ShopItemPrice(/*uber_identifier*/ UberIdentifier),
     /// Set the display name of the shop item at `uber_identifier` to String Memory 0
-    SetShopItemName(/*uber_identifier*/ UberIdentifier),
+    ShopItemName(/*uber_identifier*/ UberIdentifier),
     /// Set the description of the shop item at `uber_identifier` to String Memory 0
-    SetShopItemDescription(/*uber_identifier*/ UberIdentifier),
+    ShopItemDescription(/*uber_identifier*/ UberIdentifier),
     /// Set the icon of the shop item at `uber_identifier` to `icon`
-    SetShopItemIcon(/*uber_identifier*/ UberIdentifier, Icon),
+    ShopItemIcon(/*uber_identifier*/ UberIdentifier, Icon),
     /// Set whether the shop item at `uber_identifier` is hidden based on Boolean Memory 0
-    SetShopItemHidden(/*uber_identifier*/ UberIdentifier),
+    ShopItemHidden(/*uber_identifier*/ UberIdentifier),
     /// Set whether the shop item at `uber_identifier` is locked based on Boolean Memory 0
-    SetShopItemLocked(/*uber_identifier*/ UberIdentifier),
+    ShopItemLocked(/*uber_identifier*/ UberIdentifier),
     /// Set the display name of the wheel item in `wheel` at `position` to String Memory 0
-    SetWheelItemName(/*wheel*/ usize, /*position*/ WheelItemPosition),
+    WheelItemName(/*wheel*/ usize, /*position*/ WheelItemPosition),
     /// Set the description of the wheel item in `wheel` at `position` to String Memory 0
-    SetWheelItemDescription(/*wheel*/ usize, /*position*/ WheelItemPosition),
+    WheelItemDescription(/*wheel*/ usize, /*position*/ WheelItemPosition),
     /// Set the icon of the wheel item in `wheel` at `position` to `icon`
-    SetWheelItemIcon(
+    WheelItemIcon(
         /*wheel*/ usize,
         /*position*/ WheelItemPosition,
         /*icon*/ Icon,
     ),
     /// Set the rgba color of the wheel item in `wheel` at `position` to Integer Memory 0, Integer Memory 1, Integer Memory 2, Integer Memory 3
-    SetWheelItemColor(/*wheel*/ usize, /*position*/ WheelItemPosition),
+    WheelItemColor(/*wheel*/ usize, /*position*/ WheelItemPosition),
     /// If something exists in `wheel` at `position`, DESTROY, OBLITERATE and ANNIHILATE it
-    DestroyWheelItem(/*wheel*/ usize, /*position*/ WheelItemPosition),
+    WheelItemDestroy(/*wheel*/ usize, /*position*/ WheelItemPosition),
     /// Switch the active wheel to `wheel`
-    SwitchWheel(/*wheel*/ usize),
+    WheelSwitch(/*wheel*/ usize),
     /// Sets whether `wheel` is pinned based on Boolean Memory 0
-    SetWheelPinned(/*wheel*/ usize),
+    WheelSetPinned(/*wheel*/ usize),
     /// Reset all wheel items to their default state
-    ResetAllWheels,
+    WheelResetAll,
     /// Sets the hint text for the trial using `uber_identifier` to String Memory 0
-    SetTrialHint(/*uber_identifier*/ UberIdentifier),
+    TrialHint(/*uber_identifier*/ UberIdentifier),
     /// Closes any visible menu screen
     CloseMenu,
     /// Closes the weapon wheel

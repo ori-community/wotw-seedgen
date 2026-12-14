@@ -505,12 +505,6 @@ pub enum CommandVoid {
         id: usize,
         background: CommandBoolean,
     },
-    // TODO
-    // /// Show free message `id`
-    // FreeMessageShow { id: usize },
-    // /// Hide free message `id`
-    // FreeMessageHide { id: usize },
-    // TODO world coordinates
     /// Update the `position` of free message `id`
     FreeMessagePosition {
         id: usize,
@@ -540,12 +534,12 @@ pub enum CommandVoid {
         id: usize,
         coordinate_system: CoordinateSystem,
     },
-    FreeMessageShow {
+    ShowFreeMessage {
         id: usize,
         fade: CommandBoolean,
         sound: CommandBoolean,
     },
-    FreeMessageHide {
+    HideFreeMessage {
         id: usize,
         fade: CommandBoolean,
     },

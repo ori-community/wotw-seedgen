@@ -238,8 +238,8 @@ impl<'source> InferType<'source> for FunctionCall<'source> {
             | FunctionIdentifier::SetMessageCorner
             | FunctionIdentifier::SetMessageBoxWidth
             | FunctionIdentifier::SetMessageCoordinateSystem
-            | FunctionIdentifier::FreeMessageShow
-            | FunctionIdentifier::FreeMessageHide
+            | FunctionIdentifier::ShowFreeMessage
+            | FunctionIdentifier::HideFreeMessage
             | FunctionIdentifier::Store
             | FunctionIdentifier::StoreWithoutTriggers
             | FunctionIdentifier::StoreDefaults

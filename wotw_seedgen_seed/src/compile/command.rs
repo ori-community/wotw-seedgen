@@ -372,11 +372,11 @@ impl Compile for input::CommandVoid {
                     0,
                     timeout.unwrap_or(CommandFloat::Constant { value: (4.).into() }),
                 ) // TODO what's the default timeout
-                .call(Command::QueuedMessage(id, priority), MemoryUsed::ZERO),
+                .call(Command::MessageQueued(id, priority), MemoryUsed::ZERO),
             Self::QueuedMessageScopedPickupPosition { x, y } => Args::new(context)
                 .float(0, x)
                 .float(1, y)
-                .call(Command::QueuedMessageScopedPickupPosition, MemoryUsed::ZERO),
+                .call(Command::MessageQueuedScopedPickupPosition, MemoryUsed::ZERO),
             Self::FreeMessage { id, message } => {
                 const USED: MemoryUsed = MemoryUsed {
                     boolean: 2,
@@ -386,11 +386,11 @@ impl Compile for input::CommandVoid {
                 if message.as_constant().is_some_and(String::is_empty) {
                     (
                         vec![
-                            Command::FreeMessage(id),
+                            Command::MessageFree(id),
                             Command::SetBoolean(true),
                             Command::CopyBoolean(0, 1),
                             Command::SetBoolean(true),
-                            Command::FreeMessageShow(id),
+                            Command::MessageFreeShow(id),
                         ],
                         USED,
                     )
@@ -400,19 +400,19 @@ impl Compile for input::CommandVoid {
                         .boolean(0, true.into())
                         .call_multiple(
                             [
-                                Command::FreeMessage(id),
+                                Command::MessageFree(id),
                                 Command::MessageText(id),
                                 Command::SetBoolean(true),
                                 Command::CopyBoolean(0, 1),
                                 Command::SetBoolean(true),
-                                Command::FreeMessageShow(id),
+                                Command::MessageFreeShow(id),
                             ],
                             USED,
                         )
                 }
             }
             Self::FreeMessageUninitialized { id } => {
-                (vec![Command::FreeMessage(id)], MemoryUsed::ZERO)
+                (vec![Command::MessageFree(id)], MemoryUsed::ZERO)
             }
             Self::MessageDestroy { id } => (vec![Command::MessageDestroy(id)], MemoryUsed::ZERO),
             Self::MessageText { id, message } => Args::new(context)
@@ -427,42 +427,42 @@ impl Compile for input::CommandVoid {
             Self::FreeMessagePosition { id, x, y } => Args::new(context)
                 .float(0, x)
                 .float(1, y)
-                .call(Command::FreeMessagePosition(id), MemoryUsed::ZERO),
+                .call(Command::MessageFreePosition(id), MemoryUsed::ZERO),
             Self::FreeMessageAlignment { id, alignment } => (
-                vec![Command::FreeMessageAlignment(id, alignment)],
+                vec![Command::MessageFreeAlignment(id, alignment)],
                 MemoryUsed::ZERO,
             ),
             CommandVoid::FreeMessageHorizontalAnchor {
                 id,
                 horizontal_anchor,
             } => (
-                vec![Command::FreeMessageHorizontalAnchor(id, horizontal_anchor)],
+                vec![Command::MessageFreeHorizontalAnchor(id, horizontal_anchor)],
                 MemoryUsed::ZERO,
             ),
             CommandVoid::FreeMessageVerticalAnchor {
                 id,
                 vertical_anchor,
             } => (
-                vec![Command::FreeMessageVerticalAnchor(id, vertical_anchor)],
+                vec![Command::MessageFreeVerticalAnchor(id, vertical_anchor)],
                 MemoryUsed::ZERO,
             ),
             CommandVoid::FreeMessageBoxWidth { id, width } => Args::new(context)
                 .float(0, width)
-                .call(Command::FreeMessageBoxWidth(id), MemoryUsed::ZERO),
+                .call(Command::MessageFreeBoxWidth(id), MemoryUsed::ZERO),
             CommandVoid::FreeMessageCoordinateSystem {
                 id,
                 coordinate_system,
             } => (
-                vec![Command::FreeMessageCoordinateSystem(id, coordinate_system)],
+                vec![Command::MessageFreeCoordinateSystem(id, coordinate_system)],
                 MemoryUsed::ZERO,
             ),
-            CommandVoid::FreeMessageShow { id, fade, sound } => Args::new(context)
+            CommandVoid::ShowFreeMessage { id, fade, sound } => Args::new(context)
                 .boolean(0, fade)
                 .boolean(1, sound)
-                .call(Command::FreeMessageShow(id), MemoryUsed::ZERO),
-            CommandVoid::FreeMessageHide { id, fade } => Args::new(context)
+                .call(Command::MessageFreeShow(id), MemoryUsed::ZERO),
+            CommandVoid::HideFreeMessage { id, fade } => Args::new(context)
                 .boolean(0, fade)
-                .call(Command::FreeMessageHide(id), MemoryUsed::ZERO),
+                .call(Command::MessageFreeHide(id), MemoryUsed::ZERO),
             Self::StoreBoolean {
                 uber_identifier,
                 value,
@@ -551,11 +551,11 @@ impl Compile for input::CommandVoid {
                 (vec![Command::TriggerKeybind(bind)], MemoryUsed::ZERO)
             }
             Self::EnableServerSync { uber_identifier } => (
-                vec![Command::EnableServerSync(uber_identifier)],
+                vec![Command::ServerSyncEnable(uber_identifier)],
                 MemoryUsed::ZERO,
             ),
             Self::DisableServerSync { uber_identifier } => (
-                vec![Command::DisableServerSync(uber_identifier)],
+                vec![Command::ServerSyncDisable(uber_identifier)],
                 MemoryUsed::ZERO,
             ),
             Self::SpoilerMapIcon {
@@ -570,7 +570,7 @@ impl Compile for input::CommandVoid {
                 .string(0, label)
                 .call(Command::SpoilerMapIcon(id, icon), MemoryUsed::ZERO),
             Self::MarkSpoilerMapIconCollected { id } => {
-                Args::new(context).call(Command::MarkSpoilerMapIconCollected(id), MemoryUsed::ZERO)
+                Args::new(context).call(Command::SpoilerMapIconMarkCollected(id), MemoryUsed::ZERO)
             }
             Self::StatsEntry { icon, label } => Args::new(context)
                 .string(0, label)
@@ -581,61 +581,59 @@ impl Compile for input::CommandVoid {
                 .call(Command::WarpIcon(id), MemoryUsed::ZERO),
             Self::SetWarpIconLabel { id, label } => Args::new(context)
                 .string(0, label)
-                .call(Command::SetWarpIconLabel(id), MemoryUsed::ZERO),
-            Self::DestroyWarpIcon { id } => (vec![Command::DestroyWarpIcon(id)], MemoryUsed::ZERO),
+                .call(Command::WarpIconLabel(id), MemoryUsed::ZERO),
+            Self::DestroyWarpIcon { id } => (vec![Command::WarpIconDestroy(id)], MemoryUsed::ZERO),
             Self::SetShopItemPrice {
                 uber_identifier,
                 price,
             } => Args::new(context)
                 .integer(0, price)
-                .call(Command::SetShopItemPrice(uber_identifier), MemoryUsed::ZERO),
+                .call(Command::ShopItemPrice(uber_identifier), MemoryUsed::ZERO),
             Self::SetShopItemName {
                 uber_identifier,
                 name,
             } => Args::new(context)
                 .string(0, name)
-                .call(Command::SetShopItemName(uber_identifier), MemoryUsed::ZERO),
+                .call(Command::ShopItemName(uber_identifier), MemoryUsed::ZERO),
             Self::SetShopItemDescription {
                 uber_identifier,
                 description,
             } => Args::new(context).string(0, description).call(
-                Command::SetShopItemDescription(uber_identifier),
+                Command::ShopItemDescription(uber_identifier),
                 MemoryUsed::ZERO,
             ),
             Self::SetShopItemIcon {
                 uber_identifier,
                 icon,
             } => (
-                vec![Command::SetShopItemIcon(uber_identifier, icon)],
+                vec![Command::ShopItemIcon(uber_identifier, icon)],
                 MemoryUsed::ZERO,
             ),
             Self::SetShopItemHidden {
                 uber_identifier,
                 hidden,
-            } => Args::new(context).boolean(0, hidden).call(
-                Command::SetShopItemHidden(uber_identifier),
-                MemoryUsed::ZERO,
-            ),
+            } => Args::new(context)
+                .boolean(0, hidden)
+                .call(Command::ShopItemHidden(uber_identifier), MemoryUsed::ZERO),
             Self::SetShopItemLocked {
                 uber_identifier,
                 locked,
-            } => Args::new(context).boolean(0, locked).call(
-                Command::SetShopItemLocked(uber_identifier),
-                MemoryUsed::ZERO,
-            ),
+            } => Args::new(context)
+                .boolean(0, locked)
+                .call(Command::ShopItemLocked(uber_identifier), MemoryUsed::ZERO),
             Self::SetWheelItemName {
                 wheel,
                 position,
                 name,
             } => Args::new(context)
                 .string(0, name)
-                .call(Command::SetWheelItemName(wheel, position), MemoryUsed::ZERO),
+                .call(Command::WheelItemName(wheel, position), MemoryUsed::ZERO),
             Self::SetWheelItemDescription {
                 wheel,
                 position,
                 description,
             } => Args::new(context).string(0, description).call(
-                Command::SetWheelItemDescription(wheel, position),
+                Command::WheelItemDescription(wheel, position),
                 MemoryUsed::ZERO,
             ),
             Self::SetWheelItemIcon {
@@ -643,7 +641,7 @@ impl Compile for input::CommandVoid {
                 position,
                 icon,
             } => (
-                vec![Command::SetWheelItemIcon(wheel, position, icon)],
+                vec![Command::WheelItemIcon(wheel, position, icon)],
                 MemoryUsed::ZERO,
             ),
             Self::SetWheelItemColor {
@@ -658,25 +656,22 @@ impl Compile for input::CommandVoid {
                 .integer(1, green)
                 .integer(2, blue)
                 .integer(3, alpha)
-                .call(
-                    Command::SetWheelItemColor(wheel, position),
-                    MemoryUsed::ZERO,
-                ),
+                .call(Command::WheelItemColor(wheel, position), MemoryUsed::ZERO),
             Self::DestroyWheelItem { wheel, position } => (
-                vec![Command::DestroyWheelItem(wheel, position)],
+                vec![Command::WheelItemDestroy(wheel, position)],
                 MemoryUsed::ZERO,
             ),
-            Self::SwitchWheel { wheel } => (vec![Command::SwitchWheel(wheel)], MemoryUsed::ZERO),
+            Self::SwitchWheel { wheel } => (vec![Command::WheelSwitch(wheel)], MemoryUsed::ZERO),
             Self::SetWheelPinned { wheel, pinned } => Args::new(context)
                 .boolean(0, pinned)
-                .call(Command::SetWheelPinned(wheel), MemoryUsed::ZERO),
-            Self::ResetAllWheels {} => (vec![Command::ResetAllWheels], MemoryUsed::ZERO),
+                .call(Command::WheelSetPinned(wheel), MemoryUsed::ZERO),
+            Self::ResetAllWheels {} => (vec![Command::WheelResetAll], MemoryUsed::ZERO),
             Self::SetTrialHint {
                 uber_identifier,
                 text,
             } => Args::new(context)
                 .string(0, text)
-                .call(Command::SetTrialHint(uber_identifier), MemoryUsed::ZERO),
+                .call(Command::TrialHint(uber_identifier), MemoryUsed::ZERO),
             Self::CloseMenu {} => (vec![Command::CloseMenu], MemoryUsed::ZERO),
             Self::CloseWeaponWheel {} => (vec![Command::CloseWeaponWheel], MemoryUsed::ZERO),
             Self::DebugLog { message } => Args::new(context)

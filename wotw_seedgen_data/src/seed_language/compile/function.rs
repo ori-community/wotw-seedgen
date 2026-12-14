@@ -331,8 +331,8 @@ pub enum FunctionIdentifier {
     SetMessageCorner,
     SetMessageBoxWidth,
     SetMessageCoordinateSystem,
-    FreeMessageShow,
-    FreeMessageHide,
+    ShowFreeMessage,
+    HideFreeMessage,
     Store,
     StoreWithoutTriggers,
     StoreDefaults,
@@ -505,8 +505,8 @@ impl FunctionIdentifier {
             SetMessageCorner(id: String, corner: Corner),
             SetMessageBoxWidth(id: String, width: Float),
             SetMessageCoordinateSystem(id: String, coordinate_system: CoordinateSystem),
-            FreeMessageShow(id: String, fade: Boolean, sound: Boolean),
-            FreeMessageHide(id: String, fade: Boolean),
+            ShowFreeMessage(id: String, fade: Boolean, sound: Boolean),
+            HideFreeMessage(id: String, fade: Boolean),
             Store(uber_identifier: UberIdentifier, value: UberStateValue),
             StoreWithoutTriggers(uber_identifier: UberIdentifier, value: UberStateValue),
             StoreDefaults(),
@@ -1268,12 +1268,12 @@ impl<'source> Compile<'source> for ast::FunctionCall<'source> {
                     coordinate_system: arg(&mut context)?,
                 })
             }
-            FunctionIdentifier::FreeMessageShow => Command::Void(CommandVoid::FreeMessageShow {
+            FunctionIdentifier::ShowFreeMessage => Command::Void(CommandVoid::ShowFreeMessage {
                 id: read_message_id(&mut context)?,
                 fade: arg(&mut context)?,
                 sound: arg(&mut context)?,
             }),
-            FunctionIdentifier::FreeMessageHide => Command::Void(CommandVoid::FreeMessageHide {
+            FunctionIdentifier::HideFreeMessage => Command::Void(CommandVoid::HideFreeMessage {
                 id: read_message_id(&mut context)?,
                 fade: arg(&mut context)?,
             }),

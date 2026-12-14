@@ -962,11 +962,11 @@ impl ResolvePlaceholders for CommandVoid {
                 x.resolve(context);
                 y.resolve(context);
             }
-            Self::FreeMessageShow { fade, sound, .. } => {
+            Self::ShowFreeMessage { fade, sound, .. } => {
                 fade.resolve(context);
                 sound.resolve(context);
             }
-            Self::FreeMessageHide { fade, .. } => fade.resolve(context),
+            Self::HideFreeMessage { fade, .. } => fade.resolve(context),
             Self::StoreBoolean { value, .. } => value.resolve(context),
             Self::StoreInteger { value, .. } => value.resolve(context),
             Self::StoreFloat { value, .. } => value.resolve(context),
