@@ -145,7 +145,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if silent_teeth {
     on Hollow.SilentTeeth.Completed {
-        create_stats_entry(QuestEnd, "The Silent Teeth")
+        stats_entry(QuestEnd, "The Silent Teeth")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Hollow.SilentTeeth.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -153,7 +153,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if missing_key {
     on Marsh.MissingKey.Completed {
-        create_stats_entry(QuestEnd, "The Missing Key")
+        stats_entry(QuestEnd, "The Missing Key")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     // TODO optimization for state > n == false?
@@ -162,7 +162,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if into_burrows {
     on Marsh.IntoBurrows.Completed {
-        create_stats_entry(QuestEnd, "Into the Burrows")
+        stats_entry(QuestEnd, "Into the Burrows")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Marsh.IntoBurrows.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -170,7 +170,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if lost_compass {
     on Wellspring.LostCompass.Completed {
-        create_stats_entry(QuestEnd, "The Lost Compass")
+        stats_entry(QuestEnd, "The Lost Compass")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Wellspring.LostCompass.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -178,7 +178,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if little_braver {
     on Marsh.LittleBraver.Completed {
-        create_stats_entry(QuestEnd, "A Little Braver")
+        stats_entry(QuestEnd, "A Little Braver")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Marsh.LittleBraver.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -186,7 +186,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if family_reunion {
     on Glades.FamilyReunion.Completed {
-        create_stats_entry(QuestEnd, "Family Reunion")
+        stats_entry(QuestEnd, "Family Reunion")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Glades.FamilyReunion.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -194,7 +194,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if tree_keeper {
     on Woods.TreeKeeper.Completed {
-        create_stats_entry(QuestEnd, "The Tree Keeper")
+        stats_entry(QuestEnd, "The Tree Keeper")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Woods.TreeKeeper.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -202,7 +202,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if rough_diamond {
     on Glades.RoughDiamond.Completed {
-        create_stats_entry(QuestEnd, "A Diamond in the Rough")
+        stats_entry(QuestEnd, "A Diamond in the Rough")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Glades.RoughDiamond.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -210,7 +210,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if hand_to_hand {
     on Ruins.HandToHand.Completed {
-        create_stats_entry(QuestEnd, "Hand To Hand")
+        stats_entry(QuestEnd, "Hand To Hand")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Ruins.HandToHand.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -218,7 +218,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if into_darkness {
     on Glades.IntoDarkness.Completed {
-        create_stats_entry(QuestEnd, "Into the Darkness")
+        stats_entry(QuestEnd, "Into the Darkness")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Glades.IntoDarkness.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -226,7 +226,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if kwoloks_wisdom {
     on Hollow.KwoloksWisdom.Completed {
-        create_stats_entry(QuestEnd, "Kwolok's Wisdom")
+        stats_entry(QuestEnd, "Kwolok's Wisdom")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Hollow.KwoloksWisdom.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -234,7 +234,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if rebuilding_the_glades {
     on Glades.RebuildGlades.Completed {
-        create_stats_entry(QuestEnd, "Rebuilding the Glades")
+        stats_entry(QuestEnd, "Rebuilding the Glades")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Glades.RebuildGlades.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)
@@ -242,7 +242,7 @@ fun write_missing_quests() { new_row("Missing Quests (" + (quests_required - tra
 
 !if regrowing_the_glades {
     on Glades.RegrowGlades.Completed {
-        create_stats_entry(QuestEnd, "Regrowing the Glades")
+        stats_entry(QuestEnd, "Regrowing the Glades")
         store(tracker.questsFinished, tracker.questsFinished + 1)
     }
     on Glades.RegrowGlades.Completed == false store(tracker.questsFinished, tracker.questsFinished - 1)

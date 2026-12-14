@@ -558,7 +558,7 @@ impl Compile for input::CommandVoid {
                 vec![Command::DisableServerSync(uber_identifier)],
                 MemoryUsed::ZERO,
             ),
-            Self::CreateSpoilerMapIcon {
+            Self::SpoilerMapIcon {
                 id,
                 icon,
                 x,
@@ -568,17 +568,17 @@ impl Compile for input::CommandVoid {
                 .float(0, x)
                 .float(1, y)
                 .string(0, label)
-                .call(Command::CreateSpoilerMapIcon(id, icon), MemoryUsed::ZERO),
+                .call(Command::SpoilerMapIcon(id, icon), MemoryUsed::ZERO),
             Self::MarkSpoilerMapIconCollected { id } => {
                 Args::new(context).call(Command::MarkSpoilerMapIconCollected(id), MemoryUsed::ZERO)
             }
-            Self::CreateStatsEntry { icon, label } => Args::new(context)
+            Self::StatsEntry { icon, label } => Args::new(context)
                 .string(0, label)
-                .call(Command::CreateStatsEntry(icon), MemoryUsed::ZERO),
-            Self::CreateWarpIcon { id, x, y } => Args::new(context)
+                .call(Command::StatsEntry(icon), MemoryUsed::ZERO),
+            Self::WarpIcon { id, x, y } => Args::new(context)
                 .float(0, x)
                 .float(1, y)
-                .call(Command::CreateWarpIcon(id), MemoryUsed::ZERO),
+                .call(Command::WarpIcon(id), MemoryUsed::ZERO),
             Self::SetWarpIconLabel { id, label } => Args::new(context)
                 .string(0, label)
                 .call(Command::SetWarpIconLabel(id), MemoryUsed::ZERO),

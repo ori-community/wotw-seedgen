@@ -653,7 +653,7 @@ pub enum CommandVoid {
         uber_identifier: UberIdentifier,
     },
     /// Create a spoiler map icon with `id` and `icon` at (`x`, `y`) with the label set to `label`
-    CreateSpoilerMapIcon {
+    SpoilerMapIcon {
         id: usize,
         icon: MapIcon,
         x: CommandFloat,
@@ -665,12 +665,12 @@ pub enum CommandVoid {
         id: usize,
     },
     /// Create a stats entry with `icon` with the label set to `label`
-    CreateStatsEntry {
+    StatsEntry {
         icon: MapIcon,
         label: CommandString,
     },
     /// Create a spirit well icon that you can warp to on the map at (`x`, `y`)
-    CreateWarpIcon {
+    WarpIcon {
         id: usize,
         x: CommandFloat,
         y: CommandFloat,

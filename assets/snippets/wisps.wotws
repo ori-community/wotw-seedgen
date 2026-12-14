@@ -62,7 +62,7 @@ on change tracker.wispsCollected update_goals()
 
 !if voice {
     on Hollow.Wisp {
-        create_stats_entry(Wisp, "Voice")
+        stats_entry(Wisp, "Voice")
         store(tracker.wispsCollected, tracker.wispsCollected + 1)
     }
     on Hollow.Wisp == false store(tracker.wispsCollected, tracker.wispsCollected - 1)
@@ -70,7 +70,7 @@ on change tracker.wispsCollected update_goals()
 
 !if strength {
     on Pools.Wisp {
-        create_stats_entry(Wisp, "Strength")
+        stats_entry(Wisp, "Strength")
         store(tracker.wispsCollected, tracker.wispsCollected + 1)
     }
     on Pools.Wisp == false store(tracker.wispsCollected, tracker.wispsCollected - 1)
@@ -78,7 +78,7 @@ on change tracker.wispsCollected update_goals()
 
 !if memory {
     on Reach.Wisp {
-        create_stats_entry(Wisp, "Memory")
+        stats_entry(Wisp, "Memory")
         store(tracker.wispsCollected, tracker.wispsCollected + 1)
     }
     on Reach.Wisp == false store(tracker.wispsCollected, tracker.wispsCollected - 1)
@@ -86,7 +86,7 @@ on change tracker.wispsCollected update_goals()
 
 !if eyes {
     on Depths.Wisp {
-        create_stats_entry(Wisp, "Eyes")
+        stats_entry(Wisp, "Eyes")
         store(tracker.wispsCollected, tracker.wispsCollected + 1)
     }
     on Depths.Wisp == false store(tracker.wispsCollected, tracker.wispsCollected - 1)
@@ -94,7 +94,7 @@ on change tracker.wispsCollected update_goals()
 
 !if heart {
     on Ruins.Wisp {
-        create_stats_entry(Wisp, "Heart")
+        stats_entry(Wisp, "Heart")
         store(tracker.wispsCollected, tracker.wispsCollected + 1)
     }
     on Ruins.Wisp == false store(tracker.wispsCollected, tracker.wispsCollected - 1)

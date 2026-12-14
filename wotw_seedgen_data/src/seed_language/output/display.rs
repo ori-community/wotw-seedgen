@@ -337,26 +337,23 @@ impl Display for CommandVoid {
             CommandVoid::DisableServerSync { uber_identifier } => {
                 write!(f, "disable_server_sync({uber_identifier})")
             }
-            CommandVoid::CreateStatsEntry { icon, label } => {
-                write!(f, "create_stats_entry({icon}, {label})")
+            CommandVoid::StatsEntry { icon, label } => {
+                write!(f, "stats_entry({icon}, {label})")
             }
-            CommandVoid::CreateSpoilerMapIcon {
+            CommandVoid::SpoilerMapIcon {
                 id,
                 icon,
                 x,
                 y,
                 label,
             } => {
-                write!(
-                    f,
-                    "create_spoiler_map_icon({id}, {icon}, {x}, {y}, {label})"
-                )
+                write!(f, "spoiler_map_icon({id}, {icon}, {x}, {y}, {label})")
             }
             CommandVoid::MarkSpoilerMapIconCollected { id } => {
                 write!(f, "mark_spoiler_map_icon_collected({id})")
             }
-            CommandVoid::CreateWarpIcon { id, x, y } => {
-                write!(f, "create_warp_icon({id}, {x}, {y})")
+            CommandVoid::WarpIcon { id, x, y } => {
+                write!(f, "warp_icon({id}, {x}, {y})")
             }
             CommandVoid::SetWarpIconLabel { id, label } => {
                 write!(f, "set_warp_icon_label({id}, {label})")

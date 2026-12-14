@@ -467,15 +467,13 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         }))
         .unwrap_or_default();
 
-        extra_events
-            .initialize
-            .push(CommandVoid::CreateSpoilerMapIcon {
-                id: spoiler_icon_id,
-                icon,
-                x: map_position.x.into(),
-                y: map_position.y.into(),
-                label: name.clone(),
-            });
+        extra_events.initialize.push(CommandVoid::SpoilerMapIcon {
+            id: spoiler_icon_id,
+            icon,
+            x: map_position.x.into(),
+            y: map_position.y.into(),
+            label: name.clone(),
+        });
 
         extra_events.trigger.push(UberStateEvent {
             trigger: trigger.clone(),
@@ -999,13 +997,13 @@ impl ResolvePlaceholders for CommandVoid {
                 x.resolve(context);
                 y.resolve(context);
             }
-            Self::CreateSpoilerMapIcon { x, y, label, .. } => {
+            Self::SpoilerMapIcon { x, y, label, .. } => {
                 x.resolve(context);
                 y.resolve(context);
                 label.resolve(context);
             }
-            Self::CreateStatsEntry { label, .. } => label.resolve(context),
-            Self::CreateWarpIcon { x, y, .. } => {
+            Self::StatsEntry { label, .. } => label.resolve(context),
+            Self::WarpIcon { x, y, .. } => {
                 x.resolve(context);
                 y.resolve(context);
             }

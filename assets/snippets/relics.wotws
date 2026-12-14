@@ -378,7 +378,7 @@ fun update_current_area_has_uncollected_relic() {
 // TODO flavour messages
 !if marsh_relic_exists {
     fun marsh_relic() {
-        create_stats_entry(MapstoneFragment, "Marsh Relic")
+        stats_entry(MapstoneFragment, "Marsh Relic")
         item_message("@Marsh Relic@")
         store(marsh_relic_collected, true)
     }
@@ -393,7 +393,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if hollow_relic_exists {
     fun hollow_relic() {
-        create_stats_entry(MapstoneFragment, "Hollow Relic")
+        stats_entry(MapstoneFragment, "Hollow Relic")
         item_message("@Hollow Relic@")
         store(hollow_relic_collected, true)
     }
@@ -408,7 +408,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if glades_relic_exists {
     fun glades_relic() {
-        create_stats_entry(MapstoneFragment, "Glades Relic")
+        stats_entry(MapstoneFragment, "Glades Relic")
         item_message("@Glades Relic@")
         store(glades_relic_collected, true)
     }
@@ -423,7 +423,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if wellspring_relic_exists {
     fun wellspring_relic() {
-        create_stats_entry(MapstoneFragment, "Wellspring Relic")
+        stats_entry(MapstoneFragment, "Wellspring Relic")
         item_message("@Wellspring Relic@")
         store(wellspring_relic_collected, true)
     }
@@ -438,7 +438,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if woods_relic_exists {
     fun woods_relic() {
-        create_stats_entry(MapstoneFragment, "Woods Relic")
+        stats_entry(MapstoneFragment, "Woods Relic")
         item_message("@Woods Relic@")
         store(woods_relic_collected, true)
     }
@@ -453,7 +453,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if reach_relic_exists {
     fun reach_relic() {
-        create_stats_entry(MapstoneFragment, "Reach Relic")
+        stats_entry(MapstoneFragment, "Reach Relic")
         item_message("@Reach Relic@")
         store(reach_relic_collected, true)
     }
@@ -468,7 +468,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if depths_relic_exists {
     fun depths_relic() {
-        create_stats_entry(MapstoneFragment, "Depths Relic")
+        stats_entry(MapstoneFragment, "Depths Relic")
         item_message("@Depths Relic@")
         store(depths_relic_collected, true)
     }
@@ -483,7 +483,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if pools_relic_exists {
     fun pools_relic() {
-        create_stats_entry(MapstoneFragment, "Pools Relic")
+        stats_entry(MapstoneFragment, "Pools Relic")
         item_message("@Pools Relic@")
         store(pools_relic_collected, true)
     }
@@ -498,7 +498,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if wastes_relic_exists {
     fun wastes_relic() {
-        create_stats_entry(MapstoneFragment, "Wastes Relic")
+        stats_entry(MapstoneFragment, "Wastes Relic")
         item_message("@Wastes Relic@")
         store(wastes_relic_collected, true)
     }
@@ -513,7 +513,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if willow_relic_exists {
     fun willow_relic() {
-        create_stats_entry(MapstoneFragment, "Willow Relic")
+        stats_entry(MapstoneFragment, "Willow Relic")
         item_message("@Willow Relic@")
         store(willow_relic_collected, true)
     }
@@ -528,7 +528,7 @@ fun update_current_area_has_uncollected_relic() {
 
 !if burrows_relic_exists {
     fun burrows_relic() {
-        create_stats_entry(MapstoneFragment, "Burrows Relic")
+        stats_entry(MapstoneFragment, "Burrows Relic")
         item_message("@Burrows Relic@")
         store(burrows_relic_collected, true)
     }

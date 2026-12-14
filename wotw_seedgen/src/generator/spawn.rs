@@ -285,13 +285,11 @@ impl<'world, 'graph, 'settings, 'perf, 'index, 'pool, 'output, 'log>
             | "WillowsEnd.ShriekArena" => {}
             _ => {
                 if let Some(spawn_position) = spawn_node.position() {
-                    self.output.commands.events[ClientTrigger::Spawn].push(
-                        CommandVoid::CreateWarpIcon {
-                            id: 0,
-                            x: spawn_position.x.into(),
-                            y: spawn_position.y.into(),
-                        },
-                    );
+                    self.output.commands.events[ClientTrigger::Spawn].push(CommandVoid::WarpIcon {
+                        id: 0,
+                        x: spawn_position.x.into(),
+                        y: spawn_position.y.into(),
+                    });
                 }
             }
         }

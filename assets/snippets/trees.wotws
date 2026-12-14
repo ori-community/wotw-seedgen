@@ -98,7 +98,7 @@ on change tracker.treesCollected update_goals()
 
 !if sword_tree {
     on Marsh.SwordTree {
-        create_stats_entry(Skill, "Sword")
+        stats_entry(Skill, "Sword")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Marsh.SwordTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -106,7 +106,7 @@ on change tracker.treesCollected update_goals()
 
 !if double_jump_tree {
     on Marsh.DoubleJumpTree {
-        create_stats_entry(Skill, "Double Jump")
+        stats_entry(Skill, "Double Jump")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Marsh.DoubleJumpTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -114,7 +114,7 @@ on change tracker.treesCollected update_goals()
 
 !if regenerate_tree {
     on Marsh.RegenerateTree {
-        create_stats_entry(Skill, "Regenerate")
+        stats_entry(Skill, "Regenerate")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Marsh.RegenerateTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -122,7 +122,7 @@ on change tracker.treesCollected update_goals()
 
 !if bow_tree {
     on Marsh.BowTree {
-        create_stats_entry(Skill, "Bow")
+        stats_entry(Skill, "Bow")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Marsh.BowTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -130,7 +130,7 @@ on change tracker.treesCollected update_goals()
 
 !if dash_tree {
     on Hollow.DashTree {
-        create_stats_entry(Skill, "Dash")
+        stats_entry(Skill, "Dash")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Hollow.DashTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -138,7 +138,7 @@ on change tracker.treesCollected update_goals()
 
 !if bash_tree {
     on Hollow.BashTree {
-        create_stats_entry(Skill, "Bash")
+        stats_entry(Skill, "Bash")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Hollow.BashTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -146,7 +146,7 @@ on change tracker.treesCollected update_goals()
 
 !if grapple_tree {
     on Wellspring.GrappleTree {
-        create_stats_entry(Skill, "Grapple")
+        stats_entry(Skill, "Grapple")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Wellspring.GrappleTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -154,7 +154,7 @@ on change tracker.treesCollected update_goals()
 
 !if grenade_tree {
     on Reach.GrenadeTree {
-        create_stats_entry(Skill, "Grenade")
+        stats_entry(Skill, "Grenade")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Reach.GrenadeTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -162,7 +162,7 @@ on change tracker.treesCollected update_goals()
 
 !if flash_tree {
     on Depths.FlashTree {
-        create_stats_entry(Skill, "Flash")
+        stats_entry(Skill, "Flash")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Depths.FlashTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -170,7 +170,7 @@ on change tracker.treesCollected update_goals()
 
 !if water_dash_tree {
     on Pools.WaterDashTree {
-        create_stats_entry(Skill, "Water Dash")
+        stats_entry(Skill, "Water Dash")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Pools.WaterDashTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -178,7 +178,7 @@ on change tracker.treesCollected update_goals()
 
 !if burrow_tree {
     on Wastes.BurrowTree {
-        create_stats_entry(Skill, "Burrow")
+        stats_entry(Skill, "Burrow")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Wastes.BurrowTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -186,7 +186,7 @@ on change tracker.treesCollected update_goals()
 
 !if launch_tree {
     on Woods.LaunchTree {
-        create_stats_entry(Skill, "Launch")
+        stats_entry(Skill, "Launch")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Woods.LaunchTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -194,7 +194,7 @@ on change tracker.treesCollected update_goals()
 
 !if marsh_ancestral_light_tree {
     on Marsh.AncestralLightTree {
-        create_stats_entry(Skill, "Marsh Ancestral Light")
+        stats_entry(Skill, "Marsh Ancestral Light")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Marsh.AncestralLightTree == false store(tracker.treesCollected, tracker.treesCollected - 1)
@@ -202,7 +202,7 @@ on change tracker.treesCollected update_goals()
 
 !if glades_ancestral_light_tree {
     on Glades.AncestralLightTree {
-        create_stats_entry(Skill, "Glades Ancestral Light")
+        stats_entry(Skill, "Glades Ancestral Light")
         store(tracker.treesCollected, tracker.treesCollected + 1)
     }
     on Glades.AncestralLightTree == false store(tracker.treesCollected, tracker.treesCollected - 1)

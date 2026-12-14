@@ -356,8 +356,8 @@ pub enum FunctionIdentifier {
     TriggerKeybind,
     EnableServerSync,
     DisableServerSync,
-    CreateStatsEntry,
-    CreateWarpIcon,
+    StatsEntry,
+    WarpIcon,
     SetWarpIconLabel,
     DestroyWarpIcon,
     SetShopItemData,
@@ -530,8 +530,8 @@ impl FunctionIdentifier {
             TriggerKeybind(bind: String),
             EnableServerSync(uber_identifier: UberIdentifier),
             DisableServerSync(uber_identifier: UberIdentifier),
-            CreateStatsEntry(icon: MapIcon, label: String),
-            CreateWarpIcon(id: String, x: Float, y: Float),
+            StatsEntry(icon: MapIcon, label: String),
+            WarpIcon(id: String, x: Float, y: Float),
             SetWarpIconLabel(id: String, label: String),
             DestroyWarpIcon(id: String),
             SetShopItemData(uber_identifier: UberIdentifier, price: Integer, name: String, description: String, icon: Icon),
@@ -1371,11 +1371,11 @@ impl<'source> Compile<'source> for ast::FunctionCall<'source> {
                     uber_identifier: arg(&mut context)?,
                 })
             }
-            FunctionIdentifier::CreateStatsEntry => Command::Void(CommandVoid::CreateStatsEntry {
+            FunctionIdentifier::StatsEntry => Command::Void(CommandVoid::StatsEntry {
                 icon: arg(&mut context)?,
                 label: arg(&mut context)?,
             }),
-            FunctionIdentifier::CreateWarpIcon => Command::Void(CommandVoid::CreateWarpIcon {
+            FunctionIdentifier::WarpIcon => Command::Void(CommandVoid::WarpIcon {
                 id: write_warp_icon_id(&mut context)?,
                 x: arg(&mut context)?,
                 y: arg(&mut context)?,

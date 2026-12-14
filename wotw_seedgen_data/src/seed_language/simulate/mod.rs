@@ -370,7 +370,7 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
             | CommandVoid::FreeMessageCoordinateSystem { .. }
             | CommandVoid::FreeMessageShow { .. }
             | CommandVoid::FreeMessageHide { .. }
-            | CommandVoid::CreateWarpIcon { .. }
+            | CommandVoid::WarpIcon { .. }
             | CommandVoid::DestroyWarpIcon { .. }
             | CommandVoid::CircleShape { .. }
             | CommandVoid::RectangleShape { .. }
@@ -384,9 +384,9 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
             | CommandVoid::TriggerKeybind { .. }
             | CommandVoid::EnableServerSync { .. }
             | CommandVoid::DisableServerSync { .. }
-            | CommandVoid::CreateSpoilerMapIcon { .. }
+            | CommandVoid::SpoilerMapIcon { .. }
             | CommandVoid::MarkSpoilerMapIconCollected { .. }
-            | CommandVoid::CreateStatsEntry { .. }
+            | CommandVoid::StatsEntry { .. }
             | CommandVoid::SetWarpIconLabel { .. }
             | CommandVoid::SetShopItemPrice { .. }
             | CommandVoid::SetShopItemName { .. }
