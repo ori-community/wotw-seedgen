@@ -664,7 +664,7 @@ impl Compile for input::CommandVoid {
             Self::SwitchWheel { wheel } => (vec![Command::WheelSwitch(wheel)], MemoryUsed::ZERO),
             Self::SetWheelPinned { wheel, pinned } => Args::new(context)
                 .boolean(0, pinned)
-                .call(Command::WheelSetPinned(wheel), MemoryUsed::ZERO),
+                .call(Command::WheelPinned(wheel), MemoryUsed::ZERO),
             Self::ResetAllWheels {} => (vec![Command::WheelResetAll], MemoryUsed::ZERO),
             Self::SetTrialHint {
                 uber_identifier,
@@ -672,8 +672,8 @@ impl Compile for input::CommandVoid {
             } => Args::new(context)
                 .string(0, text)
                 .call(Command::TrialHint(uber_identifier), MemoryUsed::ZERO),
-            Self::CloseMenu {} => (vec![Command::CloseMenu], MemoryUsed::ZERO),
-            Self::CloseWeaponWheel {} => (vec![Command::CloseWeaponWheel], MemoryUsed::ZERO),
+            Self::CloseMenu {} => (vec![Command::MenuClose], MemoryUsed::ZERO),
+            Self::CloseWeaponWheel {} => (vec![Command::WeaponWheelClose], MemoryUsed::ZERO),
             Self::DebugLog { message } => Args::new(context)
                 .string(0, message)
                 .call(Command::DebugLog, MemoryUsed::ZERO),
