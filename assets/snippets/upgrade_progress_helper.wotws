@@ -15,7 +15,6 @@ fun write_upgrades(relevant: Boolean) {
     if skills.shuriken == relevant add_upgrade("Static Shuriken")
     if skills.blaze == relevant add_upgrade("Charge Blaze")
     if skills.sentry == relevant add_upgrade("Rapid Sentry")
-    if skills.bow == relevant add_upgrade("Long Splinter")
 }
 
 !export(add_upgrade)

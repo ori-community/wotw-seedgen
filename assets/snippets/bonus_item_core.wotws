@@ -606,7 +606,7 @@ fun long_splinter() {
     update_upgrades()
 }
 !augment_fun(write_upgrades(relevant: Boolean), {
-    if (skills.bow) == relevant && bonusUpgrades.splinterLongerRange add_upgrade("Long Splinter")
+    if skills.bow == relevant && bonusUpgrades.splinterLongerRange add_upgrade("Long Splinter")
 })
 !item_data(
     long_splinter(),
