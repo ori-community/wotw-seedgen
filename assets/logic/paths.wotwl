@@ -10221,7 +10221,6 @@ anchor LowerReach.Snowball at -182, -3968:  # At the ledge above the snowball ic
       Sword OR Hammer
     kii: DoubleJump OR Dash OR Bash OR Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
     unsafe: PauseFloat OR FlashSwap OR RegenJump OR GrenadeCancel
-  conn LowerReach.SoupMoki: free
   conn LowerReach.PastSnowball:
     moki, Reach.Snowball.Rolled:
       DoubleJump OR Glide OR Launch
@@ -10230,8 +10229,79 @@ anchor LowerReach.Snowball at -182, -3968:  # At the ledge above the snowball ic
     gorlek: Reach.Snowball.Rolled, Dash OR Sword OR Hammer OR Damage=20  # Bash the running ennemy to avoid the damage boost
     kii: Reach.Snowball.Rolled, Bash OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
     unsafe: Reach.Snowball.Rolled
+  conn LowerReach.SoupMoki: free
 
-anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after rolling the snowball
+# From LowerReach.PastSnowball up to LowerReach.SnaptrapPool, the area can be in two mutually exclusive states: Frozen or Thawed.
+# Additionally, you can only change the state if you have access to the furnace.
+# This is important, because you have to avoid writing logic that requires a frozen furnace on its first half and a thawed furnace on its second half.
+# To resolve this issue, if you have to use a specific furnace state to go from A to B, you connect to a variant of that anchor where only that specific state is usable.
+# To account for this, anchors have three variants:
+# - "Main" Variant ("LowerReach.[Name]):
+#     This is your regular anchor using an undefined furnace state. You can write paths as usual for them but:
+#       * These anchor need a connection toward their other variant, which only uses the furnace state (to support teleporting back to them after changing the furnace state)
+#       * You can't use a furnace state as a requirement in any other paths (every paths have to work in both states)
+#       * Paths using a furnace state originate from one of the other variant
+# - Frozen Variant ("LowerReach.[Name]Frozen):
+#     Paths from this anchor have to use the frozen furnace state! Since it's assumed that you used the frozen state to get here, the state isn't part of its path requirements.
+#     Outgoing connections have to exclusively go to other Frozen anchors (unless you can change the state of the furnace from your anchor)
+# - Thawed Variant ("LowerReach.[Name]Thawed):
+#     Paths from this anchor have to use the thawed furnace state! Since it's assumed that you used the thawed state to get here, the state isn't part of its path requirements.
+#     Outgoing connections have to exclusively go to other Thawed anchors (unless you can change the state of the furnace from your anchor)
+# Paths possible in both states have to be written as a requirement to avoid mirroing paths inbetween the three anchors.
+#
+# From A "Main", you can access B "Main", AFrozen and AThawed
+# A -> B        have to work in both states
+# A -> BFrozen  will be handled by doing A -> AFrozen -> BFrozen (or alternatively A -> B -> BFrozen)
+# A -> BThawed  will be handled by doing A -> AThawed -> BThawed (or alternatively A -> B -> BThawed)
+# Extending to C, you could do...
+# A -> B -> C                         which work regardless of the furnace state
+# A -> B -> BFrozen -> CFrozen        this uses the frozen state in between B and C
+# A -> AThawed -> BThawed -> CThawed  this uses the thawed state in between A and B
+# ...But this WON'T be possible:
+# A -> AThawed -> BThawed -> CFrozen  because BThawed don't have any connection towards C nor CFrozen but only to CThawed which don't connect to CFrozen either
+
+requirement PastSnowballToSnowballCeilingSL:
+  moki:  # intended path omitted in moki
+    Launch, DoubleJump, Dash OR Glide
+    Bash, Grenade=1, Launch
+  gorlek: Launch, DoubleJump  # Easier from under the snaptrap
+  kii:
+    LaunchSwap
+    Launch, Dash
+    Bash, Grenade=2, DoubleJump, Dash
+  unsafe:  # Paths climbing the right wall start from LowerReach.IceCavern
+    Launch OR GlideHammerJump OR AbilitySwap=5
+    AerialHammerJump  # https://youtu.be/tvLxF_z4054
+    Bash, Grenade=1, DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR PauseFloat  # https://youtu.be/qlVZte4veIc
+    Bash, Grenade=2, DoubleJump
+    SentryJump=1, DoubleJump OR SentryJump=1  # same as above. 2nd sjump is most likely an aerial sjump
+    GrenadeJump, DoubleJump  # grenade wall jump off of the microwall under the spikes
+
+requirement PastSnowballToIceCavern:
+  moki:
+    Bash, Grenade=1
+    Launch
+  gorlek: SentryJump=1
+  unsafe:
+    DoubleJump, TripleJump, Dash OR Sword OR Hammer OR Spear=1 OR Flash=1 OR Sentry=1
+    DoubleJump, SpearJump=1 OR GlideJump
+    DoubleJump, Dash, Spear=1
+    AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=2
+    GrenadeJump  # https://youtu.be/14oCijmF2Ro
+
+requirement PastSnowballToSnowball:
+  moki, Reach.Snowball.Rolled:
+    LowerReach.ThawCentralFurnace, Combat=Lizard OR Bash
+    Launch
+  gorlek, Reach.Snowball.Rolled: DoubleJump
+  kii, Reach.Snowball.Rolled:
+    LowerReach.ThawCentralFurnace
+    Dash, Hammer OR Spear=1
+  unsafe, Reach.Snowball.Rolled:
+    Hammer OR Spear=1 OR AbilitySwap=1
+    Bash  # use the lizard
+
+anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after rolling the snowball but we don't know the furnace state
   refill Checkpoint
   refill Energy=4:  # fast respawning crystal
     moki: BreakCrystal
@@ -10241,297 +10311,466 @@ anchor LowerReach.PastSnowball at -99, -3982:  # At the bashnade pedestal after 
     kii: SentryBreak=20
 
   pickup Reach.Snowball.CeilingSL:  # Have to solve after Reach.Snowball.Rolled
-    moki:  # intended path omitted in moki
-      Launch, DoubleJump, Dash OR Glide
-      Bash, Grenade=1, Launch
-    gorlek:
-      LowerReach.FreezeEastFurnace, Bash, Grenade=2, DoubleJump, Dash, Glide  # intended path?
-      Launch, DoubleJump  # Easier from under the snaptrap
-    kii:
-      LaunchSwap
-      Launch, Dash
-      Bash, Grenade=2, DoubleJump, Dash
-      LowerReach.ThawEastFurnace, Bash, Grenade=2, DoubleJump, Glide OR TripleJump OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
-    unsafe:  # Paths climbing the right wall start from LowerReach.IceCavern
-      Launch OR GlideHammerJump OR AbilitySwap=5
-      AerialHammerJump  # https://youtu.be/tvLxF_z4054
-      Bash, Grenade=1, DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR PauseFloat  # https://youtu.be/qlVZte4veIc
-      Bash, Grenade=2, DoubleJump
-      SentryJump=1, DoubleJump OR SentryJump=1  # same as above. 2nd sjump is most likely an aerial sjump
-      GrenadeJump, DoubleJump  # grenade wall jump off of the microwall under the spikes
+    moki: PastSnowballToSnowballCeilingSL
 
+  conn LowerReach.PastSnowballFrozen:
+    moki: LowerReach.FreezeEastFurnace
+  conn LowerReach.PastSnowballThawed:
+    moki: LowerReach.ThawEastFurnace
   conn LowerReach.IceCavern:
-    moki:
-      Bash, Grenade=1
-      Launch
-    gorlek: SentryJump=1
-    unsafe:
-      DoubleJump, TripleJump, Dash OR Sword OR Hammer OR Spear=1 OR Flash=1 OR Sentry=1
-      DoubleJump, SpearJump=1 OR GlideJump
-      DoubleJump, Dash, Spear=1
-      AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=2
-      GrenadeJump  # https://youtu.be/14oCijmF2Ro
+    moki: PastSnowballToIceCavern
   conn LowerReach.EastFurnace:
     moki: Reach.IceCave.FurnaceWall
   conn LowerReach.Snowball:
-    moki, Reach.Snowball.Rolled:
-      LowerReach.ThawCentralFurnace, Combat=Lizard OR Bash
-      Launch
-    gorlek, Reach.Snowball.Rolled: DoubleJump
-    kii, Reach.Snowball.Rolled:
-      LowerReach.ThawCentralFurnace
-      Dash, Hammer OR Spear=1
-    unsafe, Reach.Snowball.Rolled:
-      Hammer OR Spear=1 OR AbilitySwap=1
-      Bash  # use the lizard
+    moki: PastSnowballToSnowball
 
-anchor LowerReach.IceCavern at -85, -3966:  # On the snaptrap facing upwards at the entrance to the spiky ice cavern after the snowball
+anchor LowerReach.PastSnowballFrozen at -99, -3982:  # At the bashnade pedestal after rolling the snowball in the frozen furnace state
+  nospawn
+  refill Checkpoint
+  refill Energy=4:  # fast respawning crystal
+    moki: BreakCrystal
+
+  state Reach.IceCave.FurnaceWall:
+    gorlek: ShurikenBreak=20
+    kii: SentryBreak=20
+
+  pickup Reach.Snowball.CeilingSL:  # Have to solve after Reach.Snowball.Rolled
+    moki: PastSnowballToSnowballCeilingSL
+    gorlek: LowerReach.FreezeEastFurnace, Bash, Grenade=2, DoubleJump, Dash, Glide  # intended path?
+
+  conn LowerReach.IceCavernFrozen:
+    moki: PastSnowballToIceCavern
+  conn LowerReach.EastFurnaceFrozen:
+    moki: Reach.IceCave.FurnaceWall
+  conn LowerReach.Snowball:  # The furnace don't impact this anchor
+    moki: PastSnowballToSnowball
+
+anchor LowerReach.PastSnowballThawed at -99, -3982:  # At the bashnade pedestal after rolling the snowball in the thawed furnace state
+  nospawn
+  refill Checkpoint
+  refill Energy=4:  # fast respawning crystal
+    moki: BreakCrystal
+
+  state Reach.IceCave.FurnaceWall:
+    gorlek: ShurikenBreak=20
+    kii: SentryBreak=20
+
+  pickup Reach.Snowball.CeilingSL:  # Have to solve after Reach.Snowball.Rolled
+    moki: PastSnowballToSnowballCeilingSL
+    kii: Bash, Grenade=2, DoubleJump, Glide OR TripleJump OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
+
+  conn LowerReach.IceCavernThawed:
+    moki: PastSnowballToIceCavern
+  conn LowerReach.EastFurnaceThawed:
+    moki: Reach.IceCave.FurnaceWall
+  conn LowerReach.Snowball:  # The furnace don't impact this anchor
+    moki: PastSnowballToSnowball
+
+requirement IceCavernToSnowballCeilingSL:
+  unsafe:
+    DoubleJump, TripleJump, Dash
+    DoubleJump, TripleJump OR Dash:
+      Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1
+      Blaze=2  # walljump -> blaze -> jump / dash -> blaze -> jump
+      Damage=20  # https://youtu.be/bzKUNTi45KQ
+
+requirement IceCavernToCaveCeilingSL:
+  moki: Launch
+  gorlek: SwordSJump=1, DoubleJump OR Dash
+  unsafe: AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR AbilitySwap=2
+
+requirement IceCavernToHalfway:
+  moki:
+    DoubleJump, Dash, Glide
+    Launch
+  gorlek:
+    DoubleJump, TripleJump OR Dash OR Glide OR Sword
+    DoubleJump, Hammer, Damage=20
+    SwordSJump=1, DoubleJump OR Dash
+    SwordSJump=2
+  kii:
+    Bash, Grenade=1, DoubleJump OR Dash OR Sword OR Hammer OR Glide OR Shuriken=1 OR Flash=1 OR Sentry=1
+    DoubleJump, Hammer OR Sentry=2
+    DoubleJump, Damage=20, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR Spear=1
+    Dash, Sword OR Hammer OR Sentry=3
+  unsafe:
+    AbilitySwap=2 OR GlideJump
+    DoubleJump, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR SpearJump=1 OR PauseFloat OR Damage=20
+    Dash, Sentry=1 OR Flash=1  # Need to walljump on the wall above the 2nd plant then dash, get a reset by touching the ceilin and dash a second time
+
+anchor LowerReach.IceCavern at -85, -3966:  # On the snaptrap facing upwards at the entrance to the spiky ice cavern after the snowball but we don't know the furnace state
   pickup Reach.Snowball.CeilingSL:
-    unsafe:
-      DoubleJump, TripleJump, Dash
-      DoubleJump, TripleJump OR Dash:
-        Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1
-        Blaze=2  # walljump -> blaze -> jump / dash -> blaze -> jump
-        Damage=20  # https://youtu.be/bzKUNTi45KQ
-
+    moki: IceCavernToSnowballCeilingSL
   pickup Reach.IceCave.CeilingSL:
-    moki: Launch
-    gorlek:
-      SwordSJump=1, DoubleJump OR Dash
-      LowerReach.FreezeEastFurnace, Bash, Grenade=1
-      LowerReach.FreezeEastFurnace, HammerSJump=1, DoubleJump OR Dash
-    unsafe: AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR AbilitySwap=2
+    moki: IceCavernToCaveCeilingSL
 
+  conn LowerReach.IceCavernFrozen:
+    moki: LowerReach.FreezeEastFurnace
+  conn LowerReach.IceCavernThawed:
+    moki: LowerReach.ThawEastFurnace
   conn LowerReach.PastSnowball: free
   conn LowerReach.HalfwayIceCavern:
-    moki:
-      DoubleJump, Dash, Glide
-      Launch
-    gorlek:
-      DoubleJump, TripleJump OR Dash OR Glide OR Sword
-      DoubleJump, Hammer, Damage=20
-      SwordSJump=1, DoubleJump OR Dash
-      SwordSJump=2
-      LowerReach.FreezeEastFurnace, Bash, Grenade=1, DoubleJump OR Dash
-      LowerReach.FreezeEastFurnace, Bash, Grenade=2
-      LowerReach.FreezeEastFurnace, HammerSJump=1, DoubleJump OR Dash
-      LowerReach.FreezeEastFurnace, HammerSJump=2
-    kii:
-      Bash, Grenade=1, DoubleJump OR Dash OR Sword OR Hammer OR Glide OR Shuriken=1 OR Flash=1 OR Sentry=1
-      DoubleJump, Hammer OR Sentry=2
-      DoubleJump, Damage=20, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR Spear=1
-      Dash, Sword OR Hammer OR Sentry=3
-      LowerReach.ThawEastFurnace, DoubleJump, Shuriken=1
-      LowerReach.ThawEastFurnace, DoubleJump, Blaze=1, Damage=20
-      LowerReach.ThawEastFurnace, Dash, Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Damage=20
-    unsafe:
-      AbilitySwap=2 OR GlideJump
-      DoubleJump, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR SpearJump=1 OR PauseFloat OR Damage=20
-      Dash, Sentry=1 OR Flash=1 OR LowerReach.ThawEastFurnace  # Need to walljump on the wall above the 2nd plant then dash, get a reset by touching the ceilin and dash a second time
+    moki: IceCavernToHalfway
 
-anchor LowerReach.HalfwayIceCavern at -44, -3955:  # On the snaptrap halfway through the spiky ice cavern
-# Going through that ice cavern in order to activate Reach.IceCave.Lantern or going to LowerReach.SwimmingPool is horrible to find paths for, especially when using sjumps/bashnades
-# That anchor is just so pathfinder have an easier time pathfinding the horrible paths through that icy cavern.
+anchor LowerReach.IceCavernFrozen at -85, -3966:  # On the snaptrap facing upwards at the entrance to the spiky ice cavern after the snowball in the frozen furnace state
+  nospawn
+
+  pickup Reach.Snowball.CeilingSL:
+    moki: IceCavernToSnowballCeilingSL
+  pickup Reach.IceCave.CeilingSL:
+    moki: IceCavernToCaveCeilingSL
+    gorlek:
+      Bash, Grenade=1
+      HammerSJump=1, DoubleJump OR Dash
+
+  conn LowerReach.PastSnowballFrozen: free
+  conn LowerReach.HalfwayIceCavernFrozen:
+    moki: IceCavernToHalfway
+    gorlek:
+      Bash, Grenade=1, DoubleJump OR Dash OR Grenade=1
+      HammerSJump=1, DoubleJump OR Dash OR HammerSJump=1
+
+anchor LowerReach.IceCavernThawed at -85, -3966:  # On the snaptrap facing upwards at the entrance to the spiky ice cavern after the snowball in the thawed furnace state
+  nospawn
+
+  pickup Reach.Snowball.CeilingSL:
+    moki: IceCavernToSnowballCeilingSL
+  pickup Reach.IceCave.CeilingSL:
+    moki: IceCavernToCaveCeilingSL
+
+  conn LowerReach.PastSnowballThawed: free
+  conn LowerReach.HalfwayIceCavernThawed:
+    moki: IceCavernToHalfway
+    kii:
+      DoubleJump, Shuriken=1
+      DoubleJump, Blaze=1, Damage=20
+      Dash, Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Damage=20
+    unsafe: Dash  # Need to walljump on the wall above the 2nd plant then dash, get a reset by touching the ceilin and dash a second time
+
+requirement HalfwayToLantern:
+  moki:
+    Grenade=1, DoubleJump, Dash, Glide
+    Grenade=1, Launch
+  gorlek:
+    DoubleJump, Grenade=1, Sword OR Hammer OR Glide OR Dash OR TripleJump
+    SwordSJump=1, Grenade=1
+    SentryBurn=1, Launch OR DoubleJump
+  kii:
+    Bash, Grenade=3
+    Bash, Grenade=2, Dash OR Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR Damage=20
+    Grenade=1, DoubleJump OR Glide OR Sword OR Hammer
+  unsafe:
+    Bash, Grenade=2
+    SentryJump=2, Grenade=1, Dash  # Need to use up slashes
+    SentryBurn=1, SentryJump=1 OR AbilitySwap=1 OR GlideJump  # https://youtu.be/YrI5nHcpsfY
+
+requirement HalfwayToCaveCeilingSL:
+  unsafe:
+    Bash, Grenade=1
+    GrenadeJump OR AbilitySwap=2
+
+requirement HalfwayToSwimmingPool:
+  moki:
+    Glide, DoubleJump OR Dash
+    Launch
+  gorlek: Glide OR DoubleJump OR Dash OR Sword OR Hammer OR Damage=20
+  kii:
+    Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
+    Bash, Grenade=1
+  unsafe:
+    BlazeSwap=1 OR FlashSwap OR PauseFloat
+    Damage=10  # some spikes deal 10 instead of 20
+
+requirement HalfwayToIceCavern:
+  moki:
+    Launch
+    DoubleJump, Dash OR Glide
+  gorlek:
+    DoubleJump
+    SwordSJump=1
+  kii:
+    Hammer OR Damage=20
+    Glide, Dash OR Sword OR Shuriken=1 OR Spear=1 OR Flash=1 OR Sentry=1
+  unsafe:
+    Sword OR GlideJump OR AbilitySwap=1 OR PauseFloat OR GrenadeJump OR SpearJump=1
+    Dash  # if frozen, dash ramp from the left of the snaptrap
+
+anchor LowerReach.HalfwayIceCavern at -44, -3955:  # On the snaptrap halfway through the spiky ice cavern but we don't know the furnace state
 
   state Reach.IceCave.Lantern:
-    moki:
-      Grenade=1, DoubleJump, Dash, Glide
-      Grenade=1, Launch
-    gorlek:
-      DoubleJump, Grenade=1, Sword OR Hammer OR Glide OR Dash OR TripleJump
-      SwordSJump=1, Grenade=1
-      SentryBurn=1, Launch OR DoubleJump
-    kii:
-      Bash, Grenade=3
-      Bash, Grenade=2, Dash OR Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1 OR Damage=20
-      Grenade=1, DoubleJump OR Glide OR Sword OR Hammer
-    unsafe:
-      Bash, Grenade=2
-      SentryJump=2, Grenade=1, Dash  # Need to use up slashes
-      SentryBurn=1, SentryJump=1 OR AbilitySwap=1 OR GlideJump  # https://youtu.be/YrI5nHcpsfY
+    moki: HalfwayToLantern
 
   pickup Reach.IceCave.CeilingSL:  # Make sure it's not redundant with going to LowerReach.IceCavern first
-    unsafe:
-      Bash, Grenade=1
-      GrenadeJump OR AbilitySwap=2
-  
+    moki: HalfwayToCaveCeilingSL
+
+  conn LowerReach.HalfwayIceCavernFrozen:
+    moki: LowerReach.FreezeEastFurnace
+  conn LowerReach.HalfwayIceCavernThawed:
+    moki: LowerReach.ThawEastFurnace
   conn LowerReach.SwimmingPool:
-    moki:
-      Glide, DoubleJump OR Dash
-      Launch
-    gorlek: Glide OR DoubleJump OR Dash OR Sword OR Hammer OR Damage=20
-    kii:
-      Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
-      Bash, Grenade=1
-    unsafe:
-      BlazeSwap=1 OR FlashSwap OR PauseFloat
-      Damage=10  # some spikes deal 10 instead of 20
+    moki: HalfwayToSwimmingPool
   conn LowerReach.IceCavern:
-    moki:
-      Launch
-      DoubleJump, Dash OR Glide
+    moki: HalfwayToIceCavern
+
+anchor LowerReach.HalfwayIceCavernFrozen at -44, -3955:  # On the snaptrap halfway through the spiky ice cavern in the frozen furnace state
+  nospawn
+
+  state Reach.IceCave.Lantern:
+    moki: HalfwayToLantern
+
+  pickup Reach.IceCave.CeilingSL:  # Make sure it's not redundant with going to LowerReach.IceCavern first
+    moki: HalfwayToCaveCeilingSL
+
+  conn LowerReach.SwimmingPoolFrozen:
+    moki: HalfwayToSwimmingPool
+  conn LowerReach.IceCavernFrozen:
+    moki: HalfwayToIceCavern
     gorlek:
-      DoubleJump
-      SwordSJump=1
-      LowerReach.FreezeEastFurnace, Bash, Grenade=1, DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Damage=20
-      LowerReach.FreezeEastFurnace, HammerSJump=1  # use weapon to hover as well
-    kii:
-      Hammer OR Damage=20
-      Glide, Dash OR Sword OR Shuriken=1 OR Spear=1 OR Flash=1 OR Sentry=1
-      LowerReach.FreezeEastFurnace, Bash, Grenade=1
-      LowerReach.ThawEastFurnace, Glide OR Dash OR Sword OR Shuriken=1 OR Blaze=3 OR Sentry=2
-    unsafe:
-      Sword OR GlideJump OR AbilitySwap=1 OR PauseFloat OR GrenadeJump OR SpearJump=1
-      Dash  # if frozen, dash ramp from the left of the snaptrap
+      Bash, Grenade=1, DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Damage=20
+      HammerSJump=1  # use weapon to hover as well
+    kii: Bash, Grenade=1
 
-# This entire room can be in two mutually exclusive states: Frozen or Thawed.
-# Additionally, you can only change the state if you have access to the furnace.
-# This is important, because you have to avoid writing logic that requires a frozen furnace on its first half and a thawed furnace on its second half when going to LowerReach.ArenaArea
-# To account for this, LowerReach.SnaptrapPool have three variant:
-# - Main Variant ("LowerReach.SnaptrapPool"):
-#     Paths to this anchor have to work with both furnace states! Outgoing connections can use either furnace state.
-# - Frozen Variant ("LowerReach.SnaptrapPoolFrozen):
-#     Paths to this anchor have to use the frozen furnace state! Likewise, outgoing connections have to use the frozen furnace state
-# - Thawed Variant ("LowerReach.SnaptrapPoolThawed):
-#     Paths to this anchor have to use the thawed furnace state! Likewise, outgoing connections have to use the thawed furnace state
+anchor LowerReach.HalfwayIceCavernThawed at -44, -3955:  # On the snaptrap halfway through the spiky ice cavern in the thawed furnace state
+  nospawn
 
-anchor LowerReach.SwimmingPool at -44, -4001:  # At the platform in the freezable water
+  state Reach.IceCave.Lantern:
+    moki: HalfwayToLantern
+
+  pickup Reach.IceCave.CeilingSL:  # Make sure it's not redundant with going to LowerReach.IceCavern first
+    moki: HalfwayToCaveCeilingSL
+
+  conn LowerReach.SwimmingPoolThawed:
+    moki: HalfwayToSwimmingPool
+  conn LowerReach.IceCavernThawed:
+    moki: HalfwayToIceCavern
+    kii: Glide OR Dash OR Sword OR Shuriken=1 OR Blaze=3 OR Sentry=2
+
+requirement SwimmingPoolToFurnace:
+  moki:
+    Bash, Grenade=1
+    Launch
+  gorlek:
+    DoubleJump, TripleJump  # Climb the left wall then jump to the right wall before double jumping again to the platform
+    SentryJump=1, Dash OR DoubleJump
+  kii: DoubleJump  # Precise wall jump on the left wall then wjump on the right wall
+  unsafe: SentryJump=1 OR AbilitySwap=2 OR GrenadeJump OR GlideHammerJump
+
+requirement SwimmingPoolToHalfway:
+  kii:
+    Bash, Grenade=1, DoubleJump, TripleJump
+  unsafe:
+    Launch OR AbilitySwap=7
+    SwordJump  # https://youtu.be/v-ICBnUhDuQ
+    DoubleJump, TripleJump OR Dash  # https://youtu.be/V_Gzv4W34nU
+
+requirement SwimmingPoolToSnaptrap:
+  moki:
+    Water, Bash OR WaterDash
+    Launch, DoubleJump OR Dash OR Glide OR Water
+  gorlek:
+    Water OR Launch
+    SentryJump=1, Glide, DoubleJump OR Dash
+  kii:
+    Damage=60
+    Damage=40, Glide OR Hammer
+    Damage=20, DoubleJump OR Dash OR Sword OR WaterDash
+    Bash, Grenade=1, Dash OR Glide OR DoubleJump OR Sword OR Sentry=2 OR Damage=20
+    Sword, DoubleJump OR Dash  # pogo the worm
+  unsafe:
+    SwordSJump=1 OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=2
+    Damage=24  # augmented dboost on the worm when it's close to the surface
+    Damage=20, Hammer OR Shuriken=2 OR Sentry=2 OR GlideJump  # Could work with flash but since you can't cancel it in the water it's way harder than sentry
+    Bash, Grenade=1, Shuriken=1
+    GlideJump, DoubleJump OR Dash OR Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1
+
+anchor LowerReach.SwimmingPool at -44, -4001:  # At the platform in the freezable water but we don't know the furnace state
   refill Energy=4:
-    moki: BreakCrystal, LowerReach.FreezeEastFurnace OR Water
+    moki: BreakCrystal, Water
 
   state LowerReach.ThawEastFurnace:
     unsafe: Grenade=1
 
-  pickup Reach.IceCave.SwimShard:
-    moki: LowerReach.ThawEastFurnace, Water
-
-  conn LowerReach.EastFurnace:
-    moki:
-      Bash, Grenade=1
-      Launch
-    gorlek:
-      DoubleJump, TripleJump  # Climb the left wall then jump to the right wall before double jumping again to the platform
-      SentryJump=1, Dash OR DoubleJump OR LowerReach.FreezeEastFurnace
-      LowerReach.ThawEastFurnace, WaterDash, DoubleJump, Water, Sword OR Hammer
-      LowerReach.ThawEastFurnace, WaterDash, DoubleJump, Damage=20, Sword OR Hammer
-    kii:
-      DoubleJump  # Precise wall jump on the left wall then wjump on the right wall
-      LowerReach.ThawEastFurnace, Bash, WaterDash, Water OR Damage=40
-      LowerReach.ThawEastFurnace, Bash, Water  # Bash the fish
-    unsafe:
-      SentryJump=1 OR AbilitySwap=2 OR GrenadeJump OR GlideHammerJump
-      LowerReach.ThawEastFurnace:
-        CoyoteHammerJump  # If the water is frozen, you don't get any coyote frame
-        Bash, Damage=100  # Bash the fish
-        Water, WaterDash, GlideJump  # Waterdash-Glidejump
-  conn LowerReach.HalfwayIceCavern:
-    kii:
-      Bash, Grenade=1, DoubleJump, TripleJump
-      LowerReach.ThawEastFurnace, DoubleJump, TripleJump, Sword  # Pogo the worm to reach the right wall
-      LowerReach.ThawEastFurnace, DoubleJump, TripleJump, WaterDash, Water OR Damage=20
-    unsafe:
-      Launch OR AbilitySwap=7
-      SwordJump  # https://youtu.be/v-ICBnUhDuQ
-      DoubleJump, TripleJump OR Dash  # https://youtu.be/V_Gzv4W34nU
-      LowerReach.ThawEastFurnace, DoubleJump, Sword  # pogo the worm then slash the crystal to climb the wall
-      LowerReach.FreezeEastFurnace, BlazeSwap=6 OR SentrySwap=6  # wall jump on the energy cristal before it breaks to save one swap
-  conn LowerReach.ArenaArea:  # Paths that don't land near the snaptrap for resource management reasons
-    unsafe, Reach.IceCave.Lantern:
-      LowerReach.ThawEastFurnace, WaterDash, Water OR Damage=20:
-          GlideJump  # Waterdash-Glidejump starting from the left side of the muncher. Other ledges are difficult to set up for the grounded wdash.
-          BlazeSwap=1 OR SentrySwap=1
-  conn LowerReach.SnaptrapPool:  # Paths that work regardless of the room state. This include paths going in the water because if its frozen you can just walk on the ice for free.
-    moki:
-      Water, Bash OR WaterDash
-      Launch, DoubleJump OR Dash OR Glide OR Water
-    gorlek:
-      Water OR Launch
-      SentryJump=1, Glide, DoubleJump OR Dash
-    kii:
-      Damage=60
-      Damage=40, Glide OR Hammer
-      Damage=20, DoubleJump OR Dash OR Sword OR WaterDash
-      Bash, Grenade=1, Dash OR Glide OR DoubleJump OR Sword OR Sentry=2 OR Damage=20
-      Sword, DoubleJump OR Dash  # pogo the worm
-    unsafe:
-      SwordSJump=1 OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=2
-      Damage=24  # augmented dboost on the worm when it's close to the surface
-      Damage=20, Hammer OR Shuriken=2 OR Sentry=2 OR GlideJump  # Could work with flash but since you can't cancel it in the water it's way harder than sentry
-      Bash, Grenade=1, Shuriken=1
-      GlideJump, DoubleJump OR Dash OR Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1
-  conn LowerReach.SnaptrapPoolFrozen:  # Paths that use LowerReach.FreezeEastFurnace
+  conn LowerReach.SwimmingPoolFrozen:
     moki: LowerReach.FreezeEastFurnace
-  # From here, every paths using LowerReach.ThawEastFurnace also solve in the other state so no paths goes directly to LowerReach.SnaptrapPoolThawed
+  conn LowerReach.SwimmingPoolThawed:
+    moki: LowerReach.ThawEastFurnace
+  conn LowerReach.EastFurnace:
+    moki: SwimmingPoolToFurnace
+  conn LowerReach.HalfwayIceCavern:
+    moki: SwimmingPoolToHalfway
+  conn LowerReach.SnaptrapPool:
+    moki: SwimmingPoolToSnaptrap
 
-anchor LowerReach.EastFurnace at -61, -3987:  # At the furnace above the swimming pool
+anchor LowerReach.SwimmingPoolFrozen at -44, -4001:  # At the platform in the freezable water in the frozen furnace state
+  nospawn
+  refill Energy=4:
+    moki: BreakCrystal
+
+  state LowerReach.ThawEastFurnace:
+    unsafe: Grenade=1
+
+  conn LowerReach.EastFurnaceFrozen:
+    moki: SwimmingPoolToFurnace
+    gorlek: SentryJump=1
+  conn LowerReach.HalfwayIceCavernFrozen:
+    moki: SwimmingPoolToHalfway
+    unsafe: BlazeSwap=6 OR SentrySwap=6  # wall jump on the energy cristal before it breaks to save one swap
+  conn LowerReach.SnaptrapPoolFrozen: free
+  conn LowerReach.SwimmingPoolThawed:  # Activating the furnace from here, allows you to get to the Thawed variant
+    unsafe: Grenade=1
+
+anchor LowerReach.SwimmingPoolThawed at -44, -4001:  # At the platform in the freezable water in the thawed furnace state
+  nospawn
+  refill Energy=4:
+    moki: BreakCrystal, Water
+
+  pickup Reach.IceCave.SwimShard:
+    moki: Water
+    kii:
+      Damage=40
+      WaterDash, Damage=20
+    unsafe: Bash, Damage=20
+
+  conn LowerReach.EastFurnaceThawed:
+    moki: SwimmingPoolToFurnace
+    gorlek:
+      WaterDash, DoubleJump, Water OR Damage=20:
+        Sword OR Hammer
+    kii:
+      Bash, WaterDash, Water OR Damage=40
+      Bash, Water  # Bash the fish
+    unsafe:
+      CoyoteHammerJump  # If the water is frozen, you don't get any coyote frame
+      Bash, Damage=100  # Bash the fish
+      WaterDash, GlideJump, Water OR Damage=20  # Waterdash-Glidejump
+  conn LowerReach.HalfwayIceCavernThawed:
+    moki: SwimmingPoolToHalfway
+    kii:
+      DoubleJump, TripleJump, Sword  # Pogo the worm to reach the right wall
+      DoubleJump, TripleJump, WaterDash, Water OR Damage=20
+    unsafe: DoubleJump, Sword  # pogo the worm then slash the crystal to climb the wall
+  conn LowerReach.SnaptrapPoolThawed:  # Paths that work regardless of the room state. This include paths going in the water because if its frozen you can just walk on the ice for free.
+    moki: SwimmingPoolToSnaptrap
+  conn LowerReach.ArenaArea:  # Furnace don't impact that anchor. Paths that don't land near the snaptrap for resource management reasons.
+    unsafe, Reach.IceCave.Lantern:
+      WaterDash, Water OR Damage=20:
+        GlideJump  # Waterdash-Glidejump starting from the left side of the muncher. Other ledges are difficult to set up for the grounded wdash.
+        BlazeSwap=1 OR SentrySwap=1
+
+requirement FurnaceToSnaptrap:  # Make sure it's not redundant with paths going to LowerReach.SwimmingPool first.
+  gorlek: Glide, DoubleJump, TripleJump OR Dash
+  kii: Glide, DoubleJump, Hammer
+  unsafe:
+    PauseFloat
+    DoubleJump, Spear=1 OR Shuriken=1 OR Blaze=1 OR Sentry=1  # Those have to break the cristal https://youtu.be/svwuSlILhUw
+    DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer OR Flash=2  # same but they don't care about the cristal
+    Glide, Sword  # When the worm is at a nice position, pogoing it will give you more height but it's offscreen so it's basically rng
+
+anchor LowerReach.EastFurnace at -61, -3987:  # At the furnace above the swimming pool but we don't know the furnace state
+  refill Checkpoint
+
+  state LowerReach.FreezeEastFurnace:
+    moki: Flap
+  state LowerReach.ThawEastFurnace:
+    moki: Grenade=1
+  state Reach.IceCave.FurnaceWall:
+    moki: BreakWall=20
+
+  conn LowerReach.EastFurnaceFrozen:
+    moki: LowerReach.FreezeEastFurnace
+  conn LowerReach.EastFurnaceThawed:
+    moki: LowerReach.ThawEastFurnace
+  conn LowerReach.PastSnowball:
+    moki: Reach.IceCave.FurnaceWall
+  conn LowerReach.SwimmingPool: free
+  conn LowerReach.SnaptrapPool:
+    moki: FurnaceToSnaptrap
+
+anchor LowerReach.EastFurnaceFrozen at -61, -3987:  # At the furnace above the swimming pool in the frozen furnace state
+  nospawn
   refill Checkpoint
 
   state LowerReach.ThawEastFurnace:
     moki: Grenade=1
+  state Reach.IceCave.FurnaceWall:
+    moki: BreakWall=20
+
+  conn LowerReach.EastFurnaceThawed:
+    moki: Grenade=1
+  conn LowerReach.PastSnowballFrozen:
+    moki: Reach.IceCave.FurnaceWall
+  conn LowerReach.SwimmingPoolFrozen: free
+  # In the frozen state, every paths to LowerReach.SnaptrapPool are redundant with going to SwimmingPool first 
+
+anchor LowerReach.EastFurnaceThawed at -61, -3987:  # At the furnace above the swimming pool in the thawed furnace state
+  nospawn
+  refill Checkpoint
+
   state LowerReach.FreezeEastFurnace:
     moki: Flap
   state Reach.IceCave.FurnaceWall:
     moki: BreakWall=20
 
-  conn LowerReach.PastSnowball:
+  conn LowerReach.EastFurnaceFrozen:
+    moki: Flap
+  conn LowerReach.PastSnowballThawed:
     moki: Reach.IceCave.FurnaceWall
-  conn LowerReach.SnaptrapPool:  # Make sure it's not redundant with paths going to LowerReach.SwimmingPool first
-    gorlek: Glide, DoubleJump, TripleJump OR Dash
-    kii: Glide, DoubleJump, Hammer
-    unsafe:
-      PauseFloat
-      DoubleJump, Spear=1 OR Shuriken=1 OR Blaze=1 OR Sentry=1  # Those have to break the cristal https://youtu.be/svwuSlILhUw
-      DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer OR Flash=2  # same but they don't care about the cristal
-      Glide, Sword  # When the worm is at a nice position, pogoing it will give you more height but it's offscreen so it's basically rng
-  conn LowerReach.SwimmingPool: free
+  conn LowerReach.SnaptrapPoolThawed:
+    moki: FurnaceToSnaptrap
+  conn LowerReach.SwimmingPoolThawed: free
 
-anchor LowerReach.SnaptrapPool at 4, -4002:  # Right of the freezable water, at the snaptrap
-  # /!\ Those paths have to work regardless of the state of the area /!\
+requirement SnaptrapToArena:
+  moki, Reach.IceCave.Lantern: Launch
+  gorlek, Reach.IceCave.Lantern: SwordSJump=1
+  kii, Reach.IceCave.Lantern: Bash, Grenade=1
+  unsafe, Reach.IceCave.Lantern:
+    HammerSJump=1 OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=2 OR GrenadeJump
+    SpearJump=1, DoubleJump
+    GlideJump, DoubleJump, TripleJump OR Hammer OR Spear=1  # when frozen, stay on the left part of the snaptrap until it stop tilting then run to the right and glidejump so you get a biiit more height
 
-  conn LowerReach.ArenaArea:
-    moki, Reach.IceCave.Lantern: Launch
-    gorlek, Reach.IceCave.Lantern: SwordSJump=1
-    kii, Reach.IceCave.Lantern: Bash, Grenade=1
-    unsafe, Reach.IceCave.Lantern:
-      HammerSJump=1 OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=2 OR GrenadeJump
-      SpearJump=1, DoubleJump
-      GlideJump, DoubleJump, TripleJump OR Hammer OR Spear=1  # when frozen, stay on the left part of the snaptrap until it stop tilting then run to the right and glidejump so you get a biiit more height
-  conn LowerReach.SwimmingPool:
-    moki:
-      Water
-      Launch, DoubleJump OR Dash OR Glide
-    gorlek:
-      DoubleJump, TripleJump, Glide
-      DoubleJump, Dash, Glide, Sword
-      Damage=20, DoubleJump OR Dash OR Glide OR Sword  # Swim in dirty water
-      WaterDash, Damage=20, Hammer
-    kii:
-      Launch
-      WaterDash, Damage=20
-    unsafe:
-      Sword, DoubleJump OR Dash OR Glide  # Pogo something in the water
-      DoubleJump, TripleJump, Dash
+requirement SnaptrapToSwimmingPool:
+  moki:
+    Water
+    Launch, DoubleJump OR Dash OR Glide
+  gorlek:
+    DoubleJump, TripleJump, Glide
+    DoubleJump, Dash, Glide, Sword
+    Damage=20, DoubleJump OR Dash OR Glide OR Sword  # Swim in dirty water
+    WaterDash, Damage=20, Hammer
+  kii:
+    Launch
+    WaterDash, Damage=20
+  unsafe:
+    Sword, DoubleJump OR Dash OR Glide  # Pogo something in the water
+    DoubleJump, TripleJump, Dash
+
+anchor LowerReach.SnaptrapPool at 4, -4002:  # Right of the freezable water, at the snaptrap but we don't know the furnace state
   conn LowerReach.SnaptrapPoolFrozen:
     moki: LowerReach.FreezeEastFurnace
   conn LowerReach.SnaptrapPoolThawed:
     moki: LowerReach.ThawEastFurnace
-
-anchor LowerReach.SnaptrapPoolFrozen at 4, -4002:  # Right of the freezable water, at the snaptrap
-  nospawn
-  # /!\ Those paths are just for the frozen state of this area /!\
-
-  conn LowerReach.SnaptrapPool: free
-  conn LowerReach.SwimmingPool: free
   conn LowerReach.ArenaArea:
-    moki, Reach.IceCave.Lantern: Bash, Grenade=1
+    moki: SnaptrapToArena
+  conn LowerReach.SwimmingPool:
+    moki: SnaptrapToSwimmingPool
+
+anchor LowerReach.SnaptrapPoolFrozen at 4, -4002:  # Right of the freezable water, at the snaptrap in the frozen furnace state
+  nospawn
+
+  conn LowerReach.SwimmingPoolFrozen: free
+  conn LowerReach.ArenaArea:  # Furnace don't impact this anchor
+    moki, Reach.IceCave.Lantern:
+      SnaptrapToArena
+      Bash, Grenade=1
     gorlek, Reach.IceCave.Lantern: SentryJump=1
 
-anchor LowerReach.SnaptrapPoolThawed at 4, -4002:  # Right of the freezable water, at the snaptrap
+anchor LowerReach.SnaptrapPoolThawed at 4, -4002:  # Right of the freezable water, at the snaptrap in the thawed furnace state
   nospawn
-  # /!\ Those paths are just for the thawed state of this area /!\
 
-  conn LowerReach.SnaptrapPool: free
-  conn LowerReach.ArenaArea:
+  conn LowerReach.SwimmingPoolThawed:
+    moki: SnaptrapToSwimmingPool
+  conn LowerReach.ArenaArea:  # Furnace don't impact this anchor
+    moki, Reach.IceCave.Lantern: SnaptrapToArena
     gorlek, Reach.IceCave.Lantern: WaterDash, Water, DoubleJump  # Wall jump from the right wall
     kii, Reach.IceCave.Lantern:
       Bash, DoubleJump, Water OR Damage=40  # bash the fish under the door
@@ -10544,6 +10783,8 @@ anchor LowerReach.SnaptrapPoolThawed at 4, -4002:  # Right of the freezable wate
       Bash, Water OR Damage=40  # Damage=20 looks possible by bashing the fish near the snaptrap and using bash iframes so you only take one water poison tick
       WaterDash, Water OR Damage=20:
         GlideJump OR BlazeSwap=1 OR SentrySwap=1
+
+# East Furnace don't have any impacts in following anchors
 
 anchor LowerReach.ArenaArea at 44, -3992:  # To the left of the combat arena
   refill Checkpoint
