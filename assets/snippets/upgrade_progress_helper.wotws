@@ -10,11 +10,11 @@
 
 !export(write_upgrades)
 fun write_upgrades(relevant: Boolean) {
-    if skills.spear == relevant add_upgrade("Exploding Spear")
-    if skills.hammer == relevant add_upgrade("Hammer Shockwave")
-    if skills.shuriken == relevant add_upgrade("Static Shuriken")
-    if skills.blaze == relevant add_upgrade("Charge Blaze")
-    if skills.sentry == relevant add_upgrade("Rapid Sentry")
+    if skills.spear == relevant && playerUberStateGroupDescriptor.spikeExplosiveUpgradeLevel > 0 add_upgrade("Exploding Spear")
+    if skills.hammer == relevant && playerUberStateGroupDescriptor.hammerStompUpgradeLevel > 0 add_upgrade("Hammer Shockwave")
+    if skills.shuriken == relevant && playerUberStateGroupDescriptor.chakramSpinUpgradeLevel == 1 add_upgrade("Static Shuriken")
+    if skills.blaze == relevant && playerUberStateGroupDescriptor.blazeChargeUpgradeLevel > 0 add_upgrade("Charge Blaze")
+    if skills.sentry == relevant && playerUberStateGroupDescriptor.sentrySpeedUpgradeLevel > 0 add_upgrade("Rapid Sentry")
 }
 
 !export(add_upgrade)
@@ -179,7 +179,7 @@ fun upgrade_effects_half(relevant: Boolean) {
         new_upgrade_effect_row("Shuriken")
         float_row_item(bonusUpgrades.shurikenCost, " Cost", 0.5)
         multiplier_row_item(bonusUpgrades.shurikenDamageMultiplier, "x Damage")
-        toggle_row_item(playerUberStateGroupDescriptor.chakramSpinUpgradeLevel > 0, "Static")
+        toggle_row_item(playerUberStateGroupDescriptor.chakramSpinUpgradeLevel == 1, "Static")
         melting_row_item(bonusUpgrades.meltingShuriken)
         toggle_row_item(bonusUpgrades.shurikenBashable, "Bashable")
         integer_row_item(bonusUpgrades.maxShurikens, " Max", 1)
