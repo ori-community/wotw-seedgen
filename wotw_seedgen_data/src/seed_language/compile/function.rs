@@ -1627,7 +1627,7 @@ fn message_with_origin_world(message: CommandString) -> CommandString {
                                                     id: RESERVED_STRING,
                                                 },
                                                 operator: Concatenator::Concat,
-                                                right: "\n".into(),
+                                                right: "\\n".into(),
                                             }),
                                         },
                                     }),
