@@ -5583,18 +5583,8 @@ anchor WestGlades.MillApproach at -705, -4065:  # At the ledge of the room openi
       GrenadeJump, Spear=2 OR Shuriken=1 OR Flash=1 OR Blaze=2 OR Sentry=1:
         Damage=90
         WaterDash, Damage=40
-  pickup Wellspring.Outside.SwimOre:
-    moki, Water: Grapple OR WaterDash OR Launch
-    gorlek, Water:
-      Bash, Grenade=1  # stand on the spinny wheel and bash-grenade up
-      SentryJump=1  # ooooor use a SentryJump
-      DoubleJump, TripleJump OR Sword OR Hammer
-    kii, Water:
-      DoubleJump, Spear=1 OR Flash=1 OR Sentry=1
-      GlideJump
-    unsafe:
-      Water, DoubleJump OR AbilitySwap=1
-      Water, Bash  # https://youtu.be/nk874rtFxUo
+  pickup Wellspring.Outside.SwimOre:  # Clean Water path originate from OuterWellspring.UnderwaterWheel
+    unsafe: WaterDash, Damage=75
 
   conn WestGlades.ShrineArea:
     moki:
@@ -5653,41 +5643,14 @@ anchor WestGlades.MillApproach at -705, -4065:  # At the ledge of the room openi
     kii:
       Grapple, Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
       Grapple, Bash, Grenade=1
-  conn PoolsApproach.MillPathCheckpoint:
-    moki, Water:
-      Damage=15, Grapple, DoubleJump, Dash OR Glide  # you can make this path harder on yourself by not using the wall, but really the fail case is you taking 15 damage
-      Grapple, WaterDash OR Launch
-      Launch, DoubleJump, Dash
-      Launch, Glide
-    gorlek, Water:
-      Grapple, Bash
-      Grapple, Damage=15, DoubleJump OR Dash  # non-damage variants pretty risky
-      Damage=15, DoubleJump OR Glide
-      DoubleJump, Glide
-      DoubleJump, TripleJump, Dash OR Sword OR Hammer
-      DoubleJump, Dash, Sword OR Hammer
-      WaterDash OR Bash:
-        DoubleJump, TripleJump
-        Dash OR Glide OR Sword OR Damage=15
-      Launch, DoubleJump OR Dash OR Bash OR WaterDash OR Sword OR Hammer OR Damage=15
-    kii, Water:
-      Damage=30
-      Grapple, DoubleJump OR Dash OR Damage=15
-      WaterDash, Bash
-      WaterDash, DoubleJump OR Hammer OR Sentry=2
-      Bash, DoubleJump OR Hammer OR Sentry=2
-      DoubleJump, Sword
-      DoubleJump, TripleJump, Shuriken=1 OR Blaze=2 OR Sentry=2
-      DoubleJump, Dash, Shuriken=1 OR Blaze=2 OR Sentry=2
-      Launch, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      LaunchSwap
+  conn OuterWellspring.UnderwaterWheel:
+    moki: Water
     unsafe:
-      Water:
-        Launch OR AbilitySwap=2 OR GlideJump
-        Bash, Hammer OR DoubleJump
-        Grapple, Sword OR Shuriken=2 OR BlazeSwap=1 OR SentrySwap=1
-        WaterDash, DoubleJump
-        Sword, Dash OR Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1  # Pogo the tentacle's projectile
+      Damage=180  # might be possible with less
+      WaterDash, Damage=75
+  conn PoolsApproach.MillPathCheckpoint:  # paths that don't go through OuterWellspring.UnderwaterWheel to regen
+    unsafe:
+      WaterDash, Damage=120, Grapple OR Launch OR AbilitySwap=2  # probably possible with less
 
 anchor WestGlades.ShrineArea at -664, -4026:
   refill Checkpoint
@@ -5750,6 +5713,65 @@ region OuterWellspring:
     Danger=10, Water  # 10 general damage
   kii: Danger=10  # 10 general damage, poison water is considered avoidable in kii
   unsafe: free
+
+anchor OuterWellspring.UnderwaterWheel at -754, -4101:  # On the rotating wheel on the way to Pools, just bellow the Ore
+  pickup Wellspring.Outside.SwimOre:  # With dirty water, there is a foreground preventing you from seeing anything
+    moki, Water: Grapple OR WaterDash OR Launch
+    gorlek, Water:
+      Bash, Grenade=1  # stand on the spinny wheel and bash-grenade up
+      SentryJump=1  # ooooor use a SentryJump
+      DoubleJump, TripleJump OR Sword OR Hammer
+    kii, Water:
+      DoubleJump, Spear=1 OR Flash=1 OR Sentry=1
+      GlideJump
+    unsafe:
+      DoubleJump OR Grapple OR Launch OR GlideJump OR SentryJump=1 OR AbilitySwap=1
+      Bash, Grenade=1
+      WaterDash, Damage=10  # Augmented dboost on the spikes then fall in water. Some spikes deal 10 while other deal 15
+      Water, Bash  # https://youtu.be/nk874rtFxUo
+
+  conn WestGlades.MillApproach:
+    moki: Water
+    unsafe:
+      Damage=120
+      WaterDash, Damage=60
+  conn PoolsApproach.MillPathCheckpoint:
+    moki, Water:
+      Damage=15, Grapple, DoubleJump, Dash OR Glide  # you can make this path harder on yourself by not using the wall, but really the fail case is you taking 15 damage
+      Grapple, WaterDash OR Launch
+      Launch, DoubleJump, Dash
+      Launch, Glide
+    gorlek, Water:
+      Grapple, Bash
+      Grapple, Damage=15, DoubleJump OR Dash  # non-damage variants pretty risky
+      Damage=15, DoubleJump OR Glide
+      DoubleJump, Glide
+      DoubleJump, TripleJump, Dash OR Sword OR Hammer
+      DoubleJump, Dash, Sword OR Hammer
+      WaterDash OR Bash:
+        DoubleJump, TripleJump
+        Dash OR Glide OR Sword OR Damage=15
+      Launch, DoubleJump OR Dash OR Bash OR WaterDash OR Sword OR Hammer OR Damage=15
+    kii, Water:
+      Damage=30
+      Grapple, DoubleJump OR Dash OR Damage=15
+      WaterDash, Bash
+      WaterDash, DoubleJump OR Hammer OR Sentry=2
+      Bash, DoubleJump OR Hammer OR Sentry=2
+      DoubleJump, Sword
+      DoubleJump, TripleJump, Shuriken=1 OR Blaze=2 OR Sentry=2
+      DoubleJump, Dash, Shuriken=1 OR Blaze=2 OR Sentry=2
+      Launch, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
+      LaunchSwap
+    unsafe:
+      Water OR Damage=140:  # damage have been tested with GlideJump
+        Launch OR AbilitySwap=2 OR GlideJump
+        Bash, Hammer OR DoubleJump
+        Grapple, Sword OR Shuriken=2 OR BlazeSwap=1 OR SentrySwap=1
+        WaterDash, DoubleJump
+        Sword, Dash OR Glide OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1  # Pogo the tentacle's projectile
+      WaterDash, Water OR Damage=60:
+        DoubleJump OR Glide OR Grapple OR Launch OR AbilitySwap=2
 
 anchor OuterWellspring.CutsceneIsland at -756, -4071:  # The island on the right of the entrance, where the wellspring cutscene plays out
   state Wellspring.SilentTeeth.EnterCutscene: free  # Cutscene progresses the quest
@@ -12741,10 +12763,10 @@ region PoolsApproach:
   kii: Danger=20  # 20 spike damage
   unsafe: free
 
-anchor PoolsApproach.MillPathCheckpoint at -826, -4130:  # The checkpoint halfway between Mill Approach and Mill Path (added mostly because the paths through here reached ridiculous complexity otherwise)
+anchor PoolsApproach.MillPathCheckpoint at -826, -4130:  # The checkpoint halfway between Mill Approach and Mill Path
   refill Checkpoint
 
-  conn WestGlades.MillApproach:
+  conn OuterWellspring.UnderwaterWheel:
     moki, Water:
       Grapple, DoubleJump, Dash OR Glide
       Grapple, Bash, Grenade=1, Dash, Glide
@@ -12757,23 +12779,25 @@ anchor PoolsApproach.MillPathCheckpoint at -826, -4130:  # The checkpoint halfwa
       Bash, Grenade=1, Launch
       Launch, Sword OR Damage=15
     kii, Water:
-      Grapple, DoubleJump OR Dash OR Sword
-      Grapple, Glide, Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=15  # wall jump from the right wall and use your energy weapon to reah the left wall
-      Grapple, Bash, Grenade=1, Glide
-      Grapple, Hammer, Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=15
-      Grapple, Sentry=4  # wall jump from the right wall and use 2 sentries to reach the left wall
-      Grapple, Sentry=2, Damage=15  # dboost in the first spikes then use two sentries to reach the water
-      Grapple, Bash, Grenade=1, Sentry=2
-      Grapple, Damage=30, Spear=1 OR Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
-      Grapple, Bash, Grenade=1, Damage=15, Spear=1 OR Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
+      Grapple:
+        DoubleJump OR Dash OR Sword
+        Glide, Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=15  # wall jump from the right wall and use your energy weapon to reah the left wall
+        Bash, Grenade=1, Glide
+        Hammer, Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=15
+        Sentry=4  # wall jump from the right wall and use 2 sentries to reach the left wall
+        Sentry=2, Damage=15  # dboost in the first spikes then use two sentries to reach the water
+        Bash, Grenade=1, Sentry=2
+        Damage=30, Spear=1 OR Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
+        Bash, Grenade=1, Damage=15, Spear=1 OR Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
       Launch
       DoubleJump, TripleJump, Damage=15
     unsafe:
-      Water, Grapple, Glide OR Damage=45  # grapple the plant then let you fall under it and regrapple it from bellow to have more height
-      Water, DoubleJump, TripleJump  # walljumps on the wall in the ceiling
-      Water, SwordJump, Damage=15
-      Water, DoubleJump, Hammer, Damage=15
-      Water, AerialHammerJump
+      Water:
+        AerialHammerJump
+        Grapple, Glide OR Damage=45  # grapple the plant then let you fall under it and regrapple it from bellow to have more height
+        DoubleJump, TripleJump  # walljumps on the wall in the ceiling
+        SwordJump, Damage=15
+        DoubleJump, Hammer, Damage=15
   conn PoolsApproach.MillPath:
     moki, Damage=20:  # severe enemy spam
       Combat=Crab+2xSmallSkeeto, Grapple, DoubleJump OR Dash  # go through the gap from above, you can use Grapple to reset if you fall
