@@ -12792,12 +12792,27 @@ anchor PoolsApproach.MillPathCheckpoint at -826, -4130:  # The checkpoint halfwa
       Launch
       DoubleJump, TripleJump, Damage=15
     unsafe:
-      Water:
-        AerialHammerJump
-        Grapple, Glide OR Damage=45  # grapple the plant then let you fall under it and regrapple it from bellow to have more height
+      Water OR Damage=135:  # Damage tested with BlazeSwwap, which falls right into the water
+        AerialHammerJump OR BlazeSwap=4 OR FlashSwap OR SentrySwap=5
+        Grapple, Glide  # grapple the plant then regrapple it from bellow to have more height
         DoubleJump, TripleJump  # walljumps on the wall in the ceiling
-        SwordJump, Damage=15
+      Water:
+        Damage=15, SwordJump OR BlazeSwap=3 OR SentrySwap=3
+        Grapple, Damage=45
         DoubleJump, Hammer, Damage=15
+      Damage=150:
+        SwordJump OR BlazeSwap=3 OR SentrySwap=3
+        DoubleJump, Hammer
+      Damage=180, Grapple
+      WaterDash:
+        Damage=55:
+          AerialHammerJump OR BlazeSwap=4 OR FlashSwap OR SentrySwap=5
+          Grapple, Glide
+          DoubleJump, TripleJump
+        Damage=70:
+          SwordJump OR BlazeSwap=3 OR SentrySwap=3
+          DoubleJump, Hammer
+        Damage=100, Grapple
   conn PoolsApproach.MillPath:
     moki, Damage=20:  # severe enemy spam
       Combat=Crab+2xSmallSkeeto, Grapple, DoubleJump OR Dash  # go through the gap from above, you can use Grapple to reset if you fall
@@ -12813,7 +12828,7 @@ anchor PoolsApproach.MillPathCheckpoint at -826, -4130:  # The checkpoint halfwa
       Bash, Grapple OR Grenade=1
       Launch, Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1
     unsafe:
-      Launch OR Bash  # Bash the ennemies but they don't really like being on the right position for you to bash them
+      Launch OR Bash OR AbilitySwap=4  # Bash the ennemies but they don't really like being on the right position for you to bash them
       Grapple, DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Sentry=2 OR Damage=20
       AerialHammerJump OR GlideHammerJump
       DoubleJump, TripleJump, Sword  # Reset your jumps by hitting/pogoing the ennemies
