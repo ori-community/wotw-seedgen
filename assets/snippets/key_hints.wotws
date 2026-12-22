@@ -57,6 +57,7 @@ fun write_lupo_hint() {
         get_string("flash_color") + "Flash: " + flash_area + get_string("flash_color")
     )
 }
+
 fun write_opher_hint() {
     set_string("clean_water_color", "")
     if worldEvents.cleanWater set_string("clean_water_color", "$")
@@ -71,6 +72,7 @@ fun write_opher_hint() {
         get_string("glide_color") + "Glide: " + glide_area + get_string("glide_color")
     )
 }
+
 fun write_twillen_hint() {
     set_string("bash_color", "")
     if skills.bash set_string("bash_color", "$")
@@ -83,42 +85,36 @@ fun write_twillen_hint() {
     )
 }
 
-on spawn {
-    set_shop_item_data(
-        Shop.Lupo.Slot3,
-        4000,
-        "Burrow, Water Dash, Grenade, Flash hint",
-        "Costs 500 less for every item you found already",
-        ShardsMap,
-    )
-    set_shop_item_data(
-        Shop.Opher.Slot11,
-        2500,
-        "Clean Water, Flap, Glide hint",
-        "Costs 500 less for every item you found already",
-        ShardsMap,
-    )
+on initialize {
+    set_shop_item_name(Shop.Lupo.Slot3, "Burrow, Water Dash, Grenade, Flash hint")
+    set_shop_item_description(Shop.Lupo.Slot3, "Costs 500 less for every item you found already")
+    set_shop_item_icon(Shop.Lupo.Slot3, ShardsMap)
+    update_lupo_hint_price()
+
+    set_shop_item_name(Shop.Opher.Slot11, "Clean Water, Flap, Glide hint")
+    set_shop_item_icon(Shop.Opher.Slot11, ShardsMap)
+    update_opher_hint_price()
     if Wellspring.Escape.Reward == false {
         set_shop_item_description(Shop.Opher.Slot11, "Complete the Wellspring escape to unlock")
         set_shop_item_hidden(Shop.Opher.Slot11, true)
     }
-    set_shop_item_data(
-        Shop.Twillen.Slot8,
-        1500,
-        "Bash, Bow hint",
-        "Costs 500 less for every item you found already",
-        ShardsMap,
-    )
-    updateLupoHintPrice()
-    updateOpherHintPrice()
-    updateTwillenHintPrice()
+
+    set_shop_item_name(Shop.Twillen.Slot8, "Bash, Bow hint")
+    set_shop_item_description(Shop.Twillen.Slot8, "Costs 500 less for every item you found already")
+    set_shop_item_icon(Shop.Twillen.Slot8, ShardsMap)
+    update_twillen_hint_price()
 }
+
 on Wellspring.Escape.Reward {
     set_shop_item_description(Shop.Opher.Slot11, "Costs 500 less for every item you found already")
     set_shop_item_hidden(Shop.Opher.Slot11, false)
 }
 
-fun updateLupoHintPrice() {
+on change skills.burrow update_lupo_hint_price()
+on change skills.waterDash update_lupo_hint_price()
+on change skills.grenade update_lupo_hint_price()
+on change skills.flash update_lupo_hint_price()
+fun update_lupo_hint_price() {
     set_integer("lupo_hint_price", 4000)
     if skills.burrow set_integer("lupo_hint_price", get_integer("lupo_hint_price") - 500)
     if skills.waterDash set_integer("lupo_hint_price", get_integer("lupo_hint_price") - 500)
@@ -127,7 +123,11 @@ fun updateLupoHintPrice() {
     if get_integer("lupo_hint_price") == 2000 set_integer("lupo_hint_price", 0)
     set_shop_item_price(Shop.Lupo.Slot3, get_integer("lupo_hint_price"))
 }
-fun updateOpherHintPrice() {
+
+on change worldEvents.cleanWater update_opher_hint_price()
+on change skills.flap update_opher_hint_price()
+on change skills.glide update_opher_hint_price()
+fun update_opher_hint_price() {
     set_integer("opher_hint_price", 2500)
     if worldEvents.cleanWater set_integer("opher_hint_price", get_integer("opher_hint_price") - 500)
     if skills.flap set_integer("opher_hint_price", get_integer("opher_hint_price") - 500)
@@ -135,7 +135,10 @@ fun updateOpherHintPrice() {
     if get_integer("opher_hint_price") == 1000 set_integer("opher_hint_price", 0)
     set_shop_item_price(Shop.Opher.Slot11, get_integer("opher_hint_price"))
 }
-fun updateTwillenHintPrice() {
+
+on change skills.bash update_twillen_hint_price()
+on change skills.bow update_twillen_hint_price()
+fun update_twillen_hint_price() {
     set_integer("twillen_hint_price", 1500)
     if skills.bash set_integer("twillen_hint_price", get_integer("twillen_hint_price") - 500)
     if skills.bow set_integer("twillen_hint_price", get_integer("twillen_hint_price") - 500)
@@ -143,28 +146,20 @@ fun updateTwillenHintPrice() {
     set_shop_item_price(Shop.Twillen.Slot8, get_integer("twillen_hint_price"))
 }
 
-on skills.burrow updateLupoHintPrice()
-on skills.waterDash updateLupoHintPrice()
-on skills.grenade updateLupoHintPrice()
-on skills.flash updateLupoHintPrice()
-on worldEvents.cleanWater updateOpherHintPrice()
-on skills.flap updateOpherHintPrice()
-on skills.glide updateOpherHintPrice()
-on skills.bash updateTwillenHintPrice()
-on skills.bow updateTwillenHintPrice()
-
 !no_random_placement(Shop.Lupo.Slot3)
 on Shop.Lupo.Slot3 {
     stats_entry(Lupo, "Lupo Hint")
     write_lupo_hint()
     item_message(get_string("hint"))
 }
+
 !no_random_placement(Shop.Opher.Slot11)
 on Shop.Opher.Slot11 {
     stats_entry(Opher, "Opher Hint")
     write_opher_hint()
     item_message(get_string("hint"))
 }
+
 !no_random_placement(Shop.Twillen.Slot8)
 on Shop.Twillen.Slot8 {
     stats_entry(Twillen, "Twillen Hint")

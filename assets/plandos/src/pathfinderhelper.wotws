@@ -17,9 +17,6 @@
 !state(bind_pointer, Integer)
 !let(bind_counter, 0)
 
-!state(first_spawn, Boolean)
-on spawn store(first_spawn, true)
-
 on binding1 set_integer("bind_pointer", bind_pointer)
 on binding2 set_integer("bind_pointer", bind_pointer)
 on binding3 set_integer("bind_pointer", bind_pointer)
@@ -275,6 +272,8 @@ on initialize set_wheel_item_data(
 )
 on wheel "area_states" TopRight toggle_depths_enemies()
 
+!state(first_spawn, Boolean)
+on spawn store(first_spawn, true)
 on first_spawn {
     store(player.spiritLight, 10000)
     store(player.baseMaxLife, 200)
@@ -638,7 +637,9 @@ fun world_reset() {
         + "|58674\|44798|14019\|(34504|54675|8973|35087|35399|45931)"
         + ")"
     )
-    fire_client_trigger(spawn) // Fallback if an exclude is missing above, will spam the UberState log though
+    // Fallback if an exclude is missing above, will spam the UberState log though.
+    // Ideally this does nothing.
+    fire_client_trigger(spawn)
     controlled_priority_message("response", "@World Reset@", 4)
 }
 
@@ -2627,8 +2628,7 @@ on change minesUberStateGroup.grolCuredIntroDialoguePlayed uber_state_log_messag
 on change minesUberStateGroup.leverA uber_state_log_message("#minesUberStateGroup.leverA# (21194|63648) -> " + minesUberStateGroup.leverA)
 on change minesUberStateGroup.spiritShardA uber_state_log_message("#minesUberStateGroup.spiritShardA# (21194|11371) -> " + minesUberStateGroup.spiritShardA)
 
-on first_spawn anchor_warps()
-fun anchor_warps() {
+on initialize {
     // Used Regex on paths.wotwl:
     // FIND "(?:.*\n)*?anchor (.*?) at (-?\d+), ?(-?\d+):(?:\n|[^a].*\n)*" REPLACE "    warp_icon("$1", $2, $3)\n    set_warp_icon_label("$1", "#$1#")\n"
     warp_icon("MarshSpawn.Main", -799, -4310)

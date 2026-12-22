@@ -167,6 +167,7 @@ pub enum UberStateTrigger<'source> {
     Condition(Expression<'source>),
 }
 
+/// Mirrors https://github.com/ori-community/wotw-rando-client/blob/v5/src/Randomizer/seed/client_trigger.h
 #[derive(
     Debug,
     Clone,
@@ -184,34 +185,27 @@ pub enum UberStateTrigger<'source> {
 #[ast(case = "snake_case")]
 #[strum(serialize_all = "snake_case")]
 pub enum ClientTrigger {
-    /// Trigger when starting a new file
+    /// When a new save is initialized, just before the spawn save is made
     Spawn,
-    /// Whenever respawning after death. Specifically does not include voiding out.
-    RespawnAfterDeath,
     /// Whenever the game loads a save state. This happens for example after dying, when loading a
-    /// save from the main menu or when voiding out.
+    /// save from the main menu or when voiding out
     SaveLoaded,
-    /// Whenever the seed changed in an active save file.
-    SeedChanged,
-    /// Helper for initializing static (i.e. non-serialized) data that triggers on [`ClientTrigger::Spawn`],
-    /// [`ClientTrigger::SaveLoaded`] and [`ClientTrigger::SeedChanged`].
-    /// TODO: This probably shouldn't exist in the end because there probably shouldn't be
-    ///       non-serialized data that is kept around.
+    /// Just before `Spawn` and whenever the seed is changed
     Initialize,
     // TODO on input <bind>? Or add all bindings to the `input` uberState group so you can trigger on press/release or check their current state?
-    /// Trigger on keybind
+    /// When the rebindable Binding1 is pressed
     Binding1,
-    /// Trigger on keybind
+    /// When the rebindable Binding2 is pressed
     Binding2,
-    /// Trigger on keybind
+    /// When the rebindable Binding3 is pressed
     Binding3,
-    /// Trigger on keybind
+    /// When the rebindable Binding4 is pressed
     Binding4,
-    /// Trigger on keybind
+    /// When the rebindable Binding5 is pressed
     Binding5,
-    /// Trigger on the Show Progress keybind
+    /// When the Show Progress keybind is pressed
     ProgressMessage,
-    /// Trigger every frame
+    /// Every frame
     Tick,
 }
 

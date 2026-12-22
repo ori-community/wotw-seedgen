@@ -184,7 +184,7 @@ on change stats.pickupsCollected update_progress_message()
 on change stats.pickupsTotal update_progress_message()
 on change player.area update_progress_message()
 
-on spawn {
+on initialize {
     free_message("map_message", "")
     set_message_position("map_message", 0.5, 0.84)
     set_message_vertical_anchor("map_message", Bottom)

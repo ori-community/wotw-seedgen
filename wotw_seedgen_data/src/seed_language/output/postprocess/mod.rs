@@ -46,11 +46,7 @@ pub fn postprocess(
     } = postprocessor;
 
     for (output, extra_events) in worlds.iter_mut().zip(extra_events) {
-        let ExtraEvents {
-            spawn,
-            initialize,
-            trigger,
-        } = extra_events;
+        let ExtraEvents { spawn, trigger } = extra_events;
 
         // Although this also happens in Seed::new, we have to do it before breaking the event indices
         output.purge_only_simulation();
@@ -59,7 +55,6 @@ pub fn postprocess(
         pickup_triggers.generate_message_origins(events.uber_state.get_mut_without_registering());
 
         events[ClientTrigger::Spawn].splice(0..0, spawn);
-        events[ClientTrigger::Initialize].splice(0..0, initialize);
         // TODO merge?
         events
             .uber_state
@@ -467,7 +462,7 @@ impl<'output, 'pickups, 'log> UniversePostprocessor<'output, 'pickups, 'log> {
         }))
         .unwrap_or_default();
 
-        extra_events.initialize.push(CommandVoid::SpoilerMapIcon {
+        extra_events.spawn.push(CommandVoid::SpoilerMapIcon {
             id: spoiler_icon_id,
             icon,
             x: map_position.x.into(),
@@ -678,7 +673,6 @@ struct MetadataMatch<'output, 'log> {
 #[derive(Default)]
 struct ExtraEvents {
     spawn: Vec<CommandVoid>,
-    initialize: Vec<CommandVoid>,
     trigger: Vec<UberStateEvent>,
 }
 

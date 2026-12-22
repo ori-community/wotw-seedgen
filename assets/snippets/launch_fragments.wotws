@@ -9,9 +9,8 @@
 !include("launch_fragments_core", launch_fragment)
 
 on spawn store(tracker.launchFragmentsRequired, required)
+!only_simulation { on spawn store(tracker.launchFragmentsRequired, total) }
 
 !add_item(launch_fragment(), total)
 
 !remove_item(skill(Launch))
-
-!only_simulation { on spawn store(tracker.launchFragmentsRequired, total) }

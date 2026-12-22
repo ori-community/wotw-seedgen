@@ -63,12 +63,11 @@ all arenas are completed and all boss combat phases are skipped")
     on willowsEndGroup.laserShooterBossState == 2 force_deal_enemy_damage(10000)
     !set_logic_state("SkipWillowStone")
 
-    on willowsEndGroup.petrifiedOwlBossState == 1 store(willowsEndGroup.petrifiedOwlBossState, 2)
-
-    // Manual escape refill since we miss the vanilla one somehow
-    on respawn_after_death if willowsEndGroup.petrifiedOwlBossState == 2 {
+    on willowsEndGroup.petrifiedOwlBossState == 1 {
+        // Manual escape refill since we miss the vanilla one somehow
         store(player.life, player.maxLife)
         store(player.energy, player.maxEnergy)
+        store(willowsEndGroup.petrifiedOwlBossState, 2)
     }
 
     on willowsEndGroup.petrifiedOwlBossState == 3 force_deal_enemy_damage(10000)

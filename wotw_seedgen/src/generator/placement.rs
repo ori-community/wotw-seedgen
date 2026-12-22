@@ -982,9 +982,9 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
 
         let item_pool = item_pool.finish();
 
+        world.simulate(&ClientTrigger::Initialize, &output.commands);
         world.simulate(&ClientTrigger::Spawn, &output.commands);
         world.simulate(&ClientTrigger::SaveLoaded, &output.commands);
-        world.simulate(&ClientTrigger::Initialize, &output.commands);
 
         let initial_ks_cost = world.reached_ks_cost();
 

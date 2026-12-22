@@ -18,6 +18,7 @@ on tuleyShop.blueMoon store(Glades.Plants.BlueMoon, true)
 on tuleyShop.springPlants store(Glades.Plants.SpringPlants, true)
 on tuleyShop.lastTree store(Glades.Plants.LastTree, true)
 
+// TODO stateless logic that can happen on initialize and interact correctly with other spawn sets
 on spawn {
     set_shop_item_icon(tuleyShop.selaFlowers, SelaFlowers)
     hide_sela_flowers()

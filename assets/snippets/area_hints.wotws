@@ -211,7 +211,7 @@ fun write_burrows_hint() {}
     !let(description, "nothing")
 }
 
-on spawn {
+on initialize {
     set_shop_item_data(
         Shop.Lupo.Slot1,
         200,

@@ -13,36 +13,37 @@ Supply lasts indefinitely, but the price grows with the demand.")
 // TODO black market delivery at an increased price?
 
 !if keystones {
-    !state(keystone_price, Integer)
+    !state(keystones_purchased, Integer)
     !let(base_price, 200)
 
+    on initialize {
+        set_shop_item_name(Shop.Opher.Slot12, "Black Market Keystone")
+        set_shop_item_description(Shop.Opher.Slot12, "If anyone asks, you found it in a cave!")
+        set_shop_item_icon(Shop.Opher.Slot12, keystone_icon)
+        keystone_price()
+
+        disable_server_sync(Shop.Opher.Slot12)
+    }
+
     on spawn {
-        set_shop_item_data(
-            Shop.Opher.Slot12,
-            base_price,
-            "Black Market Keystone",
-            "If anyone asks, you found it in a cave!",
-            keystone_icon,
-        )
-
-        store(keystone_price, base_price)
-
         // remove from total pickup count
         store(stats.pickupsCollectedShop, stats.pickupsCollectedShop + 1)
         store(stats.pickupsCollected, stats.pickupsCollected + 1)
     }
 
-    on initialize disable_server_sync(Shop.Opher.Slot12)
     on Shop.Opher.Slot12 {
         store(Shop.Opher.Slot12, false)
         store(stats.pickupsCollectedShop, stats.pickupsCollectedShop - 1)
         store(stats.pickupsCollected, stats.pickupsCollected - 1)
         keystone()
 
-        if keystone_price < 5 * base_price {
-            store(keystone_price, keystone_price + base_price)
-            set_shop_item_price(Shop.Opher.Slot12, keystone_price)
-        }
+        store(keystones_purchased, keystones_purchased + 1)
+        keystone_price()
+    }
+
+    fun keystone_price() {
+        if keystones_purchased < 4 set_shop_item_price(Shop.Opher.Slot12, base_price * (1 + keystones_purchased))
+        if keystones_purchased >= 4 set_shop_item_price(Shop.Opher.Slot12, base_price * 5)
     }
 
     !only_simulation {
@@ -51,36 +52,37 @@ Supply lasts indefinitely, but the price grows with the demand.")
 }
 
 !if ores {
-    !state(ore_price, Integer)
+    !state(ores_purchased, Integer)
     !let(base_price, 200)
 
+    on initialize {
+        set_shop_item_name(Shop.Twillen.Slot5, "Black Market Ore")
+        set_shop_item_description(Shop.Twillen.Slot5, "If anyone asks, you found it in the Gorlek Mines!")
+        set_shop_item_icon(Shop.Twillen.Slot5, ore_icon)
+        keystone_price()
+
+        disable_server_sync(Shop.Twillen.Slot5)
+    }
+
     on spawn {
-        set_shop_item_data(
-            Shop.Twillen.Slot5,
-            base_price,
-            "Black Market Ore",
-            "If anyone asks, you found it in the Gorlek Mines!",
-            ore_icon,
-        )
-
-        store(ore_price, base_price)
-
         // remove from total pickup count
         store(stats.pickupsCollectedShop, stats.pickupsCollectedShop + 1)
         store(stats.pickupsCollected, stats.pickupsCollected + 1)
     }
 
-    on initialize disable_server_sync(Shop.Twillen.Slot5)
     on Shop.Twillen.Slot5 {
         store(Shop.Twillen.Slot5, false)
         store(stats.pickupsCollectedShop, stats.pickupsCollectedShop - 1)
         store(stats.pickupsCollected, stats.pickupsCollected - 1)
         gorlek_ore()
 
-        if ore_price < 5 * base_price {
-            store(ore_price, ore_price + base_price)
-            set_shop_item_price(Shop.Twillen.Slot5, ore_price)
-        }
+        store(ores_purchased, ores_purchased + 1)
+        ore_price()
+    }
+
+    fun ore_price() {
+        if ores_purchased < 4 set_shop_item_price(Shop.Twillen.Slot5, base_price * (1 + ores_purchased))
+        if ores_purchased >= 4 set_shop_item_price(Shop.Twillen.Slot5, base_price * 5)
     }
 
     !only_simulation {
