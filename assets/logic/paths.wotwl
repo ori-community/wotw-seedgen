@@ -12847,12 +12847,13 @@ anchor PoolsApproach.MillPath at -873, -4146:  # above the water where the three
       Damage=100
   state Pools.WellspringPath.EFWall:
     moki: Water  # again not really a reason to even use Bash
-    kii:  # In order to prevent a TP path here, this alos takes the pickup (tping right after breaking the wall seems unintuitive for that particular pickup to me)
+    kii:  # In order to prevent a TP path here, this also takes the pickup (tping right after breaking the wall seems unintuitive for that particular pickup to me)
       Damage=100
       WaterDash, Damage=60
     unsafe: Damage=20  # TP before the tentacle shot the projectile
     # You can break this wall without entering the water but you'll still need to get wet if you want to benefit from that state
     # so either the dboost or water should account for all possible way to get to the actual pickup
+    # stupid snippets about breaking walls could benefit from path not entering the water but I don't care enough to pathfind that now :) :) :)
 
   pickup Pools.WellspringPath.CeilingSL:
     moki:
@@ -12871,7 +12872,9 @@ anchor PoolsApproach.MillPath at -873, -4146:  # above the water where the three
       Combat=SpinCrab+CorruptSlug, Dash, Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1
       Combat=CorruptSlug, Grapple, Glide, Dash OR DoubleJump
     unsafe:
-      SwordSJump=1
+      SwordSJump=1 OR AbilitySwap=1 OR SpearJump=1
+      Combat=CorruptSlug OR Damage=10:
+        Dash OR GlideJump  # dash uses a ramp
       Sword, Damage=5 OR Combat=CorruptSlug
       Combat=SpinCrab+CorruptSlug, Dash  # Dash ramp
       Combat=CorruptSlug, Dash, Grapple  # grapple the right plant, and spam dash to reach the wall where the slime is
@@ -12883,8 +12886,9 @@ anchor PoolsApproach.MillPath at -873, -4146:  # above the water where the three
     unsafe, Pools.WellspringPath.EFWall:
       Damage=40
       WaterDash, Damage=20
-  pickup Pools.WellspringPath.MunchersLF:  # Paths using clean water originate from PoolsApproach.OnTopOfWheel. Make sure it's not redundant with going to PoolsApproach.MillPathCheckpoint first
-    kii: Damage=220, WaterDash
+  pickup Pools.WellspringPath.MunchersLF:  # Paths using clean water originate from PoolsApproach.OnTopOfWheel. Make sure it's not redundant with going to PoolsApproach.MarshBreakableWall first
+    kii, Pools.WellspringPath.UnderwaterWall: Damage=220, WaterDash
+    # unsafe goes through PoolsApproach.SpikesLedge first
 
   conn PoolsApproach.MillPathCheckpoint:
     moki, Damage=20:  # severe enemy spam
@@ -12963,23 +12967,53 @@ anchor PoolsApproach.MillPath at -873, -4146:  # above the water where the three
       WaterDash, Damage=120, Grapple OR Dash OR Sword OR Hammer  # 3 dboost in dirty water + 3 dboost in spikes
       WaterDash, Damage=140, Glide  # 3 dboost in dirty water + 4 dboost in spikes
       WaterDash, Damage=180
+    # unsafe goes through PoolsApproach.SpikesLedge first
+  conn PoolsApproach.SpikesLedge:
     unsafe, Pools.WellspringPath.UnderwaterWall:
-      Damage=120:
-        Launch
-        DoubleJump, Hammer, Grapple OR Glide
-      Damage=140:
-        DoubleJump, Hammer, Dash OR TripleJump
-      # TODO these look like they assume 3 water ticks, but you only need 2
-      WaterDash, Damage=60:
-        Launch
-        Grapple, Sentry=3  # Nedd to grapple the plant multiple time so you get a better angle
-        Grapple, Sword, Spear=1 OR Blaze=1
-        Dash, SpearJump=1  # https://www.twitch.tv/siriusashling/clip/BelovedFuriousEggnogDatSheffy-1Cdk106tpfBinvZZ (but catch the wall instead of landing in the water)
-      WaterDash, Damage=80, Grapple, Blaze=3
-      WaterDash, Damage=100:
-        Sword OR Blaze=1
-        Hammer, Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      Bash, Damage=200, Grapple, DoubleJump
+      Damage=120, Launch OR AerialHammerJump
+      WaterDash, Damage=40
+      Bash, Damage=200
+
+anchor PoolsApproach.SpikesLedge at -873, -4182:  # left of the spikes above Pools.WellspringPath.MunchersLF
+# While this anchor can be spawned at in any difficulty, only unsafe can *connect* to it. Because of that, this anchor only account for unsafe for now.
+# This is because being at that anchor means you can use regen, which also implies landing on a spike without any hurtbox, which isn't in any official difficulty just yet
+
+  state Pools.WellspringPath.UnderwaterWall:  # Most clean water path originate from PoolsApproach.OnTopOfWheel 
+    unsafe:
+      Spear=1
+      Damage=120, Bash OR GrenadeRedirect=1
+      Bash:
+        Damage=100, Launch OR DoubleJump OR Dash OR Glide OR Sword  # https://youtu.be/9pI2vakfMtc
+        Damage=80:
+          Hammer
+          Sword, Launch OR DoubleJump  # https://youtu.be/gICYeoKagEI
+
+  # pickup Pools.WellspringPath.MunchersLF:
+  # since unsafe uses microledges it can always go to PoolsApproach.MarshBreakableWall first when it has access to the water section leading to the pickup
+
+  conn PoolsApproach.OnTopOfWheel:
+    unsafe:
+      Water OR Damage=160
+      WaterDash, Damage=60
+  conn PoolsApproach.MillPath:  # dirty swims only. Clean water paths originate from OnTopOfWheel
+    unsafe, Pools.WellspringPath.UnderwaterWall:
+      Damage=110:
+        DoubleJump OR Launch OR AbilitySwap=1
+        Grapple, Dash
+        Grapple, Glide, Damage=5  # dboost on the corruptslug projectile to get a bit of height 
+      Bash, Damage=100
+      WaterDash, Damage=40
+  conn PoolsApproach.MarshBreakableWall:
+    unsafe:
+      Launch OR GlideJump OR AbilitySwap=2 OR Damage=60
+      Grapple  # https://youtu.be/tTWek5CDqok
+      Dash, SpearJump=1  # https://www.twitch.tv/siriusashling/clip/BelovedFuriousEggnogDatSheffy-1Cdk106tpfBinvZZ (but catch the wall instead of landing in the water)
+      AerialHammerJump, Dash OR TripleJump OR Sword OR Glide OR SpearJump=1
+      DoubleJump, TripleJump, Glide OR Sword OR Hammer OR Shuriken=2 OR Blaze=4 OR Flash=2 OR Sentry=2
+      Hammer, Shuriken=3  # Shuriken -> upslash -> shuriken -> horizontal combo -> shuriken -> walljump
+      Damage=20, DoubleJump OR Dash OR Sword
+      Hammer, Damage=20, Glide OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
+      Damage=40, Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel  # https://youtu.be/0Gzuw6A3bes
 
 anchor PoolsApproach.MarshBreakableWall at -820, -4185:  # At the breakable wall on the way to MarshPastOpher
   # This anchor helps with pathfinding for Pools.WellspringPath.MunchersLF, especially in kii and above because of dirty swims, spikes dboosts and regen
@@ -13009,24 +13043,7 @@ anchor PoolsApproach.MarshBreakableWall at -820, -4185:  # At the breakable wall
         DoubleJump, TripleJump OR Dash
         DoubleJump, Sword, Hammer
         Launch
-    unsafe:
-      Spear=1:
-        Launch  # https://youtu.be/bN1zBivkpIE
-        Grapple, DoubleJump OR Dash OR Glide OR Sword OR Hammer
-        Damage=20, DoubleJump, TripleJump OR Dash
-        Damage=20, DoubleJump, Sword, Hammer
-        Damage=40, DoubleJump OR Dash OR Hammer
-        Damage=60, Sword
-        Damage=80
-      Bash:
-        Grapple, Damage=100, DoubleJump OR Dash OR Glide OR Sword  # https://youtu.be/9pI2vakfMtc
-        Grapple, Hammer, Damage=80  # https://youtu.be/ZQIemgRuVSU
-        Launch, Sword, Damage=80  # https://youtu.be/gICYeoKagEI
-        Grapple, Sword, DoubleJump, Damage=80
-        Launch, Damage=100
-        DoubleJump, Damage=20, Damage=100, TripleJump OR Dash
-        DoubleJump, Damage=20, Damage=80, Sword OR Hammer
-      GrenadeRedirect=1, Launch, Damage=120
+    # unsafe goes to PoolsApproach.SpikesLedge first
 
   pickup Pools.WellspringPath.MunchersLF:
     moki, Water:
@@ -13094,15 +13111,7 @@ anchor PoolsApproach.MarshBreakableWall at -820, -4185:  # At the breakable wall
       WaterDash, Damage=180, Pools.Wheel
       DoubleJump, Damage=200, TripleJump OR Dash
       DoubleJump, Sword, Hammer, Damage=200
-    unsafe:
-      Marsh.UpperPoolsPath.PoolsWall, Water, Bash, Grenade=1, Dash, DoubleJump OR Glide OR Sword OR Hammer OR Damage=20
-      Water, DoubleJump, Damage=40
-      Water, Launch
-      Water, Damage=80, Sword
-      Water, Damage=100
-      WaterDash, Damage=140, Dash
-      WaterDash, Damage=160, Sword
-      WaterDash, Damage=180
+    # unsafe goes to PoolsApproach.SpikesLedge first
   conn PoolsApproach.MillPath:  # dirty swims only. Clean water paths originate from OnTopOfWheel
     kii, Pools.WellspringPath.UnderwaterWall:
       Damage=60, WaterDash:
@@ -13127,6 +13136,18 @@ anchor PoolsApproach.MarshBreakableWall at -820, -4185:  # At the breakable wall
       Damage=130, WaterDash, DoubleJump
       Damage=140, WaterDash, Bash, Sword  # Bash to deal with the ennemy at the end
       Damage=180, WaterDash, Bash, Sword  # Bash to deal with the ennemy at the end
+    # unsafe goes to PoolsApproach.SpikesLedge first
+  conn PoolsApproach.SpikesLedge:
+    unsafe:
+      Launch OR AbilitySwap=3
+      GrenadeJump, DoubleJump  # from the friendly spikes right of the water
+      Bash, Grenade=1, Dash, DoubleJump OR Glide OR Sword OR Hammer OR Damage=20  # when the wall is here, throw the grenade, wallrun on the wall then dash from it + aerial dash to reach grenade
+      Damage=20:
+        GlideJump
+        DoubleJump, TripleJump OR Dash OR Sword OR Hammer
+      Damage=40, DoubleJump OR Dash OR Hammer
+      Damage=60, Sword
+      Damage=80
 
 anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
   refill Checkpoint:  # Need skills to get back to the anchor coordinates
@@ -13235,13 +13256,7 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
         Damage=100
         Damage=80, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1  # same as above but avoid a dboost with one energy weapon
       Damage=220, WaterDash
-    unsafe:
-      Water, WaterDash, Damage=60, Shuriken=2 OR Sentry=3
-      Water, DoubleJump, Bash, Grapple, Sword OR Hammer  # the air stalling to skip grapple is quite hard + need an upslash and a precise shot to get to the LF but you can't refill your upsash anywhere
-      Water, DoubleJump, Bash, Damage=20, Sword OR Hammer  # the air stalling to skip grapple is quite hard + need an upslash and a precise shot to get to the LF but you can't refill your upsash anywhere
-      Water, WaterDash, DoubleJump, Grapple  # the waterdash to get to the hc is really hard with keyboard swimming
-      Water, AerialHammerJump, Dash OR TripleJump OR Sword OR Glide OR Grapple OR Damage=20
-      Water, Bash, Damage=20, Hammer, Sword
+    # unsafe goes through PoolsApproach.SpikesLedge first
 
   # TODO the dirty water paths are all not accounting for an augmented dboost, but the nesting here is unmaintainable so not adding any of that for now
   conn PoolsApproach.MarshBreakableWall:
@@ -13341,38 +13356,14 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
         Sword, Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
         Hammer, Sentry=2
       Damage=180, Launch  # same as above but take an additional dboost in the spikes to reach the breakable wall
+    # unsafe goes through PoolsApproach.SpikesLedge first
+  conn PoolsApproach.SpikesLedge:
     unsafe:
-      Launch, Water OR Damage=160  # reset launch with ceiling
-      Water, WaterDash:
-        Damage=60, Spear=1, Blaze=1  # Same as above but more energy efficient. Use Blaze to avoid a dboost and Spear to reach the wall.
-        Grapple, Hammer OR Sword  # Need an upslash but you can't refill it anywhere near
-        Hammer, Damage=20, Glide OR Sword OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-        Sword, Glide, Damage=20
-        # DoubleJump, Dash, SpearJump=1
-        Dash, SpearJump=1  # https://www.twitch.tv/siriusashling/clip/BelovedFuriousEggnogDatSheffy-1Cdk106tpfBinvZZ
-      Water, Bash:
-        Grapple, DoubleJump OR Sword OR Hammer  # Need an upslash but you can't refill it anywhere near
-        Grapple, Flash=2, Damage=20
-        Dash, Damage=40
-        Damage=100
-        Grapple, Sword, Spear=1 OR Blaze=1
-        Damage=40, Hammer, Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-        DoubleJump, Dash, SpearJump=1
-      Water, DoubleJump, Damage=20, WaterDash OR Bash
-      Water, AerialHammerJump, Dash OR TripleJump OR Sword OR Glide OR Grapple OR SpearJump=1 OR Damage=20
-      Damage=60, WaterDash:
-        Launch
-        # Spear=1 OR Blaze=1  # ????????????? There's no way that works
-        Hammer, Shuriken=1
-      # Damage=80, WaterDash, DoubleJump, Glide OR Sword OR Shuriken=2 OR Blaze=4 OR Flash=2 OR Sentry=2  # walljump of the wall bellow the spikes at the end
-      Damage=60, WaterDash:  # Saving a dboost over the above requires catching the wall below the spiks while falling, then using the friendly spike to get across, but it is possible
-        DoubleJump, Glide OR Sword OR Shuriken=2 OR Blaze=4 OR Flash=2 OR Sentry=2
-        Dash, SpearJump=1
-      Damage=100, WaterDash:
-        Dash, Spear=1 OR Blaze=1
-        Sword, Flash=1 OR Sentry=1
-      Damage=160, Bash, Grapple, DoubleJump OR Sword
-      Damage=180, Bash, Grapple, Spear=2 OR Shuriken=2 OR Flash=2 OR Sentry=2
+      Launch, Water OR Damage=160
+      WaterDash, Water OR Damage=60
+      Water OR Damage=160:
+        Bash OR AerialHammerJump OR AbilitySwap=2
+        DoubleJump, GrenadeJump
   conn EastPools.LeverRoom:
     moki:
       Launch, Glide OR Water
