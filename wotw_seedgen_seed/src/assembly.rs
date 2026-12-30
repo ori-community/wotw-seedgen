@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_with::skip_serializing_none;
 use wotw_seedgen_data::{
     seed_language::output::{
-        ArithmeticOperator, ClientTrigger, Comparator, EqualityComparator, LogicOperator,
+        ArithmeticOperator, Comparator, EqualityComparator, GameEvent, LogicOperator,
     },
     Alignment, CoordinateSystem, EquipSlot, Equipment, HorizontalAnchor, Icon, MapIcon,
     UberIdentifier, VerticalAnchor, WheelItemPosition,
@@ -13,74 +13,78 @@ use wotw_seedgen_data::{
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Assembly {
-    /// Mappings of triggers to indices in `command_lookup`
-    pub triggers: Triggers,
-    /// [`Command`]s that are referenced from triggers and other commands by index
+    /// Bindings of events to indices in `instructions`
+    pub event_bindings: EventBindings,
+    /// [`Instruction`]s that are referenced from event bindings and other instructions by index
     ///
-    /// Each index may store multiple [`Command`]s to execute
-    pub command_lookup: Vec<Vec<Command>>,
+    /// Each index may store multiple [`Instruction`]s to execute
+    pub instructions: Vec<Vec<Instruction>>,
 }
 
-/// Map of the various trigger kinds
+/// Bindings of events to instructions
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct Triggers {
-    /// Specific client triggers that execute the command at the index
-    pub client: FxHashMap<ClientTrigger, usize>,
-    /// Commands for each shape by id
-    pub shape: FxHashMap<usize, ShapeCommands>,
-    /// Commands for wheel item by wheel id and position
-    pub wheel: FxHashMap<usize, FxHashMap<WheelItemPosition, WheelItemCommands>>,
-    /// UberState based triggers
+pub struct EventBindings {
+    /// UberState based event bindings
     ///
     /// The internal order of these must be preserved!
-    pub uber_state: Vec<UberStateTriggerMapping>,
+    pub uber_state: Vec<UberStateEventBindings>,
+    /// When the [`GameEvent`] triggers, execute the instructions at the index
+    pub game: FxHashMap<GameEvent, usize>,
+    /// Event bindings for each shape by id
+    pub shape: FxHashMap<usize, ShapeEventBindings>,
+    /// Event bindings for wheel item by wheel id and position
+    pub wheel: FxHashMap<usize, FxHashMap<WheelItemPosition, WheelItemEventBindings>>,
 }
 
-#[skip_serializing_none]
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ShapeCommands {
-    /// When the shape is entered, execute the command at the index
-    pub enter: Option<usize>,
-    /// When the shape is left, execute the command at the index
-    pub leave: Option<usize>,
-}
-
-#[skip_serializing_none]
-#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct WheelItemCommands {
-    pub ability_1: Option<usize>,
-    pub ability_2: Option<usize>,
-    pub ability_3: Option<usize>,
-}
-
-/// Whenever UberState changes should trigger according to the [`UberStateTrigger`],
-/// execute the command at the index.
+/// Based on [`UberStateEvent`], execute the instructions at the index.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct UberStateTriggerMapping(pub UberStateTrigger, pub usize);
+pub struct UberStateEventBindings(pub UberStateEvent, pub usize);
 
-/// Trigger based on UberState changes
+/// Event that triggers based on UberState changes
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
-pub enum UberStateTrigger {
-    /// Trigger on every change to an UberIdentifier
-    Binding(UberIdentifier),
-    /// Index into `command_lookup`
+pub enum UberStateEvent {
+    /// Trigger on every change to an UberState
+    Change(UberIdentifier),
+    /// Index into `instructions`
     ///
-    /// After executing the command, Boolean Memory 0 determines whether the condition is met.
-    /// The last result of executing the command should be saved, with an initial value of `false`.
-    /// The trigger should only fire if the last result was `false` and the current result is `true`
+    /// After executing the instructions, Boolean Memory 0 determines whether the condition is met.
+    /// The last result of executing the instructions should be saved, with the initial value determined on spawn.
+    /// The event should only trigger if the last result was `false` and the current result is `true`
     Condition(usize),
 }
 
-// TODO breakpoint/debug logging toggle command?
+/// Event bindings for a shape
+#[skip_serializing_none]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ShapeEventBindings {
+    /// When the shape is entered, execute the instructions at the index
+    pub enter: Option<usize>,
+    /// When the shape is left, execute the instructions at the index
+    pub leave: Option<usize>,
+}
 
-/// A Command, which may be used to affect the world, player or client state
+/// Event bindings for a wheel item
+#[skip_serializing_none]
+#[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WheelItemEventBindings {
+    /// When Ability1 is pressed, execute the instructions at the index
+    pub ability_1: Option<usize>,
+    /// When Ability2 is pressed, execute the instructions at the index
+    pub ability_2: Option<usize>,
+    /// When Ability3 is pressed, execute the instructions at the index
+    pub ability_3: Option<usize>,
+}
+
+// TODO breakpoint/debug logging toggle instructions?
+
+/// An instruction, which may be used to affect the world, player or client state
 ///
 /// Mirrors <https://github.com/ori-community/wotw-rando-client/blob/v5/src/Randomizer/seed/instructions>
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub enum Command {
+pub enum Instruction {
     /// Perform `operator` on Float Memory 0 and Float Memory 1 and store the result in Float Memory 0
     ArithmeticFloat(/*operator*/ ArithmeticOperator),
     /// Perform `operator` on Integer Memory 0 and Integer Memory 1 and store the result in Integer Memory 0
@@ -116,9 +120,9 @@ pub enum Command {
     ),
     /// Equip `equipment` into `slot`
     Equip(/*slot*/ EquipSlot, /*equipment*/ Equipment),
-    /// Execute the commands at `index` in command_lookup
+    /// Execute the instructions at `index`
     Execute(/*index*/ usize),
-    /// Execute the commands at `index` in command_lookup if Boolean Memory 0 is `true`
+    /// Execute the instructions at `index` if Boolean Memory 0 is `true`
     ExecuteIf(/*index*/ usize),
     /// Copy the value of `uber_identifier` into Boolean Memory 0
     FetchBoolean(/*uber_identifier*/ UberIdentifier),
@@ -176,7 +180,7 @@ pub enum Command {
     /// Create a queued message with String Memory 0 as content and Float Memory 0 as timeout
     MessageQueued(/*index*/ Option<usize>, /*priority*/ bool),
     /// Sets the pickup position for queued messages to (Float Memory 0, Float Memory 1) until the
-    /// end of the current command scope
+    /// end of the current instructions scope
     MessageQueuedScopedPickupPosition,
     /// Update the content of message `id` with String Memory 0
     MessageText(/*id*/ usize),
@@ -206,7 +210,7 @@ pub enum Command {
     ShapeDestroy(/*id*/ usize),
     /// Create a new rectangle defined by (Float Memory 0, Float Memory 1) and (Float Memory 2, Float Memory 3)
     ShapeRectangle(/*id*/ usize),
-    // TODO could instead do a SelectShopItem command and then omit the uber_identifier from all the other commands and similarly for other commands, might reduce seed size?
+    // TODO could instead do a SelectShopItem instruction and then omit the uber_identifier from all the other instructions and similarly for other instructions, might reduce seed size?
     /// Set the description of the shop item at `uber_identifier` to String Memory 0
     ShopItemDescription(/*uber_identifier*/ UberIdentifier),
     /// Set whether the shop item at `uber_identifier` is hidden based on Boolean Memory 0
@@ -248,17 +252,17 @@ pub enum Command {
     /// Copy the value of Boolean Memory 0 into `uber_identifier`
     StoreBoolean(
         /*uber_identifier*/ UberIdentifier,
-        /*fire_triggers*/ bool,
+        /*trigger_events*/ bool,
     ),
     /// Copy the value of Float Memory 0 into `uber_identifier`
     StoreFloat(
         /*uber_identifier*/ UberIdentifier,
-        /*fire_triggers*/ bool,
+        /*trigger_events*/ bool,
     ),
     /// Copy the value of Integer Memory 0 into `uber_identifier`
     StoreInteger(
         /*uber_identifier*/ UberIdentifier,
-        /*fire_triggers*/ bool,
+        /*trigger_events*/ bool,
     ),
     /// Check whether String Memory 0 contains String Memory 1
     StringContains,
@@ -270,7 +274,7 @@ pub enum Command {
     TriggerKeybind(/*bind*/ String),
     /// Unequip `equipment` from any slot it may be equipped in
     Unequip(/*equipment*/ Equipment),
-    // TODO preload area command
+    // TODO preload area instruction
     /// Warp the player to (Float Memory 0, Float Memory 1)
     Warp(/*instant*/ bool),
     /// Create a spirit well map icon with `id` that you can warp to at (Float Memory 0, Float Memory 1)

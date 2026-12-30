@@ -92,7 +92,10 @@ impl<'source> Recover<'source, Tokenizer> for RecoverCommandArg {
 // note: has hardcoded completions in lsp
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
 pub enum Content<'source> {
-    Event(Spanned<On>, Recoverable<Event<'source>, RecoverContent>),
+    EventBinding(
+        Spanned<On>,
+        Recoverable<EventBinding<'source>, RecoverContent>,
+    ),
     Function(
         Spanned<Fun>,
         Recoverable<FunctionDefinition<'source>, RecoverContent>,
@@ -112,40 +115,41 @@ pub enum Content<'source> {
 pub struct On;
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub struct Event<'source> {
-    pub trigger: Trigger<'source>,
+pub struct EventBinding<'source> {
+    pub event: Event<'source>,
     pub action: Recoverable<Action<'source>, RecoverContent>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub enum Trigger<'source> {
-    Client(Spanned<ClientTrigger>),
+pub enum Event<'source> {
+    Game(Spanned<GameEvent>),
     Shape(
-        Spanned<ShapeTriggerKind>,
-        Recoverable<ShapeTrigger<'source>, RecoverContent>,
+        Spanned<ShapeEventKind>,
+        Recoverable<ShapeEvent<'source>, RecoverContent>,
     ),
     Wheel(
-        Spanned<WheelTriggerKind>,
-        Recoverable<WheelTrigger<'source>, RecoverContent>,
+        Spanned<WheelEventKind>,
+        Recoverable<WheelEvent<'source>, RecoverContent>,
     ),
-    UberState(UberStateTrigger<'source>),
+    // TODO flatten?
+    UberState(UberStateEvent<'source>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast)]
 #[ast(case = "snake_case")]
-pub enum ShapeTriggerKind {
+pub enum ShapeEventKind {
     EnterShape,
     LeaveShape,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub struct ShapeTrigger<'source> {
+pub struct ShapeEvent<'source> {
     pub id: Spanned<&'source str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast)]
 #[ast(case = "snake_case")]
-pub enum WheelTriggerKind {
+pub enum WheelEventKind {
     Wheel,
     WheelAbility1,
     WheelAbility2,
@@ -153,16 +157,16 @@ pub enum WheelTriggerKind {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub struct WheelTrigger<'source> {
+pub struct WheelEvent<'source> {
     pub id: Spanned<&'source str>,
     pub position: Expression<'source>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub enum UberStateTrigger<'source> {
-    Binding(
+pub enum UberStateEvent<'source> {
+    Change(
         Spanned<Change>,
-        Recoverable<TriggerBinding<'source>, RecoverSkipExpression>,
+        Recoverable<UberStateChangeEvent<'source>, RecoverSkipExpression>,
     ),
     Condition(Expression<'source>),
 }
@@ -184,7 +188,7 @@ pub enum UberStateTrigger<'source> {
 )]
 #[ast(case = "snake_case")]
 #[strum(serialize_all = "snake_case")]
-pub enum ClientTrigger {
+pub enum GameEvent {
     /// When a new save is initialized, just before the spawn save is made
     Spawn,
     /// Whenever the game loads a save state. This happens for example after dying, when loading a
@@ -210,7 +214,7 @@ pub enum ClientTrigger {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub enum TriggerBinding<'source> {
+pub enum UberStateChangeEvent<'source> {
     UberIdentifier(UberIdentifier<'source>),
     Identifier(Spanned<Identifier<'source>>),
 }
@@ -426,7 +430,7 @@ pub enum Literal<'source> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Ast, EnumDiscriminants)]
 #[strum_discriminants(derive(VariantArray))]
 pub enum Constant {
-    ClientTrigger(ClientTrigger),
+    GameEvent(GameEvent),
     Skill(#[ast(with = "skill_ast::<E>")] Skill),
     Shard(#[ast(with = "shard_ast::<E>")] Shard),
     Teleporter(#[ast(with = "teleporter_ast::<E>")] Teleporter),
@@ -1022,10 +1026,12 @@ pub struct SetLogicStateArgs<'source>(pub Spanned<&'source str>);
 pub struct OnlySimulation;
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
-pub struct CommandOnlySimulation<'source>(pub Delimited<'{', Vec<EventContent<'source>>, '}'>);
+pub struct CommandOnlySimulation<'source>(
+    pub Delimited<'{', Vec<EventBindingContent<'source>>, '}'>,
+);
 
 // TODO No good recovery strategies that make sure not to escape Delimited...
-pub type EventContent<'source> = (Spanned<On>, Event<'source>);
+pub type EventBindingContent<'source> = (Spanned<On>, EventBinding<'source>);
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast)]
 #[ast(case = "snake_case")]
@@ -1054,7 +1060,7 @@ pub struct ItemOn;
 #[derive(Debug, Clone, PartialEq, Eq, Ast, Span)]
 pub struct ItemOnArgs<'source> {
     pub identifier: Spanned<Identifier<'source>>,
-    pub trigger: CommandArg<Trigger<'source>>,
+    pub event: CommandArg<Event<'source>>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Ast)]

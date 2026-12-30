@@ -1,4 +1,4 @@
-pub use crate::seed_language::ast::ClientTrigger;
+pub use crate::seed_language::ast::GameEvent;
 
 use super::{CommandBoolean, CommandVoid};
 use crate::{
@@ -19,25 +19,25 @@ use utoipa::ToSchema;
 
 /// The main event (:badumtsss:)
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct Events {
-    /// Special Client Triggers
-    pub client: ClientTriggerEvents,
-    /// Shape enter or leave triggers
+pub struct EventBindings {
+    /// [`GameEvent`] bindings
+    pub client: GameEventBindings,
+    /// Shape enter or leave event bindings
     pub shape: FxHashMap<usize, ShapeCommands>,
-    /// Wheel item triggers
+    /// Wheel item event bindings
     pub wheel: FxHashMap<(usize, WheelItemPosition), WheelItemCommands>,
-    /// Triggers that fire based on UberState changes
-    pub uber_state: UberStateEvents,
+    /// Event bindings based on UberState changes
+    pub uber_state: UberStateEventBindings,
 }
 
-impl Events {
+impl EventBindings {
     pub const NONE: Self = Self {
-        client: ClientTriggerEvents {
-            inner: [const { PartiallyOnlySimulation::new() }; ClientTrigger::VARIANTS.len()],
+        client: GameEventBindings {
+            inner: [const { PartiallyOnlySimulation::new() }; GameEvent::VARIANTS.len()],
         },
         shape: FxHashMap::with_hasher(FxBuildHasher),
         wheel: FxHashMap::with_hasher(FxBuildHasher),
-        uber_state: UberStateEvents::NONE,
+        uber_state: UberStateEventBindings::NONE,
     };
 
     pub fn shape(&mut self, id: usize) -> &mut ShapeCommands {
@@ -64,20 +64,20 @@ impl Events {
         })
     }
 
-    /// Open a scope for only_simulation events.
+    /// Open a scope for only_simulation event bindings.
     /// Everything added until [`Self::end_only_simulation`] will be only_simulation.
     pub fn start_only_simulation(&mut self) {
         self.modify_only_simulation_commands(PartiallyOnlySimulation::start_only_simulation);
         self.uber_state.start_only_simulation();
     }
 
-    /// Closes a scope for only_simulation events.
+    /// Closes a scope for only_simulation event bindings.
     pub fn end_only_simulation(&mut self) {
         self.modify_only_simulation_commands(PartiallyOnlySimulation::end_only_simulation);
         self.uber_state.end_only_simulation();
     }
 
-    /// Purges all only_simulation events.
+    /// Purges all only_simulation event bindings.
     /// This will break index references.
     pub fn purge_only_simulation(&mut self) {
         self.modify_only_simulation_commands(PartiallyOnlySimulation::purge_only_simulation);
@@ -113,75 +113,75 @@ impl Events {
     }
 }
 
-impl Index<ClientTrigger> for Events {
+impl Index<GameEvent> for EventBindings {
     type Output = PartiallyOnlySimulation<CommandVoid>;
 
-    fn index(&self, index: ClientTrigger) -> &Self::Output {
+    fn index(&self, index: GameEvent) -> &Self::Output {
         &self.client[index]
     }
 }
 
-impl IndexMut<ClientTrigger> for Events {
-    fn index_mut(&mut self, index: ClientTrigger) -> &mut Self::Output {
+impl IndexMut<GameEvent> for EventBindings {
+    fn index_mut(&mut self, index: GameEvent) -> &mut Self::Output {
         &mut self.client[index]
     }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct ClientTriggerEvents {
-    pub inner: [PartiallyOnlySimulation<CommandVoid>; ClientTrigger::VARIANTS.len()],
+pub struct GameEventBindings {
+    pub inner: [PartiallyOnlySimulation<CommandVoid>; GameEvent::VARIANTS.len()],
 }
 
-impl Index<ClientTrigger> for ClientTriggerEvents {
+impl Index<GameEvent> for GameEventBindings {
     type Output = PartiallyOnlySimulation<CommandVoid>;
 
-    fn index(&self, index: ClientTrigger) -> &Self::Output {
+    fn index(&self, index: GameEvent) -> &Self::Output {
         &self.inner[index as usize]
     }
 }
 
-impl IndexMut<ClientTrigger> for ClientTriggerEvents {
-    fn index_mut(&mut self, index: ClientTrigger) -> &mut Self::Output {
+impl IndexMut<GameEvent> for GameEventBindings {
+    fn index_mut(&mut self, index: GameEvent) -> &mut Self::Output {
         &mut self.inner[index as usize]
     }
 }
 
-impl IntoIterator for ClientTriggerEvents {
-    type Item = (ClientTrigger, PartiallyOnlySimulation<CommandVoid>);
+impl IntoIterator for GameEventBindings {
+    type Item = (GameEvent, PartiallyOnlySimulation<CommandVoid>);
 
     type IntoIter = iter::Zip<
-        array::IntoIter<ClientTrigger, { ClientTrigger::VARIANTS.len() }>,
-        array::IntoIter<PartiallyOnlySimulation<CommandVoid>, { ClientTrigger::VARIANTS.len() }>,
+        array::IntoIter<GameEvent, { GameEvent::VARIANTS.len() }>,
+        array::IntoIter<PartiallyOnlySimulation<CommandVoid>, { GameEvent::VARIANTS.len() }>,
     >;
 
     fn into_iter(self) -> Self::IntoIter {
-        iter::zip(ClientTrigger::VARIANTS, self.inner)
+        iter::zip(GameEvent::VARIANTS, self.inner)
     }
 }
 
-impl<'a> IntoIterator for &'a ClientTriggerEvents {
-    type Item = (ClientTrigger, &'a PartiallyOnlySimulation<CommandVoid>);
+impl<'a> IntoIterator for &'a GameEventBindings {
+    type Item = (GameEvent, &'a PartiallyOnlySimulation<CommandVoid>);
 
     type IntoIter = iter::Zip<
-        array::IntoIter<ClientTrigger, { ClientTrigger::VARIANTS.len() }>,
+        array::IntoIter<GameEvent, { GameEvent::VARIANTS.len() }>,
         slice::Iter<'a, PartiallyOnlySimulation<CommandVoid>>,
     >;
 
     fn into_iter(self) -> Self::IntoIter {
-        iter::zip(ClientTrigger::VARIANTS, &self.inner)
+        iter::zip(GameEvent::VARIANTS, &self.inner)
     }
 }
 
-impl<'a> IntoIterator for &'a mut ClientTriggerEvents {
-    type Item = (ClientTrigger, &'a mut PartiallyOnlySimulation<CommandVoid>);
+impl<'a> IntoIterator for &'a mut GameEventBindings {
+    type Item = (GameEvent, &'a mut PartiallyOnlySimulation<CommandVoid>);
 
     type IntoIter = iter::Zip<
-        array::IntoIter<ClientTrigger, { ClientTrigger::VARIANTS.len() }>,
+        array::IntoIter<GameEvent, { GameEvent::VARIANTS.len() }>,
         slice::IterMut<'a, PartiallyOnlySimulation<CommandVoid>>,
     >;
 
     fn into_iter(self) -> Self::IntoIter {
-        iter::zip(ClientTrigger::VARIANTS, &mut self.inner)
+        iter::zip(GameEvent::VARIANTS, &mut self.inner)
     }
 }
 
@@ -235,7 +235,7 @@ impl<T> PartiallyOnlySimulation<T> {
         }
     }
 
-    /// Initialize with `events` without registering any triggers. The events will be ignored in simulation.
+    /// Initialize from `inner`. The initial contents will not be subject to the only_simulation helpers.
     pub const fn from_vec(inner: Vec<T>) -> Self {
         Self {
             inner,
@@ -243,7 +243,7 @@ impl<T> PartiallyOnlySimulation<T> {
         }
     }
 
-    /// Open a scope for only_simulation events.
+    /// Open a scope for only_simulation event bindings.
     /// Everything added until [`Self::end_only_simulation`] will be only_simulation.
     /// Scopes cannot be nested.
     pub fn start_only_simulation(&mut self) {
@@ -252,7 +252,7 @@ impl<T> PartiallyOnlySimulation<T> {
         self.only_simulation.push(self.inner.len()..usize::MAX);
     }
 
-    /// Closes a scope for only_simulation events.
+    /// Closes a scope for only_simulation event bindings.
     pub fn end_only_simulation(&mut self) {
         let range = self
             .only_simulation
@@ -266,7 +266,7 @@ impl<T> PartiallyOnlySimulation<T> {
         }
     }
 
-    /// Purges all only_simulation events.
+    /// Purges all only_simulation event bindings.
     pub fn purge_only_simulation(&mut self) {
         for range in self.only_simulation.drain(..).rev() {
             self.inner.drain(range);
@@ -330,63 +330,63 @@ impl<T> IntoIterator for PartiallyOnlySimulation<T> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub struct UberStateEvents {
-    inner: PartiallyOnlySimulation<UberStateEvent>,
+pub struct UberStateEventBindings {
+    inner: PartiallyOnlySimulation<UberStateEventBinding>,
     state_map: FxHashMap<UberIdentifier, Vec<usize>>,
 }
 
-impl UberStateEvents {
+impl UberStateEventBindings {
     pub const NONE: Self = Self {
         inner: PartiallyOnlySimulation::new(),
         state_map: FxHashMap::with_hasher(FxBuildHasher),
     };
 
-    /// Initialize with `events` without registering any triggers. The events will be ignored in simulation.
-    pub fn from_vec_without_registering(events: Vec<UberStateEvent>) -> Self {
+    /// Initialize without registering any events. The events will be ignored in simulation.
+    pub fn from_vec_without_registering(event_bindings: Vec<UberStateEventBinding>) -> Self {
         Self {
-            inner: PartiallyOnlySimulation::from_vec(events),
+            inner: PartiallyOnlySimulation::from_vec(event_bindings),
             ..Self::NONE
         }
     }
 
-    /// Get a mutable reference to the underlying events.
-    /// Changes may invalidate references, such as for `!only_simulation` and [`Self::get_triggers`].
-    pub fn get_mut_without_registering(&mut self) -> &mut Vec<UberStateEvent> {
+    /// Get a mutable reference to the underlying event bindings.
+    /// Changes may invalidate references, such as for `!only_simulation` and [`Self::get_event_indices`].
+    pub fn get_mut_without_registering(&mut self) -> &mut Vec<UberStateEventBinding> {
         &mut self.inner
     }
 
-    /// Insert `event`, registering its triggers to function correctly in simulation.
+    /// Insert `event_binding`, registering it to function correctly in simulation.
     ///
-    /// Returns the index where `event` was inserted
-    pub fn insert(&mut self, event: UberStateEvent) -> usize {
-        let reads = event.trigger.contained_reads().collect::<Vec<_>>();
+    /// Returns the index where `event_binding` was inserted
+    pub fn insert(&mut self, event_binding: UberStateEventBinding) -> usize {
+        let reads = event_binding.event.contained_reads().collect::<Vec<_>>();
 
         let mut reads_iter = reads.iter();
         let Some(&read) = reads_iter.next() else {
             drop(reads_iter);
             let index = self.inner.len();
-            self.inner.push(event);
+            self.inner.push(event_binding);
             return index;
         };
 
         let is_in_only_simulation = self.inner.is_in_only_simulation();
         let merge_index = self
-            .last_trigger_index(read, is_in_only_simulation)
+            .last_event_index(read, is_in_only_simulation)
             .filter(|&index| {
-                self.inner[index].trigger == event.trigger
+                self.inner[index].event == event_binding.event
                     && reads_iter.all(|&read| {
-                        self.last_trigger_index(read, is_in_only_simulation) == Some(index)
+                        self.last_event_index(read, is_in_only_simulation) == Some(index)
                     })
             });
 
         let index = match merge_index {
             None => {
                 let index = self.inner.len();
-                self.inner.push(event);
+                self.inner.push(event_binding);
                 index
             }
             Some(merge_index) => {
-                self.inner[merge_index].command.append(event.command);
+                self.inner[merge_index].action.append(event_binding.action);
                 merge_index
             }
         };
@@ -398,70 +398,66 @@ impl UberStateEvents {
         index
     }
 
-    /// Extend from `iter`, registering all triggers to function correctly in simulation.
-    pub fn extend<I: IntoIterator<Item = UberStateEvent>>(&mut self, iter: I) {
-        for event in iter {
-            self.insert(event);
+    /// Extend from `iter`, registering all events to function correctly in simulation.
+    pub fn extend<I: IntoIterator<Item = UberStateEventBinding>>(&mut self, iter: I) {
+        for event_binding in iter {
+            self.insert(event_binding);
         }
     }
 
-    pub fn get_triggers(&self, uber_identifier: UberIdentifier) -> &[usize] {
+    pub fn get_event_indices(&self, uber_identifier: UberIdentifier) -> &[usize] {
         match self.state_map.get(&uber_identifier) {
             None => &[],
-            Some(triggers) => triggers,
+            Some(event_indices) => event_indices,
         }
     }
 
-    /// Open a scope for only_simulation events.
+    /// Open a scope for only_simulation event bindings.
     /// Everything added until [`Self::end_only_simulation`] will be only_simulation.
     fn start_only_simulation(&mut self) {
         self.inner.start_only_simulation()
     }
 
-    /// Closes a scope for only_simulation events.
+    /// Closes a scope for only_simulation event bindings.
     fn end_only_simulation(&mut self) {
         self.inner.end_only_simulation();
     }
 
-    /// Purges all only_simulation events.
+    /// Purges all only_simulation event bindings.
     /// This will break index references.
     fn purge_only_simulation(&mut self) {
         self.inner.purge_only_simulation();
     }
 
-    fn last_trigger_index(
-        &self,
-        read: UberIdentifier,
-        is_in_only_simulation: bool,
-    ) -> Option<usize> {
+    fn last_event_index(&self, read: UberIdentifier, is_in_only_simulation: bool) -> Option<usize> {
         let index = *self.state_map.get(&read)?.last()?;
-        let last_trigger_is_only_simulation = self.inner.only_simulation_contains(index);
-        (is_in_only_simulation == last_trigger_is_only_simulation).then_some(index)
+        let last_event_is_only_simulation = self.inner.only_simulation_contains(index);
+        (is_in_only_simulation == last_event_is_only_simulation).then_some(index)
     }
 }
 
-impl Deref for UberStateEvents {
-    type Target = PartiallyOnlySimulation<UberStateEvent>;
+impl Deref for UberStateEventBindings {
+    type Target = PartiallyOnlySimulation<UberStateEventBinding>;
 
     fn deref(&self) -> &Self::Target {
         &self.inner
     }
 }
 
-impl IntoIterator for UberStateEvents {
-    type Item = UberStateEvent;
+impl IntoIterator for UberStateEventBindings {
+    type Item = UberStateEventBinding;
 
-    type IntoIter = vec::IntoIter<UberStateEvent>;
+    type IntoIter = vec::IntoIter<UberStateEventBinding>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.inner.into_iter()
     }
 }
 
-impl<'a> IntoIterator for &'a UberStateEvents {
-    type Item = &'a UberStateEvent;
+impl<'a> IntoIterator for &'a UberStateEventBindings {
+    type Item = &'a UberStateEventBinding;
 
-    type IntoIter = slice::Iter<'a, UberStateEvent>;
+    type IntoIter = slice::Iter<'a, UberStateEventBinding>;
 
     fn into_iter(self) -> Self::IntoIter {
         self.inner.iter()
@@ -469,44 +465,44 @@ impl<'a> IntoIterator for &'a UberStateEvents {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UberStateEvent {
-    /// When to execute `command`
-    pub trigger: UberStateTrigger,
-    /// What to execute then `trigger` fires
-    pub command: CommandVoid,
+pub struct UberStateEventBinding {
+    /// When to execute `action`
+    pub event: UberStateEvent,
+    /// What to execute then `event` triggers
+    pub action: CommandVoid,
 }
 
-/// Trigger for an [`UberStateEvent`]
+/// UberState based events
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
-pub enum UberStateTrigger {
+pub enum UberStateEvent {
     /// Trigger on every change to an [`UberIdentifier`]
-    Binding(UberIdentifier),
-    /// Trigger when the [`TriggerCondition`]'s evaluation changes from `false` to `true`
-    Condition(TriggerCondition),
+    Change(UberIdentifier),
+    /// Trigger when the [`UberStateCondition`]'s evaluation changes from `false` to `true`
+    Condition(UberStateCondition),
 }
 
-impl UberStateTrigger {
-    pub fn pickup_trigger(uber_identifier: UberIdentifier, value: Option<i32>) -> Self {
-        Self::Condition(TriggerCondition::new(CommandBoolean::pickup_condition(
+impl UberStateEvent {
+    pub fn pickup(uber_identifier: UberIdentifier, value: Option<i32>) -> Self {
+        Self::Condition(UberStateCondition::new(CommandBoolean::pickup_condition(
             uber_identifier,
             value,
         )))
     }
 
     pub const fn multiworld(id: i32) -> Self {
-        Self::Binding(UberIdentifier::multiworld(id))
+        Self::Change(UberIdentifier::multiworld(id))
     }
 
     pub const fn as_multiworld(&self) -> Option<i32> {
         match self {
-            Self::Binding(uber_identifier) => uber_identifier.as_multiworld(),
+            Self::Change(uber_identifier) => uber_identifier.as_multiworld(),
             _ => None,
         }
     }
 
     pub const fn as_condition(&self) -> Option<&CommandBoolean> {
         match self {
-            UberStateTrigger::Condition(TriggerCondition { id: _, condition }) => Some(condition),
+            UberStateEvent::Condition(UberStateCondition { id: _, condition }) => Some(condition),
             _ => None,
         }
     }
@@ -514,7 +510,7 @@ impl UberStateTrigger {
     pub(crate) fn register<S: Simulation>(&mut self, event_index: usize, simulation: &mut S) {
         simulation
             .uber_states_mut()
-            .register_trigger(self, event_index);
+            .register_event(self, event_index);
 
         if let Self::Condition(condition) = self {
             condition.register(simulation);
@@ -524,13 +520,13 @@ impl UberStateTrigger {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct TriggerCondition {
+pub struct UberStateCondition {
     #[schema(value_type = Option<usize>)]
     pub id: EqIgnore<Option<usize>>,
     pub condition: CommandBoolean,
 }
 
-impl TriggerCondition {
+impl UberStateCondition {
     pub const fn new(condition: CommandBoolean) -> Self {
         Self {
             id: EqIgnore(None),

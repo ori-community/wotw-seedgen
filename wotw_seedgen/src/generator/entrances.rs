@@ -9,10 +9,11 @@ use rustc_hash::FxHashMap;
 use wotw_seedgen_data::{
     logic_language::output::EntranceId,
     seed_language::{
-        ast::ClientTrigger,
+        ast::GameEvent,
         compile::{store_boolean, store_integer},
         output::{
-            CommandBoolean, CommandsOutput, TriggerCondition, UberStateEvent, UberStateTrigger,
+            CommandBoolean, CommandsOutput, UberStateCondition, UberStateEvent,
+            UberStateEventBinding,
         },
         simulate::Simulation,
     },
@@ -113,7 +114,7 @@ pub fn generate_entrances(
                 ArrayVec::from_iter([31]),     // willowTopOutside
             ];
 
-            let spawn_commands = &mut output.events[ClientTrigger::Spawn];
+            let spawn_commands = &mut output.event_bindings[GameEvent::Spawn];
             spawn_commands.reserve(34);
             spawn_commands.push(store_boolean(
                 UberIdentifier::TRACKER_SHOW_VISITED_ENTRANCE_COUNT,
@@ -141,20 +142,26 @@ pub fn generate_entrances(
         let uber_identifier = UberIdentifier::entrances(entrance_id);
 
         world.store_integer(uber_identifier, target_entrance_id, output);
-        output.events[ClientTrigger::Spawn]
+        output.event_bindings[GameEvent::Spawn]
             .push(store_integer(uber_identifier, target_entrance_id));
 
         // If the target entrance is known to connect back to this entrance, mark
         // the target entrance as visited too once we went through this entrance
         if loop_size == 2 {
-            output.events.uber_state.insert(UberStateEvent {
-                trigger: UberStateTrigger::Condition(TriggerCondition::new(
-                    CommandBoolean::FetchBoolean {
-                        uber_identifier: UberIdentifier::entrances_known(entrance_id),
-                    },
-                )),
-                command: store_boolean(UberIdentifier::entrances_known(target_entrance_id), true),
-            });
+            output
+                .event_bindings
+                .uber_state
+                .insert(UberStateEventBinding {
+                    event: UberStateEvent::Condition(UberStateCondition::new(
+                        CommandBoolean::FetchBoolean {
+                            uber_identifier: UberIdentifier::entrances_known(entrance_id),
+                        },
+                    )),
+                    action: store_boolean(
+                        UberIdentifier::entrances_known(target_entrance_id),
+                        true,
+                    ),
+                });
         }
     }
 

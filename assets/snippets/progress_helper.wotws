@@ -106,8 +106,8 @@ on initialize set_wheel_item_data(
     progress_summary_icon,
 )
 on wheel_ability1 "root" Top switch_wheel("progress_helper")
-on wheel_ability2 "root" Top fire_client_trigger(progress_message)
-on wheel_ability3 "root" Top fire_client_trigger(progress_message)
+on wheel_ability2 "root" Top trigger_game_event(progress_message)
+on wheel_ability3 "root" Top trigger_game_event(progress_message)
 
 on initialize set_wheel_item_data(
     "progress_helper",
@@ -116,7 +116,7 @@ on initialize set_wheel_item_data(
     "[Ability1]View Summary",
     progress_summary_icon,
 )
-on wheel "progress_helper" Top fire_client_trigger(progress_message)
+on wheel "progress_helper" Top trigger_game_event(progress_message)
 
 on initialize set_wheel_item_data(
     "progress_helper",

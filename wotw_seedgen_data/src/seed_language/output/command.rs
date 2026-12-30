@@ -3,7 +3,7 @@ use super::{
     StringOrPlaceholder,
 };
 use crate::{
-    seed_language::{ast::ClientTrigger, compile, output::operation::Concatenator},
+    seed_language::{ast::GameEvent, compile, output::operation::Concatenator},
     Alignment, Area, CoordinateSystem, EquipSlot, Equipment, HorizontalAnchor, MapIcon,
     UberIdentifier, VerticalAnchor, WheelItemPosition,
 };
@@ -89,7 +89,7 @@ pub enum CommandBoolean {
     FetchBoolean { uber_identifier: UberIdentifier },
     /// Get the value stored under `id`
     GetBoolean { id: usize },
-    // TODO some kind of lint if things like this appear in trigger conditions
+    // TODO some kind of lint if things like this appear in UberState condition events
     /// Check if Ori is in box defined by the circle center (x, y) and radius r
     IsInCircle {
         x: Box<CommandFloat>,
@@ -543,23 +543,23 @@ pub enum CommandVoid {
         id: usize,
         fade: CommandBoolean,
     },
-    /// Store `value` in `uber_identifier` and fire any matching triggers
+    /// Store `value` in `uber_identifier` and trigger any matching events
     StoreBoolean {
         uber_identifier: UberIdentifier,
         value: CommandBoolean,
-        fire_triggers: bool,
+        trigger_events: bool,
     },
-    /// Store `value` in `uber_identifier` and fire any matching triggers
+    /// Store `value` in `uber_identifier` and trigger any matching events
     StoreInteger {
         uber_identifier: UberIdentifier,
         value: CommandInteger,
-        fire_triggers: bool,
+        trigger_events: bool,
     },
-    /// Store `value` in `uber_identifier` and fire any matching triggers
+    /// Store `value` in `uber_identifier` and trigger any matching events
     StoreFloat {
         uber_identifier: UberIdentifier,
         value: CommandFloat,
-        fire_triggers: bool,
+        trigger_events: bool,
     },
     /// Temporarily store `value` under `id`. The value should live at least until the next tick
     SetBoolean {
@@ -629,9 +629,9 @@ pub enum CommandVoid {
     Unequip {
         equipment: Equipment,
     },
-    /// Act as though the client would have sent `client_trigger`
-    FireClientTrigger {
-        client_trigger: ClientTrigger,
+    /// Act as though the client would have sent `game_event`
+    TriggerGameEvent {
+        game_event: GameEvent,
     },
     /// Act as though the user would have pressed `bind`
     // TODO add possible binds to data crate and then simulate

@@ -1,6 +1,6 @@
 use crate::{
     assets::{UberStateData, UberStateValue},
-    seed_language::{output::UberStateTrigger, simulate::Snapshot},
+    seed_language::{output::UberStateEvent, simulate::Snapshot},
     UberIdentifier,
 };
 use log::{trace, warn};
@@ -30,13 +30,13 @@ impl UberStates {
         }
     }
 
-    /// Register `trigger` to be checked in simulation.
-    pub fn register_trigger(&mut self, trigger: &UberStateTrigger, event_index: usize) {
-        for uber_identifier in trigger.contained_reads() {
+    /// Register `event` to be checked in simulation.
+    pub fn register_event(&mut self, event: &UberStateEvent, event_index: usize) {
+        for uber_identifier in event.contained_reads() {
             match self.states.get_mut(&uber_identifier) {
-                None => warn!("Trigger contained unknown UberState {uber_identifier}"),
+                None => warn!("Event contained unknown UberState {uber_identifier}"),
                 Some(entry) => {
-                    entry.triggers.push(event_index);
+                    entry.event_bindings.push(event_index);
                 }
             }
         }
@@ -51,11 +51,11 @@ impl UberStates {
             None => {
                 warn!("Attempted to write to unknown UberState {uber_identifier}");
 
-                &self.fallback.triggers
+                &self.fallback.event_bindings
             }
             Some(entry) => {
                 if entry.value == value {
-                    &self.fallback.triggers
+                    &self.fallback.event_bindings
                 } else {
                     if let Some(snapshot) = &mut self.snapshot {
                         snapshot.entry(uber_identifier).or_insert(entry.value);
@@ -70,7 +70,7 @@ impl UberStates {
 
                     // TODO type check maybe?
                     entry.value = value;
-                    &entry.triggers
+                    &entry.event_bindings
                 }
             }
         }
@@ -102,14 +102,14 @@ impl Snapshot for UberStates {
 #[derive(Debug, Clone)]
 struct UberStateEntry {
     value: UberStateValue,
-    triggers: Vec<usize>,
+    event_bindings: Vec<usize>,
 }
 
 impl UberStateEntry {
     fn new(value: UberStateValue) -> Self {
         Self {
             value,
-            triggers: vec![],
+            event_bindings: vec![],
         }
     }
 }

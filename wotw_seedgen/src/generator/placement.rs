@@ -28,9 +28,9 @@ use wotw_seedgen_data::{
     seed_language::{
         compile::{self, ORIGIN_WORLD_STRING},
         output::{
-            postprocess, ClientTrigger, CommandBoolean, CommandString, CommandVoid, CommandsOutput,
-            Concatenator, ContainedWrites, ContainedWritesExt, Events, IntermediateOutput,
-            IntoConstant, Operation, TriggerCondition, UberStateEvent, UberStateTrigger,
+            postprocess, CommandBoolean, CommandString, CommandVoid, CommandsOutput, Concatenator,
+            ContainedWrites, ContainedWritesExt, EventBindings, GameEvent, IntermediateOutput,
+            IntoConstant, Operation, UberStateCondition, UberStateEvent, UberStateEventBinding,
         },
         simulate::{Simulate, Simulation},
     },
@@ -714,7 +714,7 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
                 );
 
                 self.push_command(
-                    |events, command| events.client[ClientTrigger::Spawn].push(command),
+                    |event_bindings, command| event_bindings.client[GameEvent::Spawn].push(command),
                     command,
                     origin_world_index,
                     target_world_index,
@@ -820,7 +820,7 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
         );
 
         self.push_uber_state_event(
-            UberStateTrigger::pickup_trigger(pickup.uber_identifier, pickup.value),
+            UberStateEvent::pickup(pickup.uber_identifier, pickup.value),
             command,
             origin_world_index,
             target_world_index,
@@ -829,13 +829,13 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
 
     fn push_uber_state_event(
         &mut self,
-        trigger: UberStateTrigger,
+        event: UberStateEvent,
         command: CommandVoid,
         origin_world_index: usize,
         target_world_index: usize,
     ) {
         self.push_command(
-            push_uber_state_event(trigger),
+            push_uber_state_event_binding(event),
             command,
             origin_world_index,
             target_world_index,
@@ -844,15 +844,15 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
 
     fn push_command<F>(
         &mut self,
-        trigger: F,
+        push_event_binding: F,
         command: CommandVoid,
         origin_world_index: usize,
         target_world_index: usize,
     ) where
-        F: FnOnce(&mut Events, CommandVoid),
+        F: FnOnce(&mut EventBindings, CommandVoid),
     {
         if origin_world_index == target_world_index {
-            self.worlds[origin_world_index].push_command(trigger, command);
+            self.worlds[origin_world_index].push_event_binding(push_event_binding, command);
         } else {
             let uber_identifier = self.multiworld_state();
             let message = self.origin_name(&command, target_world_index);
@@ -864,8 +864,8 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
             };
             let store_command = compile::store_boolean(uber_identifier, true);
 
-            self.worlds[origin_world_index].push_command(
-                trigger,
+            self.worlds[origin_world_index].push_event_binding(
+                push_event_binding,
                 CommandVoid::Multi {
                     commands: vec![message_command, store_command],
                 },
@@ -880,8 +880,8 @@ impl<'graph, 'settings, 'perf, 'log> Context<'graph, 'settings, 'perf, 'log> {
                 value: "".into(),
             };
 
-            self.worlds[target_world_index].push_uber_state_event(
-                UberStateTrigger::Binding(uber_identifier), // this is server synced and can't change to false,
+            self.worlds[target_world_index].push_uber_state_event_binding(
+                UberStateEvent::Change(uber_identifier), // this is server synced and can't change to false,
                 CommandVoid::Multi {
                     commands: vec![set_command, command, unset_command],
                 },
@@ -982,9 +982,9 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
 
         let item_pool = item_pool.finish();
 
-        world.simulate(&ClientTrigger::Initialize, &output.commands);
-        world.simulate(&ClientTrigger::Spawn, &output.commands);
-        world.simulate(&ClientTrigger::SaveLoaded, &output.commands);
+        world.simulate(&GameEvent::Initialize, &output.commands);
+        world.simulate(&GameEvent::Spawn, &output.commands);
+        world.simulate(&GameEvent::SaveLoaded, &output.commands);
 
         let initial_ks_cost = world.reached_ks_cost();
 
@@ -1206,12 +1206,15 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
             command.simulate(&mut self.world, &self.output.commands);
         }
 
-        let events = &mut self.output.commands.events.uber_state;
-        let trigger = UberStateTrigger::Condition(TriggerCondition::new(condition));
-        let event_index = events.insert(UberStateEvent { trigger, command });
+        let event_bindings = &mut self.output.commands.event_bindings.uber_state;
+        let event = UberStateEvent::Condition(UberStateCondition::new(condition));
+        let event_index = event_bindings.insert(UberStateEventBinding {
+            event,
+            action: command,
+        });
         if !already_reached {
-            let trigger = &mut events.get_mut_without_registering()[event_index].trigger;
-            self.world.register_trigger(trigger, event_index);
+            let event = &mut event_bindings.get_mut_without_registering()[event_index].event;
+            self.world.register_event(event, event_index);
         }
     }
 
@@ -1677,8 +1680,8 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
 
         self.write_placement_spoiler(pickup, &command, placement_spoiler);
 
-        self.push_uber_state_event_with_simulation(
-            UberStateTrigger::pickup_trigger(pickup.uber_identifier, pickup.value),
+        self.push_uber_state_event_binding_with_simulation(
+            UberStateEvent::pickup(pickup.uber_identifier, pickup.value),
             command,
             simulate,
         );
@@ -1694,8 +1697,8 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
         self.spirit_light_placements_remaining =
             self.spirit_light_placements_remaining.saturating_sub(1);
         let command = compile::spirit_light(amount.into(), &mut self.rng);
-        self.place_with_simulation(pickup, command, placement_spoiler, |_, world, events| {
-            world.add_spirit_light(amount, events);
+        self.place_with_simulation(pickup, command, placement_spoiler, |_, world, output| {
+            world.add_spirit_light(amount, output);
         });
     }
 
@@ -1708,39 +1711,43 @@ impl<'graph, 'settings, 'perf, 'log> WorldContext<'graph, 'settings, 'perf, 'log
         self.place_with_simulation(pickup, command, placement_spoiler, |_, _, _| {});
     }
 
-    fn push_uber_state_event_with_simulation<F>(
+    fn push_uber_state_event_binding_with_simulation<F>(
         &mut self,
-        trigger: UberStateTrigger,
+        event: UberStateEvent,
         command: CommandVoid,
         simulate: F,
     ) where
         F: FnOnce(&CommandVoid, &mut World<'graph, 'settings, 'perf, 'log>, &CommandsOutput),
     {
-        self.push_command_with_simulation(push_uber_state_event(trigger), command, simulate);
+        self.push_event_binding_with_simulation(
+            push_uber_state_event_binding(event),
+            command,
+            simulate,
+        );
     }
 
-    fn push_uber_state_event(&mut self, trigger: UberStateTrigger, command: CommandVoid) {
-        self.push_uber_state_event_with_simulation(trigger, command, CommandVoid::simulate);
+    fn push_uber_state_event_binding(&mut self, event: UberStateEvent, command: CommandVoid) {
+        self.push_uber_state_event_binding_with_simulation(event, command, CommandVoid::simulate);
     }
 
-    fn push_command_with_simulation<FT, FS>(
+    fn push_event_binding_with_simulation<FE, FS>(
         &mut self,
-        trigger: FT,
+        push_event_binding: FE,
         command: CommandVoid,
         simulate: FS,
     ) where
-        FT: FnOnce(&mut Events, CommandVoid),
+        FE: FnOnce(&mut EventBindings, CommandVoid),
         FS: FnOnce(&CommandVoid, &mut World<'graph, 'settings, 'perf, 'log>, &CommandsOutput),
     {
         simulate(&command, &mut self.world, &self.output.commands);
-        trigger(&mut self.output.commands.events, command);
+        push_event_binding(&mut self.output.commands.event_bindings, command);
     }
 
-    fn push_command<F>(&mut self, trigger: F, command: CommandVoid)
+    fn push_event_binding<F>(&mut self, push_event_binding: F, command: CommandVoid)
     where
-        F: FnOnce(&mut Events, CommandVoid),
+        F: FnOnce(&mut EventBindings, CommandVoid),
     {
-        self.push_command_with_simulation(trigger, command, CommandVoid::simulate);
+        self.push_event_binding_with_simulation(push_event_binding, command, CommandVoid::simulate);
     }
 
     fn write_placement_spoiler(
@@ -1837,10 +1844,13 @@ impl OrderingDistribution {
     }
 }
 
-fn push_uber_state_event(trigger: UberStateTrigger) -> impl FnOnce(&mut Events, CommandVoid) {
-    move |events, command| {
-        events
-            .uber_state
-            .insert(UberStateEvent { trigger, command });
+fn push_uber_state_event_binding(
+    event: UberStateEvent,
+) -> impl FnOnce(&mut EventBindings, CommandVoid) {
+    move |event_bindings, command| {
+        event_bindings.uber_state.insert(UberStateEventBinding {
+            event,
+            action: command,
+        });
     }
 }

@@ -13,7 +13,7 @@ use wotw_seedgen_data::{
     assets::PickupsEntry,
     logic_language::output::{Graph, Node},
     seed_language::{
-        ast::ClientTrigger,
+        ast::GameEvent,
         compile::store_boolean,
         output::{CommandBoolean, CommandVoid, IntermediateOutput},
         simulate::{Simulate, Simulation, Snapshot},
@@ -263,7 +263,7 @@ impl<'world, 'graph, 'settings, 'perf, 'index, 'pool, 'output, 'log>
         match spawn_node.identifier() {
             "EastPools.Teleporter" => {
                 // Lower the water at the pools teleporter if we spawn there
-                self.output.commands.events[ClientTrigger::Spawn]
+                self.output.commands.event_bindings[GameEvent::Spawn]
                     .push(store_boolean(UberIdentifier::new(5377, 63173), true));
             }
             "MidnightBurrows.Teleporter"
@@ -285,7 +285,7 @@ impl<'world, 'graph, 'settings, 'perf, 'index, 'pool, 'output, 'log>
             | "WillowsEnd.ShriekArena" => {}
             _ => {
                 if let Some(spawn_position) = spawn_node.position() {
-                    self.output.commands.events[ClientTrigger::Spawn].push(CommandVoid::WarpIcon {
+                    self.output.commands.event_bindings[GameEvent::Spawn].push(CommandVoid::WarpIcon {
                         id: 0,
                         x: spawn_position.x.into(),
                         y: spawn_position.y.into(),

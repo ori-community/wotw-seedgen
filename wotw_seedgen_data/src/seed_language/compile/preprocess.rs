@@ -9,9 +9,6 @@ use crate::seed_language::{
 use rustc_hash::FxHashMap;
 use wotw_seedgen_parse::{Error, Identifier, Recoverable, Span, Spanned, SpannedOption};
 
-// TODO our preprocessing is a bit weird. For instance if you want to use an event
-// from a parent file, it fails to resolve with an odd error message
-
 pub(crate) struct Preprocessor {
     pub output: PreprocessorOutput,
     pub errors: Vec<Error>,

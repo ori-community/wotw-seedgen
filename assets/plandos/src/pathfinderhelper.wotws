@@ -639,7 +639,7 @@ fun world_reset() {
     )
     // Fallback if an exclude is missing above, will spam the UberState log though.
     // Ideally this does nothing.
-    fire_client_trigger(spawn)
+    trigger_game_event(spawn)
     controlled_priority_message("response", "@World Reset@", 4)
 }
 

@@ -1,8 +1,10 @@
-use crate::seed_language::{compile::item_message_without_origin_world, output::TriggerCondition};
+use crate::seed_language::{
+    compile::item_message_without_origin_world, output::UberStateCondition,
+};
 
 use super::{
     intermediate::Literal, Command, CommandArea, CommandBoolean, CommandFloat, CommandInteger,
-    CommandString, CommandVoid, Operation, StringOrPlaceholder, UberStateTrigger,
+    CommandString, CommandVoid, Operation, StringOrPlaceholder, UberStateEvent,
 };
 use itertools::Itertools;
 use logos::Logos;
@@ -33,7 +35,7 @@ impl Display for StringOrPlaceholder {
             StringOrPlaceholder::AreaOfPlaceholder(item) => {
                 write!(f, "area_of({item})")
             }
-            StringOrPlaceholder::ItemOnPlaceholder(trigger) => write!(f, "item_on({trigger})"),
+            StringOrPlaceholder::ItemOnPlaceholder(event) => write!(f, "item_on({event})"),
             StringOrPlaceholder::CountInAreaPlaceholder(items, area) => {
                 write!(f, "count_in_area({area}, [{}])", items.iter().format(", "))
             }
@@ -41,16 +43,16 @@ impl Display for StringOrPlaceholder {
     }
 }
 
-impl Display for UberStateTrigger {
+impl Display for UberStateEvent {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            UberStateTrigger::Binding(uber_identifier) => write!(f, "change {uber_identifier}"),
-            UberStateTrigger::Condition(condition) => condition.fmt(f),
+            UberStateEvent::Change(uber_identifier) => write!(f, "change {uber_identifier}"),
+            UberStateEvent::Condition(condition) => condition.fmt(f),
         }
     }
 }
 
-impl Display for TriggerCondition {
+impl Display for UberStateCondition {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.condition.fmt(f)
     }
@@ -282,29 +284,29 @@ impl Display for CommandVoid {
             CommandVoid::StoreBoolean {
                 uber_identifier,
                 value,
-                fire_triggers,
+                trigger_events,
             } => write!(
                 f,
                 "store_boolean{}({uber_identifier}, {value})",
-                store_suffix(*fire_triggers)
+                store_suffix(*trigger_events)
             ),
             CommandVoid::StoreInteger {
                 uber_identifier,
                 value,
-                fire_triggers,
+                trigger_events,
             } => write!(
                 f,
                 "store_integer{}({uber_identifier}, {value})",
-                store_suffix(*fire_triggers)
+                store_suffix(*trigger_events)
             ),
             CommandVoid::StoreFloat {
                 uber_identifier,
                 value,
-                fire_triggers,
+                trigger_events,
             } => write!(
                 f,
                 "store_float{}({uber_identifier}, {value})",
-                store_suffix(*fire_triggers)
+                store_suffix(*trigger_events)
             ),
             CommandVoid::SetBoolean { id, value } => write!(f, "set_boolean({id}, {value})"),
             CommandVoid::SetInteger { id, value } => write!(f, "set_integer({id}, {value})"),
@@ -327,8 +329,8 @@ impl Display for CommandVoid {
             CommandVoid::InstantWarp { x, y } => write!(f, "instant_warp({x}, {y})"),
             CommandVoid::Equip { slot, equipment } => write!(f, "equip({slot}, {equipment})"),
             CommandVoid::Unequip { equipment } => write!(f, "unequip({equipment})"),
-            CommandVoid::FireClientTrigger { client_trigger } => {
-                write!(f, "fire_client_trigger({client_trigger})")
+            CommandVoid::TriggerGameEvent { game_event } => {
+                write!(f, "trigger_game_event({game_event})")
             }
             CommandVoid::TriggerKeybind { bind } => write!(f, "trigger_keybind({bind})"),
             CommandVoid::EnableServerSync { uber_identifier } => {
@@ -488,8 +490,8 @@ pub fn strip_invisible_characters(s: &str) -> String {
     result
 }
 
-fn store_suffix(fire_triggers: bool) -> &'static str {
-    if fire_triggers {
+fn store_suffix(trigger_events: bool) -> &'static str {
+    if trigger_events {
         ""
     } else {
         "_without_triggers"

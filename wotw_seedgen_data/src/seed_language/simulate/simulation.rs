@@ -1,7 +1,7 @@
 use crate::{
     assets::UberStateValue,
     seed_language::{
-        output::{CommandsOutput, UberStateTrigger},
+        output::{CommandsOutput, UberStateEvent},
         simulate::{
             condition_values::ConditionValues, set_uber_state, shop_state::ShopState, Heap,
             Simulate, Stack, UberStates, WorldState,
@@ -52,8 +52,8 @@ pub trait Simulation: Sized {
     }
 
     #[inline]
-    fn register_trigger(&mut self, trigger: &mut UberStateTrigger, event_index: usize) {
-        trigger.register(event_index, self);
+    fn register_event(&mut self, event: &mut UberStateEvent, event_index: usize) {
+        event.register(event_index, self);
     }
 
     #[inline]
@@ -288,13 +288,13 @@ pub trait Simulation: Sized {
     /// # Examples
     ///
     /// ```
-    /// # use wotw_seedgen_data::seed_language::{output::UberStateEvents, simulate::UberStates};
+    /// # use wotw_seedgen_data::seed_language::{output::UberStateEventBindings, simulate::UberStates};
     /// # use wotw_seedgen_data::assets::{KnownAssetFileAccess, Pickups, States, TEST_ASSETS};
     /// use wotw_seedgen_data::seed_language::simulate::{WorldState, Simulation};
     ///
     /// # let uber_states = TEST_ASSETS.uber_states.clone();
-    /// # let mut events = UberStateEvents::default();
-    /// let world_state = WorldState::new(uber_states, &mut events);
+    /// # let mut event_bindings = UberStateEventBindings::default();
+    /// let world_state = WorldState::new(uber_states, &mut event_bindings);
     /// assert_eq!(world_state.max_life(), 30.0);
     /// ```
     #[inline]
@@ -314,13 +314,13 @@ pub trait Simulation: Sized {
     /// # Examples
     ///
     /// ```
-    /// # use wotw_seedgen_data::seed_language::{output::UberStateEvents, simulate::UberStates};
+    /// # use wotw_seedgen_data::seed_language::{output::UberStateEventBindings, simulate::UberStates};
     /// # use wotw_seedgen_data::assets::{KnownAssetFileAccess, Pickups, States, TEST_ASSETS};
     /// use wotw_seedgen_data::seed_language::simulate::{WorldState, Simulation};
     ///
     /// # let uber_states = TEST_ASSETS.uber_states.clone();
-    /// # let mut events = UberStateEvents::default();
-    /// let world_state = WorldState::new(uber_states, &mut events);
+    /// # let mut event_bindings = UberStateEventBindings::default();
+    /// let world_state = WorldState::new(uber_states, &mut event_bindings);
     /// assert_eq!(world_state.max_energy(), 3.0);
     /// ```
     #[inline]

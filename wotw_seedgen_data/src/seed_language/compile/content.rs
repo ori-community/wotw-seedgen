@@ -1,11 +1,11 @@
 use super::{Compile, SnippetCompiler};
 use crate::{
     seed_language::{
-        ast::{self, TriggerBinding},
+        ast::{self, UberStateChangeEvent},
         compile::error::type_error,
         output::{
-            Command, CommandVoid, Literal, TriggerCondition, UberStateEvent, UberStateTrigger,
-            VariableValue,
+            Command, CommandVoid, Literal, UberStateCondition, UberStateEvent,
+            UberStateEventBinding, VariableValue,
         },
         types::Type,
     },
@@ -18,8 +18,8 @@ impl<'source> Compile<'source> for ast::Content<'source> {
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
         match self {
-            ast::Content::Event(_, event) => {
-                event.compile(compiler);
+            ast::Content::EventBinding(_, event_binding) => {
+                event_binding.compile(compiler);
             }
             ast::Content::Function(_, function) => {
                 function.compile(compiler);
@@ -34,7 +34,7 @@ impl<'source> Compile<'source> for ast::Content<'source> {
     }
 }
 
-impl<'source> Compile<'source> for ast::Event<'source> {
+impl<'source> Compile<'source> for ast::EventBinding<'source> {
     type Output = ();
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
@@ -45,59 +45,64 @@ impl<'source> Compile<'source> for ast::Event<'source> {
             .flatten()
             .and_then(|command| command.expect_void(compiler, span));
 
-        match self.trigger {
-            ast::Trigger::Client(client_trigger) => {
+        match self.event {
+            ast::Event::Game(game_event) => {
                 if let Some(command) = command {
-                    compiler.global.output.commands.events[client_trigger.data].push(command);
+                    compiler.global.output.commands.event_bindings[game_event.data].push(command);
                 }
             }
-            ast::Trigger::Shape(kind, shape_trigger) => {
-                let id = shape_trigger.compile(compiler);
+            ast::Event::Shape(kind, shape_event) => {
+                let id = shape_event.compile(compiler);
 
                 if let (Some(id), Some(command)) = (id, command) {
-                    let commands = compiler.global.output.commands.events.shape(id);
+                    let commands = compiler.global.output.commands.event_bindings.shape(id);
 
                     match kind.data {
-                        ast::ShapeTriggerKind::EnterShape => commands.enter.push(command),
-                        ast::ShapeTriggerKind::LeaveShape => commands.leave.push(command),
+                        ast::ShapeEventKind::EnterShape => commands.enter.push(command),
+                        ast::ShapeEventKind::LeaveShape => commands.leave.push(command),
                     }
                 }
             }
-            ast::Trigger::Wheel(kind, wheel_trigger) => {
-                let wheel_trigger = wheel_trigger.compile(compiler);
+            ast::Event::Wheel(kind, wheel_event) => {
+                let wheel_event = wheel_event.compile(compiler);
 
-                if let (Some(Some((id, position))), Some(command)) = (wheel_trigger, command) {
-                    let commands = compiler.global.output.commands.events.wheel(id, position);
+                if let (Some(Some((id, position))), Some(command)) = (wheel_event, command) {
+                    let commands = compiler
+                        .global
+                        .output
+                        .commands
+                        .event_bindings
+                        .wheel(id, position);
 
                     match kind.data {
-                        ast::WheelTriggerKind::Wheel => {
+                        ast::WheelEventKind::Wheel => {
                             // TODO this would benefit from a dedup at a later stage or from a generated lookup command
                             // which I think we're not allowed to do due to open index assumptions
                             commands.ability_1.push(command.clone());
                             commands.ability_2.push(command.clone());
                             commands.ability_3.push(command);
                         }
-                        ast::WheelTriggerKind::WheelAbility1 => commands.ability_1.push(command),
-                        ast::WheelTriggerKind::WheelAbility2 => commands.ability_2.push(command),
-                        ast::WheelTriggerKind::WheelAbility3 => commands.ability_3.push(command),
+                        ast::WheelEventKind::WheelAbility1 => commands.ability_1.push(command),
+                        ast::WheelEventKind::WheelAbility2 => commands.ability_2.push(command),
+                        ast::WheelEventKind::WheelAbility3 => commands.ability_3.push(command),
                     }
                 }
             }
-            ast::Trigger::UberState(event_trigger) => {
-                let trigger = event_trigger.compile(compiler);
+            ast::Event::UberState(event) => {
+                let event = event.compile(compiler);
 
-                if let (Some(trigger), Some(command)) = (trigger, command) {
-                    let events = &mut compiler.global.output.commands.events;
-                    events
+                if let (Some(event), Some(action)) = (event, command) {
+                    let event_bindings = &mut compiler.global.output.commands.event_bindings;
+                    event_bindings
                         .uber_state
-                        .insert(UberStateEvent { trigger, command });
+                        .insert(UberStateEventBinding { event, action });
                 }
             }
         }
     }
 }
 
-impl<'source> Compile<'source> for ast::ShapeTrigger<'source> {
+impl<'source> Compile<'source> for ast::ShapeEvent<'source> {
     type Output = usize;
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
@@ -107,7 +112,7 @@ impl<'source> Compile<'source> for ast::ShapeTrigger<'source> {
     }
 }
 
-impl<'source> Compile<'source> for ast::WheelTrigger<'source> {
+impl<'source> Compile<'source> for ast::WheelEvent<'source> {
     type Output = Option<(usize, WheelItemPosition)>;
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
@@ -123,21 +128,21 @@ impl<'source> Compile<'source> for ast::WheelTrigger<'source> {
     }
 }
 
-impl<'source> Compile<'source> for ast::UberStateTrigger<'source> {
-    type Output = Option<UberStateTrigger>;
+impl<'source> Compile<'source> for ast::UberStateEvent<'source> {
+    type Output = Option<UberStateEvent>;
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
         match self {
-            ast::UberStateTrigger::Binding(_, binding) => {
+            ast::UberStateEvent::Change(_, binding) => {
                 let binding = binding.value.into_option()?;
 
                 let span = binding.span();
 
                 let uber_state = match binding {
-                    TriggerBinding::UberIdentifier(uber_identifier) => {
+                    UberStateChangeEvent::UberIdentifier(uber_identifier) => {
                         uber_identifier.compile(compiler)?
                     }
-                    TriggerBinding::Identifier(identifier) => {
+                    UberStateChangeEvent::Identifier(identifier) => {
                         match compiler.resolve_variable(&identifier)? {
                             VariableValue::Literal(Literal::UberIdentifier(uber_state)) => {
                                 uber_state.clone()
@@ -157,7 +162,7 @@ impl<'source> Compile<'source> for ast::UberStateTrigger<'source> {
                 };
 
                 if uber_state.value.is_none() {
-                    Some(UberStateTrigger::Binding(uber_state.uber_identifier))
+                    Some(UberStateEvent::Change(uber_state.uber_identifier))
                 } else {
                     let mut error = Error::error(
                         "cannot bind to an alias which resolves to an integer comparison"
@@ -182,10 +187,10 @@ impl<'source> Compile<'source> for ast::UberStateTrigger<'source> {
                     None
                 }
             }
-            ast::UberStateTrigger::Condition(expression) => expression
+            ast::UberStateEvent::Condition(expression) => expression
                 .compile_into(compiler)
-                .map(TriggerCondition::new)
-                .map(UberStateTrigger::Condition),
+                .map(UberStateCondition::new)
+                .map(UberStateEvent::Condition),
         }
     }
 }

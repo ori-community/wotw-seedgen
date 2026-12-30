@@ -8,7 +8,7 @@ use wotw_seedgen_data::{
     seed_language::{
         ast::Snippet,
         compile::{self, Compiler},
-        output::{CommandInteger, CommandVoid, CommandsOutput, UberStateEvents},
+        output::{CommandInteger, CommandVoid, CommandsOutput, UberStateEventBindings},
         simulate::{Simulation, WorldState},
     },
     Difficulty, UberIdentifier, WorldSettings,
@@ -91,7 +91,7 @@ fn simulation(c: &mut Criterion) {
 
     let mut world = WorldState::new(
         TEST_ASSETS.uber_states.clone(),
-        &mut UberStateEvents::default(),
+        &mut UberStateEventBindings::default(),
     );
 
     let uber_identifier = UberIdentifier::GORLEK_ORE;

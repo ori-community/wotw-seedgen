@@ -11,7 +11,7 @@ pub use package::SeedReader;
 pub use plando_attributes::PlandoAttributes;
 pub use seedgen_info::SeedgenInfo;
 
-use assembly::{Assembly, Command};
+use assembly::{Assembly, Instruction};
 use indexmap::IndexMap;
 use rustc_hash::{FxBuildHasher, FxHashMap};
 use serde::Serialize;
@@ -66,7 +66,7 @@ impl Seed {
                 compiler_data: output.assets.debug.unwrap_or_default(),
                 indexed_lookup: seed
                     .assembly
-                    .command_lookup
+                    .instructions
                     .iter()
                     .cloned()
                     .enumerate()
@@ -124,5 +124,5 @@ impl Preload {
 #[serde(rename_all = "camelCase")]
 struct DebugData {
     compiler_data: DebugOutput,
-    indexed_lookup: IndexMap<usize, Vec<Command>, FxBuildHasher>,
+    indexed_lookup: IndexMap<usize, Vec<Instruction>, FxBuildHasher>,
 }

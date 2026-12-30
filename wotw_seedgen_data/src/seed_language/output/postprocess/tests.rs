@@ -9,14 +9,15 @@ use crate::{
         compile::{clean_water, store_boolean},
         output::{
             postprocess::{count_in_area_message, postprocess},
-            CommandString, CommandVoid, CommandsOutput, Events, IntermediateOutput, ItemMetadata,
-            PlaceholderMap, StringOrPlaceholder, UberStateEvent, UberStateEvents, UberStateTrigger,
+            CommandString, CommandVoid, CommandsOutput, EventBindings, IntermediateOutput,
+            ItemMetadata, PlaceholderMap, StringOrPlaceholder, UberStateEvent,
+            UberStateEventBinding, UberStateEventBindings,
         },
     },
     Area, UberIdentifier,
 };
 
-static MARSH_TRIGGER: LazyLock<UberStateTrigger> = LazyLock::new(|| {
+static MARSH_EVENT: LazyLock<UberStateEvent> = LazyLock::new(|| {
     let uber_identifier = TEST_ASSETS
         .expect_pickups()
         .entries
@@ -25,7 +26,7 @@ static MARSH_TRIGGER: LazyLock<UberStateTrigger> = LazyLock::new(|| {
         .unwrap()
         .uber_identifier;
 
-    UberStateTrigger::pickup_trigger(uber_identifier, None)
+    UberStateEvent::pickup(uber_identifier, None)
 });
 
 macro_rules! test {
@@ -76,7 +77,7 @@ fn area_of() {
 
 #[test]
 fn item_on() {
-    let placeholder = StringOrPlaceholder::ItemOnPlaceholder(Box::new(MARSH_TRIGGER.clone()));
+    let placeholder = StringOrPlaceholder::ItemOnPlaceholder(Box::new(MARSH_EVENT.clone()));
 
     test!(
         [test_output(vec![
@@ -156,11 +157,11 @@ fn test_postprocess<const N: usize>(commands: [CommandsOutput; N]) -> Vec<Placeh
     )
 }
 
-fn test_output(events: Vec<UberStateEvent>) -> CommandsOutput {
+fn test_output(event_bindings: Vec<UberStateEventBinding>) -> CommandsOutput {
     CommandsOutput {
-        events: Events {
-            uber_state: UberStateEvents::from_vec_without_registering(events),
-            ..Events::NONE
+        event_bindings: EventBindings {
+            uber_state: UberStateEventBindings::from_vec_without_registering(event_bindings),
+            ..EventBindings::NONE
         },
         lookup: vec![CommandVoid::Multi {
             commands: Vec::new(),
@@ -178,10 +179,10 @@ fn test_call_function() -> CommandVoid {
     }
 }
 
-fn placeholder_event(placeholder: StringOrPlaceholder) -> UberStateEvent {
-    UberStateEvent {
-        trigger: UberStateTrigger::Binding(UberIdentifier::custom_boolean(0)),
-        command: debug_log(placeholder),
+fn placeholder_event(placeholder: StringOrPlaceholder) -> UberStateEventBinding {
+    UberStateEventBinding {
+        event: UberStateEvent::Change(UberIdentifier::custom_boolean(0)),
+        action: debug_log(placeholder),
     }
 }
 
@@ -191,23 +192,23 @@ fn debug_log<S: Into<CommandString>>(message: S) -> CommandVoid {
     }
 }
 
-fn on_marsh(command: CommandVoid) -> UberStateEvent {
-    UberStateEvent {
-        trigger: MARSH_TRIGGER.clone(),
-        command,
+fn on_marsh(command: CommandVoid) -> UberStateEventBinding {
+    UberStateEventBinding {
+        event: MARSH_EVENT.clone(),
+        action: command,
     }
 }
 
-fn on_multiworld(command: CommandVoid) -> UberStateEvent {
-    UberStateEvent {
-        trigger: UberStateTrigger::multiworld(0),
-        command,
+fn on_multiworld(command: CommandVoid) -> UberStateEventBinding {
+    UberStateEventBinding {
+        event: UberStateEvent::multiworld(0),
+        action: command,
     }
 }
 
-fn on_marsh_multiworld() -> UberStateEvent {
-    UberStateEvent {
-        trigger: MARSH_TRIGGER.clone(),
-        command: store_boolean(UberIdentifier::multiworld(0), true),
+fn on_marsh_multiworld() -> UberStateEventBinding {
+    UberStateEventBinding {
+        event: MARSH_EVENT.clone(),
+        action: store_boolean(UberIdentifier::multiworld(0), true),
     }
 }

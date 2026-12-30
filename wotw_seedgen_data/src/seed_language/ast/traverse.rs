@@ -10,15 +10,15 @@ use crate::seed_language::ast::{
     CommandIf, CommandOnlySimulation, CommandRepeat, ConfigArgs, ConfigBooleanArgs,
     ConfigFloatArgs, ConfigFloatRangeArgs, ConfigIntegerArgs, ConfigIntegerRangeArgs,
     ConfigRangeArgs, Content, CountInAreaArgs, CountInAreaBinding, DifficultyConfirmationArgs,
-    DifficultyLabelArgs, DifficultyVisibleArgs, Event, EventContent, ExportArgs, Expression,
-    ExpressionValue, FunctionCall, FunctionDefinition, IncludeArgs, IncludeIconArgs, ItemDataArgs,
-    ItemDataDescriptionArgs, ItemDataIconArgs, ItemDataMapIconArgs, ItemDataNameArgs,
-    ItemDataPriceArgs, ItemOnArgs, LetArgs, Literal, NoRandomPlacementArgs, Operation,
-    PreplaceArgs, RandomBooleanArgs, RandomFloatArgs, RandomFromPoolArgs, RandomIntegerArgs,
-    RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
-    RemoveSpiritLightArgs, SetConfigArgs, SetLogicStateArgs, ShapeTrigger, Snippet, SpawnArgs,
-    StateArgs, TagsArg, TimerArgs, Trigger, TriggerBinding, UberIdentifier, UberStateTrigger,
-    WheelTrigger,
+    DifficultyLabelArgs, DifficultyVisibleArgs, Event, EventBinding, EventBindingContent,
+    ExportArgs, Expression, ExpressionValue, FunctionCall, FunctionDefinition, IncludeArgs,
+    IncludeIconArgs, ItemDataArgs, ItemDataDescriptionArgs, ItemDataIconArgs, ItemDataMapIconArgs,
+    ItemDataNameArgs, ItemDataPriceArgs, ItemOnArgs, LetArgs, Literal, NoRandomPlacementArgs,
+    Operation, PreplaceArgs, RandomBooleanArgs, RandomFloatArgs, RandomFromPoolArgs,
+    RandomIntegerArgs, RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
+    RemoveSpiritLightArgs, SetConfigArgs, SetLogicStateArgs, ShapeEvent, Snippet, SpawnArgs,
+    StateArgs, TagsArg, TimerArgs, UberIdentifier, UberStateChangeEvent, UberStateEvent,
+    WheelEvent,
 };
 
 pub fn get_command_arg<T>(arg: CommandArg<T>) -> Option<T> {
@@ -206,9 +206,9 @@ impl<H: Handler> Traverse<H> for Snippet<'_> {
 impl<H: Handler> Traverse<H> for Content<'_> {
     fn traverse(&self, handler: &mut H) {
         match self {
-            Self::Event(keyword, event) => {
+            Self::EventBinding(keyword, event_binding) => {
                 handler.keyword(&keyword.span);
-                event.traverse(handler);
+                event_binding.traverse(handler);
             }
             Self::Function(keyword, function) => {
                 handler.keyword(&keyword.span);
@@ -226,38 +226,38 @@ impl<H: Handler> Traverse<H> for Content<'_> {
     }
 }
 
-impl<H: Handler> Traverse<H> for Event<'_> {
+impl<H: Handler> Traverse<H> for EventBinding<'_> {
     fn traverse(&self, handler: &mut H) {
-        self.trigger.traverse(handler);
+        self.event.traverse(handler);
         self.action.traverse(handler);
     }
 }
 
-impl<H: Handler> Traverse<H> for Trigger<'_> {
+impl<H: Handler> Traverse<H> for Event<'_> {
     fn traverse(&self, handler: &mut H) {
         match self {
-            Self::Client(client_trigger) => handler.constant(&client_trigger.span),
-            Self::Shape(keyword, trigger) => {
+            Self::Game(game_event) => handler.constant(&game_event.span),
+            Self::Shape(keyword, event) => {
                 handler.keyword(&keyword.span);
-                trigger.traverse(handler);
+                event.traverse(handler);
             }
-            Self::Wheel(keyword, trigger) => {
+            Self::Wheel(keyword, event) => {
                 handler.keyword(&keyword.span);
-                trigger.traverse(handler);
+                event.traverse(handler);
             }
-            Self::UberState(trigger) => trigger.traverse(handler),
+            Self::UberState(event) => event.traverse(handler),
         }
     }
 }
 
-impl<H: Handler> Traverse<H> for ShapeTrigger<'_> {
+impl<H: Handler> Traverse<H> for ShapeEvent<'_> {
     fn traverse(&self, handler: &mut H) {
         handler.string(&self.id.span);
         handler.string_literal(self.id.data, &self.id.span);
     }
 }
 
-impl<H: Handler> Traverse<H> for WheelTrigger<'_> {
+impl<H: Handler> Traverse<H> for WheelEvent<'_> {
     fn traverse(&self, handler: &mut H) {
         handler.string(&self.id.span);
         handler.string_literal(self.id.data, &self.id.span);
@@ -265,10 +265,10 @@ impl<H: Handler> Traverse<H> for WheelTrigger<'_> {
     }
 }
 
-impl<H: Handler> Traverse<H> for UberStateTrigger<'_> {
+impl<H: Handler> Traverse<H> for UberStateEvent<'_> {
     fn traverse(&self, handler: &mut H) {
         match self {
-            Self::Binding(keyword, binding) => {
+            Self::Change(keyword, binding) => {
                 handler.keyword(&keyword.span);
                 binding.traverse(handler);
             }
@@ -277,7 +277,7 @@ impl<H: Handler> Traverse<H> for UberStateTrigger<'_> {
     }
 }
 
-impl<H: Handler> Traverse<H> for TriggerBinding<'_> {
+impl<H: Handler> Traverse<H> for UberStateChangeEvent<'_> {
     fn traverse(&self, handler: &mut H) {
         match self {
             Self::UberIdentifier(uber_identifier) => uber_identifier.traverse(handler),
@@ -806,11 +806,11 @@ impl<H: Handler> Traverse<H> for CommandOnlySimulation<'_> {
     }
 }
 
-impl<H: Handler> Traverse<H> for EventContent<'_> {
+impl<H: Handler> Traverse<H> for EventBindingContent<'_> {
     fn traverse(&self, handler: &mut H) {
-        let (keyword, event) = self;
+        let (keyword, event_binding) = self;
         handler.keyword(&keyword.span);
-        event.traverse(handler);
+        event_binding.traverse(handler);
     }
 }
 
@@ -833,7 +833,7 @@ impl<H: Handler> Traverse<H> for AreaOfArgs<'_> {
 impl<H: Handler> Traverse<H> for ItemOnArgs<'_> {
     fn traverse(&self, handler: &mut H) {
         handler.identifier_def(&self.identifier);
-        inspect_command_arg(&self.trigger, |trigger| trigger.traverse(handler));
+        inspect_command_arg(&self.event, |event| event.traverse(handler));
     }
 }
 

@@ -1,5 +1,5 @@
 use super::{command::MemoryUsed, Compile};
-use crate::{assembly::Command, compile::CompileContext};
+use crate::{assembly::Instruction, compile::CompileContext};
 use wotw_seedgen_data::seed_language::{
     compile::ARG_MEMORY,
     output::{CommandArea, CommandBoolean, CommandFloat, CommandInteger, CommandString},
@@ -20,7 +20,7 @@ impl<'a> Args<'a> {
         }
     }
 
-    fn arg(mut self, arg_destination: ArgDestination, arg: (Vec<Command>, MemoryUsed)) -> Self {
+    fn arg(mut self, arg_destination: ArgDestination, arg: (Vec<Instruction>, MemoryUsed)) -> Self {
         self.args.push(Arg::new(arg_destination, arg));
         self
     }
@@ -50,7 +50,11 @@ impl<'a> Args<'a> {
         self.arg(ArgDestination::Integer(index), arg)
     }
 
-    pub fn call(mut self, command: Command, used: MemoryUsed) -> (Vec<Command>, MemoryUsed) {
+    pub fn call(
+        mut self,
+        instruction: Instruction,
+        used: MemoryUsed,
+    ) -> (Vec<Instruction>, MemoryUsed) {
         self.build_overwrite_relations();
         let mut call_builder = CallBuilder::new(&self);
 
@@ -58,14 +62,18 @@ impl<'a> Args<'a> {
             self.commit_arg(index, &mut call_builder);
         }
 
-        call_builder.finish(command, used)
+        call_builder.finish(instruction, used)
     }
 
-    pub fn call_multiple<I>(self, commands: I, used: MemoryUsed) -> (Vec<Command>, MemoryUsed)
+    pub fn call_multiple<I>(
+        self,
+        instructions: I,
+        used: MemoryUsed,
+    ) -> (Vec<Instruction>, MemoryUsed)
     where
-        I: IntoIterator<Item = Command>,
+        I: IntoIterator<Item = Instruction>,
     {
-        let mut iter = commands.into_iter();
+        let mut iter = instructions.into_iter();
 
         let mut out = self.call(iter.next().unwrap(), used);
 
@@ -138,12 +146,12 @@ impl<'a> Args<'a> {
 
 struct Arg {
     destination: ArgDestination,
-    compile_output: (Vec<Command>, MemoryUsed),
+    compile_output: (Vec<Instruction>, MemoryUsed),
     gets_overwritten_by: Vec<ArgDestination>,
 }
 
 impl Arg {
-    fn new(destination: ArgDestination, compile_output: (Vec<Command>, MemoryUsed)) -> Self {
+    fn new(destination: ArgDestination, compile_output: (Vec<Instruction>, MemoryUsed)) -> Self {
         Self {
             destination,
             compile_output,
@@ -153,8 +161,8 @@ impl Arg {
 }
 
 struct CallBuilder {
-    out: Vec<Command>,
-    final_commands: Vec<Command>,
+    out: Vec<Instruction>,
+    final_instructions: Vec<Instruction>,
     total_memory_used: MemoryUsed,
 }
 
@@ -162,7 +170,7 @@ impl CallBuilder {
     fn new(args: &Args) -> Self {
         Self {
             out: vec![],
-            final_commands: vec![],
+            final_instructions: vec![],
             total_memory_used: args.total_memory_used(),
         }
     }
@@ -175,12 +183,16 @@ impl CallBuilder {
         let (copy_away, copy_back) =
             arg_destination.copy_with_intermediate(&mut self.total_memory_used);
         self.out.push(copy_away);
-        self.final_commands.push(copy_back);
+        self.final_instructions.push(copy_back);
     }
 
-    fn finish(mut self, command: Command, used: MemoryUsed) -> (Vec<Command>, MemoryUsed) {
-        self.out.append(&mut self.final_commands);
-        self.out.push(command);
+    fn finish(
+        mut self,
+        instruction: Instruction,
+        used: MemoryUsed,
+    ) -> (Vec<Instruction>, MemoryUsed) {
+        self.out.append(&mut self.final_instructions);
+        self.out.push(instruction);
 
         self.total_memory_used.combine(used);
 
@@ -223,29 +235,44 @@ impl ArgDestination {
         }
     }
 
-    fn copy_directly(self) -> Option<Command> {
+    fn copy_directly(self) -> Option<Instruction> {
         match self {
-            ArgDestination::Boolean(index) => (index > 0).then_some(Command::CopyBoolean(0, index)),
-            ArgDestination::Integer(index) => (index > 0).then_some(Command::CopyInteger(0, index)),
-            ArgDestination::Float(index) => (index > 0).then_some(Command::CopyFloat(0, index)),
-            ArgDestination::String(index) => (index > 0).then_some(Command::CopyString(0, index)),
+            ArgDestination::Boolean(index) => {
+                (index > 0).then_some(Instruction::CopyBoolean(0, index))
+            }
+            ArgDestination::Integer(index) => {
+                (index > 0).then_some(Instruction::CopyInteger(0, index))
+            }
+            ArgDestination::Float(index) => (index > 0).then_some(Instruction::CopyFloat(0, index)),
+            ArgDestination::String(index) => {
+                (index > 0).then_some(Instruction::CopyString(0, index))
+            }
         }
     }
 
-    fn copy_with_intermediate(self, total_memory_used: &mut MemoryUsed) -> (Command, Command) {
-        let (used, command, index): (_, fn(_, _) -> _, _) = match self {
-            ArgDestination::Boolean(index) => {
-                (&mut total_memory_used.boolean, Command::CopyBoolean, index)
-            }
-            ArgDestination::Integer(index) => {
-                (&mut total_memory_used.integer, Command::CopyInteger, index)
-            }
+    fn copy_with_intermediate(
+        self,
+        total_memory_used: &mut MemoryUsed,
+    ) -> (Instruction, Instruction) {
+        let (used, instruction, index): (_, fn(_, _) -> _, _) = match self {
+            ArgDestination::Boolean(index) => (
+                &mut total_memory_used.boolean,
+                Instruction::CopyBoolean,
+                index,
+            ),
+            ArgDestination::Integer(index) => (
+                &mut total_memory_used.integer,
+                Instruction::CopyInteger,
+                index,
+            ),
             ArgDestination::Float(index) => {
-                (&mut total_memory_used.float, Command::CopyFloat, index)
+                (&mut total_memory_used.float, Instruction::CopyFloat, index)
             }
-            ArgDestination::String(index) => {
-                (&mut total_memory_used.string, Command::CopyString, index)
-            }
+            ArgDestination::String(index) => (
+                &mut total_memory_used.string,
+                Instruction::CopyString,
+                index,
+            ),
         };
 
         assert!(
@@ -253,7 +280,7 @@ impl ArgDestination {
             "failed to compile overly complex expression"
         );
 
-        let copies = (command(0, *used), command(*used, index));
+        let copies = (instruction(0, *used), instruction(*used, index));
 
         *used += 1;
 

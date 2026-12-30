@@ -18,8 +18,9 @@ pub use contained_uber_identifiers::{
     UberStateWriteOwned, Write, WriteCommand, WriteCommandOwned, WriteExtra,
 };
 pub use event::{
-    ClientTrigger, ClientTriggerEvents, Events, PartiallyOnlySimulation, ShapeCommands,
-    TriggerCondition, UberStateEvent, UberStateEvents, UberStateTrigger, WheelItemCommands,
+    EventBindings, GameEvent, GameEventBindings, PartiallyOnlySimulation, ShapeCommands,
+    UberStateCondition, UberStateEvent, UberStateEventBinding, UberStateEventBindings,
+    WheelItemCommands,
 };
 pub use intermediate::{Constant, Literal, Reference, VariableValue};
 pub(crate) use item_metadata::ItemMetadataEntry;
@@ -60,7 +61,7 @@ impl<'log> IntermediateOutput<'log> {
     }
 
     pub fn purge_only_simulation(&mut self) {
-        self.commands.events.purge_only_simulation();
+        self.commands.event_bindings.purge_only_simulation();
     }
 }
 
@@ -100,13 +101,13 @@ impl Default for GameDifficultyConfig {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct CommandsOutput {
-    pub events: Events,
+    pub event_bindings: EventBindings,
     pub lookup: Vec<CommandVoid>,
 }
 
 impl CommandsOutput {
     pub const NONE: Self = Self {
-        events: Events::NONE,
+        event_bindings: EventBindings::NONE,
         lookup: Vec::new(),
     };
 }
@@ -164,7 +165,7 @@ pub enum StringOrPlaceholder {
     #[schema(no_recursion)]
     AreaOfPlaceholder(Box<CommandVoid>),
     #[schema(no_recursion)]
-    ItemOnPlaceholder(Box<UberStateTrigger>),
+    ItemOnPlaceholder(Box<UberStateEvent>),
     CountInAreaPlaceholder(#[schema(no_recursion)] Vec<CommandVoid>, Area),
 }
 

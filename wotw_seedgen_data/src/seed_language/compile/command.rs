@@ -4,7 +4,7 @@ use super::{Compile, ExportedValue, SnippetCompiler};
 use crate::{
     assets::UberStateAlias,
     seed_language::{
-        ast::{self, get_command_arg, ClientTrigger, UberStateType},
+        ast::{self, get_command_arg, GameEvent, UberStateType},
         compile::{error::type_error, ids::IdMap, FunctionSignature},
         output::{
             CommandBoolean, CommandVoid, GameDifficultyConfig, ItemMetadataEntry, Literal,
@@ -762,7 +762,7 @@ impl<'source> Compile<'source> for ast::TimerArgs<'source> {
         };
         let timer = float_uber_state(compiler, timer_identifier.data.0, timer_identifier.span);
 
-        compiler.global.output.commands.events[ClientTrigger::Spawn]
+        compiler.global.output.commands.event_bindings[GameEvent::Spawn]
             .push(CommandVoid::DefineTimer { toggle, timer });
 
         compiler.define_variable(
@@ -1206,17 +1206,17 @@ impl<'source> Compile<'source> for ast::CommandOnlySimulation<'source> {
     type Output = ();
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
-        let events = &mut compiler.global.output.commands.events;
-        events.start_only_simulation();
+        let event_bindings = &mut compiler.global.output.commands.event_bindings;
+        event_bindings.start_only_simulation();
 
         self.0.compile(compiler);
 
-        let events = &mut compiler.global.output.commands.events;
-        events.end_only_simulation();
+        let event_bindings = &mut compiler.global.output.commands.event_bindings;
+        event_bindings.end_only_simulation();
     }
 }
 
-impl<'source> Compile<'source> for ast::EventContent<'source> {
+impl<'source> Compile<'source> for ast::EventBindingContent<'source> {
     type Output = ();
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
@@ -1285,25 +1285,25 @@ impl<'source> Compile<'source> for ast::ItemOnArgs<'source> {
     type Output = ();
 
     fn compile(self, compiler: &mut SnippetCompiler<'source, '_, '_, '_, '_>) -> Self::Output {
-        let Some(trigger) = get_command_arg(self.trigger) else {
+        let Some(event) = get_command_arg(self.event) else {
             return;
         };
 
-        let ast::Trigger::UberState(trigger) = trigger else {
+        let ast::Event::UberState(event) = event else {
             compiler.errors.push(Error::error(
-                "!item_on can only be used for UberState triggers".to_string(),
-                trigger.span(),
+                "!item_on can only be used for UberState events".to_string(),
+                event.span(),
             ));
             return;
         };
 
-        let Some(trigger) = trigger.compile(compiler) else {
+        let Some(event) = event.compile(compiler) else {
             return;
         };
 
         compiler.define_variable(
             self.identifier.data,
-            Literal::String(StringOrPlaceholder::ItemOnPlaceholder(Box::new(trigger))),
+            Literal::String(StringOrPlaceholder::ItemOnPlaceholder(Box::new(event))),
         );
     }
 }

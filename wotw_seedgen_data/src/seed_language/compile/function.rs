@@ -352,7 +352,7 @@ pub enum FunctionIdentifier {
     InstantWarp,
     Equip,
     Unequip,
-    FireClientTrigger,
+    TriggerGameEvent,
     TriggerKeybind,
     EnableServerSync,
     DisableServerSync,
@@ -526,7 +526,7 @@ impl FunctionIdentifier {
             InstantWarp(x: Float, y: Float),
             Equip(slot: EquipSlot, equipment: Equipment),
             Unequip(equipment: Equipment),
-            FireClientTrigger(client_trigger: ClientTrigger),
+            TriggerGameEvent(game_event: GameEvent),
             TriggerKeybind(bind: String),
             EnableServerSync(uber_identifier: UberIdentifier),
             DisableServerSync(uber_identifier: UberIdentifier),
@@ -1355,11 +1355,9 @@ impl<'source> Compile<'source> for ast::FunctionCall<'source> {
             FunctionIdentifier::Unequip => Command::Void(CommandVoid::Unequip {
                 equipment: arg(&mut context)?,
             }),
-            FunctionIdentifier::FireClientTrigger => {
-                Command::Void(CommandVoid::FireClientTrigger {
-                    client_trigger: arg(&mut context)?,
-                })
-            }
+            FunctionIdentifier::TriggerGameEvent => Command::Void(CommandVoid::TriggerGameEvent {
+                game_event: arg(&mut context)?,
+            }),
             FunctionIdentifier::TriggerKeybind => Command::Void(CommandVoid::TriggerKeybind {
                 bind: arg(&mut context)?,
             }),
@@ -1931,24 +1929,24 @@ fn remove_resource(
     })
 }
 
-fn store(fire_triggers: bool, context: &mut ArgContext) -> Option<Command> {
+fn store(trigger_events: bool, context: &mut ArgContext) -> Option<Command> {
     let (uber_identifier, span) = spanned_arg::<UberIdentifier>(context)?;
 
     let command = match context.compiler.uber_state_type(uber_identifier, &span)? {
         UberStateType::Boolean => CommandVoid::StoreBoolean {
             uber_identifier,
             value: arg(context)?,
-            fire_triggers,
+            trigger_events,
         },
         UberStateType::Integer => CommandVoid::StoreInteger {
             uber_identifier,
             value: arg(context)?,
-            fire_triggers,
+            trigger_events,
         },
         UberStateType::Float => CommandVoid::StoreFloat {
             uber_identifier,
             value: arg(context)?,
-            fire_triggers,
+            trigger_events,
         },
     };
 

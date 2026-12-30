@@ -23,11 +23,11 @@ pub use world_state::WorldState;
 use crate::{
     assets::UberStateValue,
     seed_language::{
-        ast::ClientTrigger,
+        ast::GameEvent,
         output::{
             Command, CommandArea, CommandBoolean, CommandFloat, CommandInteger, CommandString,
             CommandVoid, CommandsOutput, ExecuteOperator, Operation, StringOrPlaceholder,
-            TriggerCondition, UberStateTrigger,
+            UberStateCondition, UberStateEvent,
         },
     },
     Area, UberIdentifier,
@@ -49,15 +49,15 @@ impl<S: Simulation, T: Simulate<S>> Simulate<S> for Vec<T> {
     }
 }
 
-impl<S: Simulation> Simulate<S> for ClientTrigger {
+impl<S: Simulation> Simulate<S> for GameEvent {
     type Return = ();
 
     fn simulate(&self, simulation: &mut S, output: &CommandsOutput) -> Self::Return {
-        output.events.client[*self].simulate(simulation, output);
+        output.event_bindings.client[*self].simulate(simulation, output);
     }
 }
 
-impl<S: Simulation> Simulate<S> for TriggerCondition {
+impl<S: Simulation> Simulate<S> for UberStateCondition {
     type Return = bool;
 
     fn simulate(&self, simulation: &mut S, output: &CommandsOutput) -> Self::Return {
@@ -290,26 +290,26 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
             CommandVoid::StoreBoolean {
                 uber_identifier,
                 value,
-                fire_triggers,
+                trigger_events,
             } => {
                 let value = value.simulate(simulation, output).into();
-                set_uber_state(simulation, output, *uber_identifier, value, *fire_triggers);
+                set_uber_state(simulation, output, *uber_identifier, value, *trigger_events);
             }
             CommandVoid::StoreInteger {
                 uber_identifier,
                 value,
-                fire_triggers,
+                trigger_events,
             } => {
                 let value = value.simulate(simulation, output).into();
-                set_uber_state(simulation, output, *uber_identifier, value, *fire_triggers);
+                set_uber_state(simulation, output, *uber_identifier, value, *trigger_events);
             }
             CommandVoid::StoreFloat {
                 uber_identifier,
                 value,
-                fire_triggers,
+                trigger_events,
             } => {
                 let value = value.simulate(simulation, output).into();
-                set_uber_state(simulation, output, *uber_identifier, value, *fire_triggers);
+                set_uber_state(simulation, output, *uber_identifier, value, *trigger_events);
             }
             CommandVoid::SetBoolean { id, value } => {
                 let value = value.simulate(simulation, output);
@@ -327,8 +327,8 @@ impl<S: Simulation> Simulate<S> for CommandVoid {
                 let value = value.simulate(simulation, output);
                 simulation.heap_mut().set_string(*id, value);
             }
-            CommandVoid::FireClientTrigger { client_trigger } => {
-                client_trigger.simulate(simulation, output);
+            CommandVoid::TriggerGameEvent { game_event } => {
+                game_event.simulate(simulation, output);
             }
             CommandVoid::SetShopItemHidden {
                 uber_identifier,
@@ -416,7 +416,7 @@ fn set_uber_state<S: Simulation>(
     output: &CommandsOutput,
     uber_identifier: UberIdentifier,
     value: UberStateValue,
-    fire_triggers: bool,
+    trigger_events: bool,
 ) {
     if simulation.fetch(uber_identifier) == value {
         return;
@@ -427,10 +427,10 @@ fn set_uber_state<S: Simulation>(
         return;
     }
 
-    if fire_triggers {
-        let triggers = simulation.store_impl(uber_identifier, value).to_vec();
+    if trigger_events {
+        let event_indices = simulation.store_impl(uber_identifier, value).to_vec();
         side_effects(simulation, output, uber_identifier, value);
-        process_triggers(simulation, output, triggers);
+        process_events(simulation, output, event_indices);
     } else {
         let _ = simulation.store_impl(uber_identifier, value);
     }
@@ -438,24 +438,24 @@ fn set_uber_state<S: Simulation>(
     simulation.on_change(uber_identifier, output);
 }
 
-fn process_triggers<S: Simulation>(
+fn process_events<S: Simulation>(
     simulation: &mut S,
     output: &CommandsOutput,
-    triggers: Vec<usize>,
+    event_indices: Vec<usize>,
 ) {
-    // Trigger conditions have to be evaluated ahead of time in case any
+    // Event conditions have to be evaluated ahead of time in case any
     // triggered commands modify states relevant to the conditions.
-    let triggered_events = triggers
+    let triggered_event_bindings = event_indices
         .into_iter()
-        .map(|index| &output.events.uber_state[index])
-        .filter(|event| match &event.trigger {
-            UberStateTrigger::Binding(_) => true,
-            UberStateTrigger::Condition(condition) => condition.simulate(simulation, output),
+        .map(|index| &output.event_bindings.uber_state[index])
+        .filter(|event_binding| match &event_binding.event {
+            UberStateEvent::Change(_) => true,
+            UberStateEvent::Condition(condition) => condition.simulate(simulation, output),
         })
         .collect::<Vec<_>>();
 
-    for event in triggered_events {
-        event.command.simulate(simulation, output);
+    for event_binding in triggered_event_bindings {
+        event_binding.action.simulate(simulation, output);
     }
 }
 

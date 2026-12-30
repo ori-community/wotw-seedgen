@@ -27,7 +27,7 @@ pub enum Type {
     String,
     Action,
     Function,
-    ClientTrigger,
+    GameEvent,
     Skill,
     Shard,
     Teleporter,
@@ -48,7 +48,6 @@ pub enum Type {
     VerticalAnchor,
     Corner,
     CoordinateSystem,
-    Trigger,
     Expression,
     Void,
 }
@@ -259,7 +258,7 @@ impl<'source> InferType<'source> for FunctionCall<'source> {
             | FunctionIdentifier::InstantWarp
             | FunctionIdentifier::Equip
             | FunctionIdentifier::Unequip
-            | FunctionIdentifier::FireClientTrigger
+            | FunctionIdentifier::TriggerGameEvent
             | FunctionIdentifier::TriggerKeybind
             | FunctionIdentifier::EnableServerSync
             | FunctionIdentifier::DisableServerSync
@@ -369,7 +368,7 @@ impl output::Literal {
 impl Constant {
     pub(crate) fn ty(self) -> Type {
         match self {
-            Constant::ClientTrigger(_) => Type::ClientTrigger,
+            Constant::GameEvent(_) => Type::GameEvent,
             Constant::Skill(_) => Type::Skill,
             Constant::Shard(_) => Type::Shard,
             Constant::Teleporter(_) => Type::Teleporter,

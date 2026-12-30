@@ -21,7 +21,7 @@ use wotw_seedgen_data::seed_language::output::{
 };
 
 use crate::{
-    assembly::Command,
+    assembly::Instruction,
     compile::{command::MemoryUsed, Compile, CompileContext},
 };
 
@@ -56,8 +56,8 @@ impl<'ctx> FunctionCompiler<'ctx> {
         self.arg(index, string);
     }
 
-    pub fn finish(mut self, index: usize) -> (Vec<Command>, MemoryUsed) {
-        let mut commands = vec![];
+    pub fn finish(mut self, index: usize) -> (Vec<Instruction>, MemoryUsed) {
+        let mut instructions = vec![];
 
         let (pre_push_args, mut memory_used) = self.pre_push_args.finish();
         memory_used.combine(self.post_push_args.memory_used.clone());
@@ -66,49 +66,50 @@ impl<'ctx> FunctionCompiler<'ctx> {
             let needs_intermediate_copy =
                 pre_push_arg.needs_intermediate_copy(&self.post_push_args.memory_used);
 
-            commands.extend(pre_push_arg.commands);
+            instructions.extend(pre_push_arg.instructions);
 
-            let mut post_push_commands =
+            let mut post_push_instructions =
                 Vec::with_capacity(1 + usize::from(needs_intermediate_copy));
 
             if needs_intermediate_copy {
                 let (copy_away, copy_back) =
                     pre_push_arg.destination.intermediate_copy(&mut memory_used);
 
-                commands.push(copy_away);
-                post_push_commands.push(copy_back);
+                instructions.push(copy_away);
+                post_push_instructions.push(copy_back);
             }
 
             let post_push = &mut self.post_push_args.args[pre_push_arg.index.0];
             debug_assert!(matches!(post_push, PostPushArg::CopyPlaceholder));
 
-            post_push_commands.push(pre_push_arg.destination.stack_push());
-            *post_push = PostPushArg::Finished(post_push_commands);
+            post_push_instructions.push(pre_push_arg.destination.stack_push());
+            *post_push = PostPushArg::Finished(post_push_instructions);
         }
 
-        commands.push(Command::StackPush);
+        instructions.push(Instruction::StackPush);
 
         for post_push_arg in self.post_push_args.args {
             let PostPushArg::Finished(arg) = post_push_arg else {
                 unreachable!()
             };
 
-            commands.extend(arg);
+            instructions.extend(arg);
         }
 
-        commands.extend([Command::Execute(index), Command::StackPop]);
+        instructions.extend([Instruction::Execute(index), Instruction::StackPop]);
 
-        (commands, memory_used)
+        (instructions, memory_used)
     }
 
     fn arg<T: FunctionArg>(&mut self, index: usize, arg: T) {
-        let (commands, memory_used) = arg.compile(self.context);
+        let (instructions, memory_used) = arg.compile(self.context);
 
-        if uses_current_stack(&commands) {
-            self.pre_push_args.arg::<T>(index, commands, memory_used);
+        if uses_current_stack(&instructions) {
+            self.pre_push_args
+                .arg::<T>(index, instructions, memory_used);
             self.post_push_args.copy_placeholder();
         } else {
-            self.post_push_args.arg::<T>(commands, memory_used);
+            self.post_push_args.arg::<T>(instructions, memory_used);
         }
     }
 }
@@ -129,11 +130,14 @@ impl PrePushArgs {
     fn arg<T: FunctionArg>(
         &mut self,
         index: usize,
-        commands: Vec<Command>,
+        instructions: Vec<Instruction>,
         memory_used: MemoryUsed,
     ) {
-        self.args
-            .push(PrePushArg::new::<T>(index, commands, memory_used.clone()));
+        self.args.push(PrePushArg::new::<T>(
+            index,
+            instructions,
+            memory_used.clone(),
+        ));
 
         self.memory_used.combine(memory_used);
     }
@@ -161,17 +165,21 @@ impl PrePushArgs {
 struct PrePushArg {
     index: ArgIndex,
     destination: FunctionArgDestination,
-    commands: Vec<Command>,
+    instructions: Vec<Instruction>,
     memory_used: MemoryUsed,
     gets_overwritten_by: Vec<ArgIndex>,
 }
 
 impl PrePushArg {
-    fn new<T: FunctionArg>(index: usize, commands: Vec<Command>, memory_used: MemoryUsed) -> Self {
+    fn new<T: FunctionArg>(
+        index: usize,
+        instructions: Vec<Instruction>,
+        memory_used: MemoryUsed,
+    ) -> Self {
         Self {
             index: ArgIndex(index),
             destination: T::DESTINATION,
-            commands,
+            instructions,
             memory_used,
             gets_overwritten_by: vec![],
         }
@@ -205,39 +213,39 @@ impl FunctionArgDestination {
         }
     }
 
-    fn intermediate_copy(self, memory_used: &mut MemoryUsed) -> (Command, Command) {
-        let (copy, index): (fn(usize, usize) -> Command, _) = match self {
+    fn intermediate_copy(self, memory_used: &mut MemoryUsed) -> (Instruction, Instruction) {
+        let (copy, index): (fn(usize, usize) -> Instruction, _) = match self {
             Self::Boolean => {
                 let previous = memory_used.boolean;
                 memory_used.boolean += 1;
-                (Command::CopyBoolean, previous)
+                (Instruction::CopyBoolean, previous)
             }
             Self::Integer => {
                 let previous = memory_used.integer;
                 memory_used.integer += 1;
-                (Command::CopyInteger, previous)
+                (Instruction::CopyInteger, previous)
             }
             Self::Float => {
                 let previous = memory_used.float;
                 memory_used.float += 1;
-                (Command::CopyFloat, previous)
+                (Instruction::CopyFloat, previous)
             }
             Self::String => {
                 let previous = memory_used.string;
                 memory_used.string += 1;
-                (Command::CopyString, previous)
+                (Instruction::CopyString, previous)
             }
         };
 
         (copy(0, index), copy(index, 0))
     }
 
-    const fn stack_push(self) -> Command {
+    const fn stack_push(self) -> Instruction {
         match self {
-            Self::Boolean => Command::StackPushBoolean,
-            Self::Integer => Command::StackPushInteger,
-            Self::Float => Command::StackPushFloat,
-            Self::String => Command::StackPushString,
+            Self::Boolean => Instruction::StackPushBoolean,
+            Self::Integer => Instruction::StackPushInteger,
+            Self::Float => Instruction::StackPushFloat,
+            Self::String => Instruction::StackPushString,
         }
     }
 }
@@ -318,9 +326,9 @@ impl PostPushArgs {
         }
     }
 
-    fn arg<T: FunctionArg>(&mut self, mut commands: Vec<Command>, memory_used: MemoryUsed) {
-        commands.push(T::STACK_PUSH);
-        self.args.push(PostPushArg::Finished(commands));
+    fn arg<T: FunctionArg>(&mut self, mut instructions: Vec<Instruction>, memory_used: MemoryUsed) {
+        instructions.push(T::STACK_PUSH);
+        self.args.push(PostPushArg::Finished(instructions));
 
         self.memory_used.combine(memory_used.clone());
     }
@@ -331,21 +339,21 @@ impl PostPushArgs {
 }
 
 enum PostPushArg {
-    Finished(Vec<Command>),
+    Finished(Vec<Instruction>),
     CopyPlaceholder,
 }
 
-fn uses_current_stack(commands: &[Command]) -> bool {
+fn uses_current_stack(instructions: &[Instruction]) -> bool {
     let mut depth = 0;
 
-    for command in commands {
-        match command {
-            Command::StackPush => depth += 1,
-            Command::StackPop => depth -= 1,
-            Command::StackCopyBoolean(_)
-            | Command::StackCopyInteger(_)
-            | Command::StackCopyFloat(_)
-            | Command::StackCopyString(_)
+    for instruction in instructions {
+        match instruction {
+            Instruction::StackPush => depth += 1,
+            Instruction::StackPop => depth -= 1,
+            Instruction::StackCopyBoolean(_)
+            | Instruction::StackCopyInteger(_)
+            | Instruction::StackCopyFloat(_)
+            | Instruction::StackCopyString(_)
                 if depth == 0 =>
             {
                 return true
@@ -357,9 +365,9 @@ fn uses_current_stack(commands: &[Command]) -> bool {
     false
 }
 
-trait FunctionArg: Compile<Output = (Vec<Command>, MemoryUsed)> {
+trait FunctionArg: Compile<Output = (Vec<Instruction>, MemoryUsed)> {
     const DESTINATION: FunctionArgDestination;
-    const STACK_PUSH: Command = Self::DESTINATION.stack_push();
+    const STACK_PUSH: Instruction = Self::DESTINATION.stack_push();
 }
 
 impl FunctionArg for CommandBoolean {

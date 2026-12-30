@@ -10,19 +10,19 @@ use wotw_seedgen_data::{
     seed_language::{
         ast::{
             Action, ActionCondition, AddItemArgs, AddSpiritLightArgs, Annotation, AreaOfArgs,
-            AugmentFunArgs, ChangeItemPoolArgs, ClientTrigger, Command, CommandArg, CommandIf,
+            AugmentFunArgs, ChangeItemPoolArgs, Command, CommandArg, CommandIf,
             CommandOnlySimulation, CommandRepeat, ConfigArgs, ConfigBooleanArgs, ConfigFloatArgs,
             ConfigFloatRangeArgs, ConfigIntegerArgs, ConfigIntegerRangeArgs, ConfigRangeArgs,
             ConfigType, ConstantDiscriminants, Content, CountInAreaArgs, CountInAreaBinding,
             DifficultyConfirmationArgs, DifficultyLabelArgs, DifficultyVisibleArgs, Event,
-            EventContent, Expression, ExpressionValue, FunctionCall, FunctionDefinition,
-            GameDifficulty, ItemDataArgs, ItemDataDescriptionArgs, ItemDataIconArgs,
-            ItemDataMapIconArgs, ItemDataNameArgs, ItemDataPriceArgs, ItemOnArgs, LetArgs, Literal,
-            NoRandomPlacementArgs, Operation, PreplaceArgs, RandomFloatArgs, RandomIntegerArgs,
-            RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs, RemoveItemArgs,
-            RemoveSpiritLightArgs, SeparatedNonEmpty, SetConfigArgs, Snippet, Span, SpawnArgs,
-            StateArgs, TagsArg, Trigger, TriggerBinding, UberIdentifier, UberIdentifierName,
-            UberIdentifierNumeric, UberStateTrigger, UberStateType, WheelTrigger,
+            EventBinding, EventBindingContent, Expression, ExpressionValue, FunctionCall,
+            FunctionDefinition, GameDifficulty, GameEvent, ItemDataArgs, ItemDataDescriptionArgs,
+            ItemDataIconArgs, ItemDataMapIconArgs, ItemDataNameArgs, ItemDataPriceArgs, ItemOnArgs,
+            LetArgs, Literal, NoRandomPlacementArgs, Operation, PreplaceArgs, RandomFloatArgs,
+            RandomIntegerArgs, RandomNumberArgs, RandomPlacementSlotsArgs, RandomPoolArgs,
+            RemoveItemArgs, RemoveSpiritLightArgs, SeparatedNonEmpty, SetConfigArgs, Snippet, Span,
+            SpawnArgs, StateArgs, TagsArg, UberIdentifier, UberIdentifierName,
+            UberIdentifierNumeric, UberStateChangeEvent, UberStateEvent, UberStateType, WheelEvent,
         },
         compile::FunctionIdentifier,
         types::Type,
@@ -394,7 +394,7 @@ where
 }
 
 static CLIENT_EVENT_COMPLETION: LazyLock<Vec<CompletionItem>> =
-    LazyLock::new(|| enum_member_completions_detailed(&ClientTrigger::VARIANTS, "ClientTrigger"));
+    LazyLock::new(|| enum_member_completions_detailed(&GameEvent::VARIANTS, "GameEvent"));
 
 static SKILL_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
     enum_member_completions_full_with_label(
@@ -533,7 +533,7 @@ static CONSTANT_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
 
 fn constant_member_completion(kind: ConstantDiscriminants) -> Vec<CompletionItem> {
     match kind {
-        ConstantDiscriminants::ClientTrigger => CLIENT_EVENT_COMPLETION.clone(),
+        ConstantDiscriminants::GameEvent => CLIENT_EVENT_COMPLETION.clone(),
         ConstantDiscriminants::Skill => SKILL_COMPLETION.clone(),
         ConstantDiscriminants::Shard => SHARD_COMPLETION.clone(),
         ConstantDiscriminants::Teleporter => TELEPORTER_COMPLETION.clone(),
@@ -557,7 +557,7 @@ fn constant_member_completion(kind: ConstantDiscriminants) -> Vec<CompletionItem
 }
 
 static ACTION_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
-    // Important: we use this "if" in first position as a marker in Trigger::completion_after_span_check
+    // Important: we use this "if" in first position as a marker in UberStateEvent::completion
     let mut completion = vec![keyword_completion("if")];
 
     completion.append(&mut FUNCTION_COMPLETION.clone());
@@ -568,7 +568,7 @@ static ACTION_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(|| {
 static FUNCTION_COMPLETION: LazyLock<Vec<CompletionItem>> = LazyLock::new(function_completion);
 
 fn expression_completion(cache: &CacheValues) -> Vec<CompletionItem> {
-    // Important: we use the "if" from ACTION_COMPLETION in first position as a marker in Trigger::completion_after_span_check
+    // Important: we use the "if" from ACTION_COMPLETION in first position as a marker in UberStateEvent::completion
     let mut completion = ACTION_COMPLETION.clone();
 
     completion.append(&mut CONSTANT_COMPLETION.clone());
@@ -609,7 +609,7 @@ impl CompletionInSpan for ExpressionValue<'_> {
             ExpressionValue::Action(action) => action.completion(index, cache),
             ExpressionValue::Literal(literal) => literal_completion(literal, index, cache),
             ExpressionValue::Identifier(identifier) => {
-                // Important: we use the "if" from EXPRESSION_COMPLETION in first position as a marker in Trigger::completion_after_span_check
+                // Important: we use the "if" from EXPRESSION_COMPLETION in first position as a marker in UberStateEvent::completion
                 let mut completion = expression_completion(cache);
 
                 if let Some(mut identifier_completion) = identifier.completion(index, cache) {
@@ -707,8 +707,8 @@ static CONTENT_COMPLETION: LazyLock<Vec<CompletionItem>> =
 impl CompletionInSpan for Content<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
-            Content::Event(on, event) => {
-                event.span_checked_completion((on, event).span(), index, cache)
+            Content::EventBinding(on, event_binding) => {
+                event_binding.span_checked_completion((on, event_binding).span(), index, cache)
             }
             Content::Function(fun, function_definition) => function_definition
                 .span_checked_completion((fun, function_definition).span(), index, cache),
@@ -728,7 +728,8 @@ impl ErrCompletion for Content<'_> {
     }
 }
 
-fn trigger_completion(cache: &CacheValues) -> Vec<CompletionItem> {
+fn event(cache: &CacheValues) -> Vec<CompletionItem> {
+    // TODO we have more now?
     let mut completion = vec![keyword_completion("change")];
 
     completion.append(&mut expression_completion(cache));
@@ -736,58 +737,58 @@ fn trigger_completion(cache: &CacheValues) -> Vec<CompletionItem> {
     completion
 }
 
-impl CompletionInSpan for Event<'_> {
+impl CompletionInSpan for EventBinding<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
-        self.trigger
+        self.event
             .completion(index, cache)
             .or_else(|| self.action.completion(index, cache))
     }
 }
 
-impl ErrCompletion for Event<'_> {
+impl ErrCompletion for EventBinding<'_> {
     fn err_completion(cache: &CacheValues) -> Vec<CompletionItem> {
-        trigger_completion(cache)
+        event(cache)
     }
 }
 
-impl CompletionInSpan for Trigger<'_> {
+impl CompletionInSpan for Event<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
-            Trigger::Client(_) => None,
-            Trigger::Shape(..) => None,
-            Trigger::Wheel(wheel, trigger) => {
-                trigger.span_checked_completion((wheel, trigger).span(), index, cache)
+            Event::Game(_) => None,
+            Event::Shape(..) => None,
+            Event::Wheel(wheel, event) => {
+                event.span_checked_completion((wheel, event).span(), index, cache)
             }
-            Trigger::UberState(trigger) => trigger.completion(index, cache),
+            Event::UberState(event) => event.completion(index, cache),
         }
     }
 }
 
-impl ErrCompletion for Trigger<'_> {
+impl ErrCompletion for Event<'_> {
     fn err_completion(cache: &CacheValues) -> Vec<CompletionItem> {
-        trigger_completion(cache)
+        event(cache)
     }
 }
 
-impl Completion for WheelTrigger<'_> {
+impl Completion for WheelEvent<'_> {
     fn completion(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         self.position.completion(index, cache)
     }
 }
 
-impl ErrCompletion for WheelTrigger<'_> {
+impl ErrCompletion for WheelEvent<'_> {
     fn err_completion(_cache: &CacheValues) -> Vec<CompletionItem> {
         Vec::new()
     }
 }
 
-impl Completion for UberStateTrigger<'_> {
+impl Completion for UberStateEvent<'_> {
     fn completion(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
-            UberStateTrigger::Binding(change, binding) => {
+            UberStateEvent::Change(change, binding) => {
                 binding.span_checked_completion((change, binding).span(), index, cache)
             }
-            UberStateTrigger::Condition(condition) => {
+            UberStateEvent::Condition(condition) => {
                 let mut completion = condition.completion(index, cache).unwrap_or_default();
 
                 // If we are returning identifier completions, add relevant non expression completions
@@ -801,13 +802,13 @@ impl Completion for UberStateTrigger<'_> {
     }
 }
 
-impl CompletionInSpan for TriggerBinding<'_> {
+impl CompletionInSpan for UberStateChangeEvent<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
         match self {
-            TriggerBinding::UberIdentifier(uber_identifier) => {
+            UberStateChangeEvent::UberIdentifier(uber_identifier) => {
                 uber_identifier.completion(index, cache)
             }
-            TriggerBinding::Identifier(identifier) => {
+            UberStateChangeEvent::Identifier(identifier) => {
                 let mut completion = cache.uber_identifier_completion.name.groups.clone();
 
                 if let Some(mut identifier_completion) = identifier.completion(index, cache) {
@@ -820,7 +821,7 @@ impl CompletionInSpan for TriggerBinding<'_> {
     }
 }
 
-impl ErrCompletion for TriggerBinding<'_> {
+impl ErrCompletion for UberStateChangeEvent<'_> {
     fn err_completion(cache: &CacheValues) -> Vec<CompletionItem> {
         // Failure means there was no identifier, so only numeric completions may be relevant
         cache.uber_identifier_completion.numeric.groups.clone()
@@ -1413,14 +1414,14 @@ impl CompletionInSpan for CommandOnlySimulation<'_> {
     }
 }
 
-impl Completion for EventContent<'_> {
+impl Completion for EventBindingContent<'_> {
     fn completion(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
-        let (on, event) = self;
-        event.span_checked_completion((on, event).span(), index, cache)
+        let (on, event_binding) = self;
+        event_binding.span_checked_completion((on, event_binding).span(), index, cache)
     }
 }
 
-impl ErrCompletion for EventContent<'_> {
+impl ErrCompletion for EventBindingContent<'_> {
     fn err_completion(_cache: &CacheValues) -> Vec<CompletionItem> {
         vec![CompletionItem {
             label: "on".to_string(),
@@ -1457,7 +1458,7 @@ impl ErrCompletion for AreaOfArgs<'_> {
 
 impl CompletionInSpan for ItemOnArgs<'_> {
     fn completion_in_span(&self, index: usize, cache: &CacheValues) -> Option<Vec<CompletionItem>> {
-        self.trigger.completion(index, cache)
+        self.event.completion(index, cache)
     }
 }
 
