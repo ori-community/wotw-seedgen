@@ -12978,7 +12978,7 @@ anchor PoolsApproach.SpikesLedge at -873, -4182:  # left of the spikes above Poo
 # While this anchor can be spawned at in any difficulty, only unsafe can *connect* to it. Because of that, this anchor only account for unsafe for now.
 # This is because being at that anchor means you can use regen, which also implies landing on a spike without any hurtbox, which isn't in any official difficulty just yet
 
-  state Pools.WellspringPath.UnderwaterWall:  # Most clean water path originate from PoolsApproach.OnTopOfWheel 
+  state Pools.WellspringPath.UnderwaterWall:  # Most clean water path originate from PoolsApproach.OnTopOfWheel
     unsafe:
       Spear=1
       Damage=120, Bash OR GrenadeRedirect=1
@@ -12987,6 +12987,8 @@ anchor PoolsApproach.SpikesLedge at -873, -4182:  # left of the spikes above Poo
         Damage=80:
           Hammer
           Sword, Launch OR DoubleJump  # https://youtu.be/gICYeoKagEI
+  state Marsh.UpperPoolsPath.PoolsWall:  # Ranged breaks that cannot reach PoolsApproach.MarshBreakableWall
+    unsafe: Spear=1, Dash  # https://www.twitch.tv/siriusashling/clip/MotionlessCourageousBatteryAsianGlow-ygJlHxbbNPhDBCm3
 
   # pickup Pools.WellspringPath.MunchersLF:
   # since unsafe uses microledges it can always go to PoolsApproach.MarshBreakableWall first when it has access to the water section leading to the pickup
@@ -13000,7 +13002,7 @@ anchor PoolsApproach.SpikesLedge at -873, -4182:  # left of the spikes above Poo
       Damage=110:
         DoubleJump OR Launch OR AbilitySwap=1
         Grapple, Dash
-        Grapple, Glide, Damage=5  # dboost on the corruptslug projectile to get a bit of height 
+        Grapple, Glide, Damage=5  # dboost on the corruptslug projectile to get a bit of height
       Bash, Damage=100
       WaterDash, Damage=40
   conn PoolsApproach.MarshBreakableWall:
@@ -13011,7 +13013,7 @@ anchor PoolsApproach.SpikesLedge at -873, -4182:  # left of the spikes above Poo
       AerialHammerJump, Dash OR TripleJump OR Sword OR Glide OR SpearJump=1
       DoubleJump, TripleJump, Glide OR Sword OR Hammer OR Shuriken=2 OR Blaze=4 OR Flash=2 OR Sentry=2
       Hammer, Shuriken=3  # Shuriken -> upslash -> shuriken -> horizontal combo -> shuriken -> walljump
-      Damage=20, DoubleJump OR Dash OR Sword
+      Damage=20, DoubleJump OR Dash OR Sword OR BlazeSwap=1 OR SentrySwap=1 OR PauseFloat
       Hammer, Damage=20, Glide OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
       Damage=40, Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel  # https://youtu.be/0Gzuw6A3bes
 
@@ -13062,10 +13064,23 @@ anchor PoolsApproach.MarshBreakableWall at -820, -4185:  # At the breakable wall
       WaterDash, Damage=80
       Damage=100, Launch
     unsafe:
-      WaterDash, Water OR Damage=40
-      Bash, Water OR Damage=100
-      Water, DoubleJump, TripleJump OR Sticky
-      Damage=80, Launch
+      Water:
+        WaterDash OR Bash OR GrenadeJump OR SwordJump OR AbilitySwap=1
+        DoubleJump, TripleJump OR Hammer OR Sticky  # Sticky to grab the wall under the left munchers then jump as it retracts to reach the friendly munchers. I suspect thats possible without sticky but haven't figured out the timing
+        Damage=20, DoubleJump OR Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel OR PauseFloat  # wall run on the right wall until you get damages then walljump to get to the friendly munchers
+        Damage=40  # same as above but 2 dboost to climb the right wall all the way up
+      Damage=120  # swim for 4 ticks then 2 dboosts for climbing the right wall all the way up then jump in the friendly munchers
+      Damage=100:  # same as above but only a single dboost when climbing the right wall
+        DoubleJump OR Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel OR PauseFloat
+        Bash  # Either 3 poison ticks + 2 dboosts to climb the right wall or wait for a projectile
+      Damage=80:  # 4 poison ticks
+        Launch OR GrenadeJump OR SwordJump OR AbilitySwap=1
+        DoubleJump, TripleJump OR Hammer OR Sticky  # Sticky to grab the wall under the left munchers then jump as it retracts to reach the friendly munchers. I suspect that possible without sticky but haven't figured out the timing
+        Bash, DoubleJump OR Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR GrenadeCancel OR PauseFloat  # 3 poison ticks + 1 dboost to climb the right wall
+      Bash, Damage=60:  # avoid one poison tick by bashing the tentacle
+        Launch OR GrenadeJump OR SwordJump OR AbilitySwap=1
+        DoubleJump, TripleJump OR Hammer OR Sticky  # Sticky to grab the wall under the left munchers then jump as it retacts to reach the friendly munchers. I suspect that possible without sticky but haven't figured out the timing
+      WaterDash, Damage=40
 
   conn MarshPastOpher.PoolsPathWest:
     moki: Marsh.UpperPoolsPath.PoolsWall
@@ -13192,8 +13207,6 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
       WaterDash, Damage=80  # Take an intentionnal death to start further away in the water
       Water
       Bash, Damage=160
-  state Marsh.UpperPoolsPath.PoolsWall:  # Ranged breaks that cannot reach PoolsApproach.MarshBreakableWall
-    unsafe: Spear=1, Dash, WaterDash, Water OR Damage=60  # https://www.twitch.tv/siriusashling/clip/MotionlessCourageousBatteryAsianGlow-ygJlHxbbNPhDBCm3
 
   pickup Pools.Wheel.HiddenSL:
     moki:
@@ -13209,12 +13222,11 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
       Bash, Grenade=1, Dash, Hammer  # if the wheel is spinning, it's solving with the path on the next line
       Pools.Wheel, Dash, Hammer
     unsafe:
+      SwordJump OR CoyoteHammerJump OR WallHammerJump OR GrenadeJump OR SentryJump=1 OR AbilitySwap=2 OR SpearJump=2
       DoubleJump, Hammer OR Spear=1
-      GlideJump, DoubleJump OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
-      SwordJump OR CoyoteHammerJump
-      Pools.Wheel, WallHammerJump
-      GrenadeJump, GrenadeCancel  # gjump to reach the platform then cancel second one to the pickup, cancel it and grenade float (which you also need to cancel so you can wjump)
-      SentryJump=1
+      GlideJump, DoubleJump OR Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1
+      Pools.Wheel, GlideJump OR BlazeSwap=1 OR SentrySwap=1 OR SpearJump=1 OR BlazeSwap=1 OR SentrySwap=1
+      Dash, Bash, Grenade=1, Grenade=1 OR Sword OR Spear=1
   pickup Pools.Wheel.CurrentSL:
     moki: Water, WaterDash
     kii: Damage=60, WaterDash
@@ -13362,8 +13374,14 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
       Launch, Water OR Damage=160
       WaterDash, Water OR Damage=60
       Water OR Damage=160:
-        Bash OR AerialHammerJump OR AbilitySwap=2
+        Bash OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=2
         DoubleJump, GrenadeJump
+        SwordJump, TripleJump OR Deflector  # pogo a mortar projectile
+      Water:  # dboost on the left wall to climb it
+        Damage=40  # https://youtu.be/lGlmiXxp3KI
+        Damage=20, DoubleJump OR GrenadeJump OR WallHammerJump OR CoyoteHammerJump OR SpearJump=1 OR BlazeSwap=1 OR SentrySwap=1
+      Damage=180, DoubleJump OR GrenadeJump OR WallHammerJump OR CoyoteHammerJump OR SpearJump=1 OR BlazeSwap=1 OR SentrySwap=1
+      Damage=200
   conn EastPools.LeverRoom:
     moki:
       Launch, Glide OR Water
@@ -13407,14 +13425,27 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
       WaterDash, Hammer, Dash, DoubleJump, Damage=20  # 1 dboost in dirty water
     unsafe:
       Launch  # https://youtu.be/uWfkQOtjX5Y
-      DoubleJump, Sword  # please don't put this in a supported difficulty thank you
-      Water, WaterDash, DoubleJump, Dash, Hammer  # water dash straight up, double jump, upslash, dash
-      WaterDash, Water OR Damage=20  # :3
-      Water, AerialHammerJump
+      AbilitySwap=5  # 1 to reach the platform above + 4 to get to the spikes. Works with sentry beause the 1st one expires before you need to use the 4th one
+      # DoubleJump, Sword  # Probably refreshing sword upslash by pausing for 15s? If so, requires SwordJump to reach the top platform
+      SwordJump OR SwordSJump=1  # reach the top platform then refresh upslashes by pausing for ~10s
+      Pools.Wheel, Sword  # same as above
+      Water OR Damage=20:
+        AerialHammerJump
+        # WaterDash, DoubleJump, Dash, Hammer  # water dash straight up, double jump, upslash, dash
+        WaterDash  # Dive Launch
       GlideJump, DoubleJump OR Hammer OR Spear=1
       Bash, Grenade=1, Dash, Grenade=1 OR Pools.Wheel:
         Spear=2 OR Blaze=3 OR Sentry=2
         Damage=20, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1
+      PauseFloat:
+        DoubleJump OR GlideJump OR Damage=20  # from the top of the wheel
+        GrenadeJump OR CoyoteHammerJump OR WallHammerJump OR SpearJump=1 OR BlazeSwap=1 OR SentrySwap=1 OR Pools.Wheel  # from the upper platform
+        Bash, Grenade=1
+      Wavedash, RegenJump, Damage=5:  # Take a damage on the slime projectile so you can hold regen while wavedashing.
+        # Condition is for reaching Pools.Wheel.HiddenSL, as wavedash+regenjump is enough to pass above the spikes
+        # Adding an anchor to the SL pickup sounds pointless as you need to take a dboost on the slime then go back up anyway
+        SentryJump=1 OR GrenadeJump OR SpearJump=2 OR GlideJump OR BlazeSwap=2 OR SentrySwap=2
+        Bash, Grenade=1, Grenade=1 OR DoubleJump OR Sword OR Hammer OR Spear=1
   conn PoolsApproach.MillPath:
     moki, Pools.WellspringPath.UnderwaterWall:
       Water, Bash, Damage=10, Grapple, DoubleJump, Dash OR Glide
@@ -13426,11 +13457,15 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
       Water, WaterDash, Launch OR DoubleJump OR Combat=SpinCrab  # pass over the crab. No dboost because it can knock you back into the water
     kii, Pools.WellspringPath.UnderwaterWall:
       Damage=120, WaterDash, Launch OR DoubleJump OR Bash
-      Water, Grapple, Damage=10, Combat=SpinCrab, DoubleJump, TripleJump OR Dash OR Glide OR Sword OR Hammer
-      Water, Grapple, Damage=10, Combat=SpinCrab, Dash
+      Water, Grapple, Damage=10, Combat=SpinCrab:
+        Dash
+        DoubleJump, TripleJump OR Glide OR Sword OR Hammer
     unsafe, Pools.WellspringPath.UnderwaterWall:
       Damage=100, WaterDash
-      Water, Grapple, Dash
+      Water OR Damage=210:
+        DoubleJump OR Bash OR AbilitySwap=1
+        Grapple, Dash
+        Grapple, Glide, Damage=5  # dboost on the corruptslug projectile to get a bit of height
   conn MarshSpawn.PoolsPath:
     moki: Water, WaterDash  # <3
     unsafe: WaterDash, Damage=180  # 'u'
