@@ -14002,6 +14002,8 @@ anchor EastPools.AboveFishingPool at -1300, -4102:  # Above the fishing Moki
 anchor EastPools.NextToLupoOre at -1373, -4166:  # Checkpoint between Lupo and the ore
   refill Checkpoint
 
+  state Pools.Lupo.Wall:
+    gorlek: ShurikenBreak=20
   state Pools.CentralTPSwim.ShardWall:  # Dirty water path only. Clean Water paths originate from EastPools.Teleporter
     kii, Pools.CentralTPSwim.Drained:
       WaterDash, Damage=200
@@ -14021,7 +14023,7 @@ anchor EastPools.NextToLupoOre at -1373, -4166:  # Checkpoint between Lupo and t
       WaterDash, Damage=80
 
   conn EastPools.LupoArea:
-    gorlek: ShurikenBreak=20
+    moki: Pools.Lupo.Wall
   conn EastPools.Teleporter:
     moki, Pools.CentralTPSwim.Drained: Water
     kii, Pools.CentralTPSwim.Drained:
@@ -14051,8 +14053,10 @@ anchor EastPools.NextToLupoOre at -1373, -4166:  # Checkpoint between Lupo and t
 anchor EastPools.LupoArea at -1409, -4163:  # Checkpoint to the left of Lupo
   refill Checkpoint
 
+  state Pools.Lupo.Wall:
+    moki: BreakWall=20
   state Pools.Lupo.PurpleFloor:
-    unsafe, Pools.CentralTPSwim.Drained: BreakWall=20, Water, Bash, Dash
+    unsafe, Pools.CentralTPSwim.Drained: Pools.Lupo.Wall, Water, Bash, Dash
 
   pickup Pools.Lupo.SL:
     moki:
