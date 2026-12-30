@@ -13429,6 +13429,9 @@ anchor PoolsApproach.OnTopOfWheel at -971, -4164:  # Highest point on the wheel
       # DoubleJump, Sword  # Probably refreshing sword upslash by pausing for 15s? If so, requires SwordJump to reach the top platform
       SwordJump OR SwordSJump=1  # reach the top platform then refresh upslashes by pausing for ~10s
       Pools.Wheel, Sword  # same as above
+      Water OR Damage=60:
+        BlazeSwap=2 OR SentrySwap=2
+      Damage=40, BlazeSwap=3 OR SentrySwap=3
       Water OR Damage=20:
         AerialHammerJump
         # WaterDash, DoubleJump, Dash, Hammer  # water dash straight up, double jump, upslash, dash
@@ -13504,10 +13507,13 @@ anchor EastPools.LeverRoom at -1160, -4152:  # At the amulet Moki
       Bash  # Bash the skeeto, bash the slime twice. Could be kii but the slime explode when you bash it if you touched it too soon ater the bash on the moskito
       Sword  # https://youtu.be/i5HqEsRt5SI
       DoubleJump  # jump on the ledge above where the right slime is to avoid the combat requirement
+      GlideJump OR AbilitySwap=2
       # SentryJump=1, DoubleJump  # wait for another bubble when on the right upper wall. Use weapon stall
   state Pools.EntranceLeverRoom.BubbleFloor:
     moki: Hammer OR Spear=1
-    unsafe: Sword, Flap  # You'll love this, I swear https://youtu.be/i5HqEsRt5SI
+    unsafe:
+      Sword, Flap  # You'll love this, I swear https://youtu.be/i5HqEsRt5SI
+      Bash  # Bash the skeeto to reach the left bombslug and bash it towards the floor
   state Pools.BelowWheel.LeftWall:
     moki: Water, Bash
     unsafe:
@@ -13547,6 +13553,8 @@ anchor EastPools.LeverRoom at -1160, -4152:  # At the amulet Moki
       DoubleJump, Grapple, Flap, Combat=CorruptSlug, Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1  # Not adding the energy options to the bash/dboost variant because autoaim can screw you pretty hard because of the slime explosion
       Bash, Grenade=1, DoubleJump, TripleJump, Damage=20  # can jump on the bubble but not mandatory
     unsafe:
+      AbilitySwap=4 OR AerialHammerJump OR GlideHammerJump
+      GrenadeJump, DoubleJump, TripleJump OR Damage=20
       Grapple, Flap, Dash OR DoubleJump  # precise jump from the right wall to barely reach the left wall without taking damage. Then wait for the slime to be in a position where you can avoid it
       Bash, Grenade=1, DoubleJump  # jump on the bubble to reach your grenade
   pickup Pools.EntranceLeverRoom.CurrentSL:
@@ -13564,8 +13572,13 @@ anchor EastPools.LeverRoom at -1160, -4152:  # At the amulet Moki
       Bash  # Bait the skeeto, bash it when it's under the hole
       DoubleJump, TripleJump, Combat=CorruptSlug, Dash OR Glide
     unsafe:
-      DoubleJump, TripleJump, Combat=CorruptSlug  # kill the slug on the left wall, tjump from this wall into the spikes under the pickup
-      SentryJump=1, DoubleJump OR Damage=20  # The tree is swinging a bit. sjump from the left (Ori should almost fall) when the tree is swinging to the left
+      AbilitySwap=2
+      GlideJump  # Go to the lever then GlideJump warparound the spikes to get a walljump
+      DoubleJump:
+        Sword  # Bait then pogo the skeeto
+        GrenadeJump OR BlazeSwap=1 OR SentrySwap=1
+        TripleJump, Combat=CorruptSlug  # kill the slug on the left wall, tjump from this wall into the spikes under the pickup
+      SwordSJump=1  # The tree is swinging a bit. sjump from the left (Ori should almost fall) when the tree is swinging to the left
   pickup Pools.Wheel.CurrentSL:
     moki: Water, WaterDash
     kii: WaterDash, Damage=40
@@ -13630,8 +13643,10 @@ anchor EastPools.BehindEntryDoor at -1239, -4162:  # behind the door opened by P
       Pools.CentralTPApproach.BubbleFree, Pools.CentralTPApproach.PurpleWall, Grapple, Flap, Sword OR Hammer
     kii: Pools.CentralTPApproach.BubbleFree, Pools.CentralTPApproach.PurpleWall, Grapple, Flap, Combat=Crab OR Bash OR Damage=10
     unsafe:
+      SentryJump=1 OR GrenadeJump OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump OR AbilitySwap=3
       Sword, Bash, Hammer OR Grapple OR Dash  # hammer upswing + sword upswing + sword pogo to get below slime. With dash, either dash ramp if the door is opened or wall jump off the door. Hit the slime off the ceiling with sword and then bash it (hammer kill the slime with both ancestral light in easy).
       DoubleJump, Bash  # Bash the slug when its at the right of the ceiling
+      SpearJump=1, DoubleJump, Spear=1 OR TripleJump OR Hammer
 
   conn EastPools.TokkBubble:
     moki:
@@ -13807,6 +13822,8 @@ anchor EastPools.TPArea at -1297, -4143:  # Where Tokk stands
     unsafe:
       Sword, Bash  # Hit slug with sword to make it fall off the ceiling and then bash it
       DoubleJump, Bash  # Bash the slug to the ground right of the spikes and then bash it twice for height
+      GlideJump, DoubleJump, TripleJump
+      BlazeSwap=2 OR SentrySwap=2  # it's possible to avoid the slug explosion even with sentry
 
   # this Tokk disappears after Kwolok's death
   conn EastPools.Teleporter:
@@ -13827,9 +13844,11 @@ anchor EastPools.TPArea at -1297, -4143:  # Where Tokk stands
       DoubleJump, TripleJump, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1  # climb the left wall, tjump to get under the wall above the grapple plant and energy weapon to get the extra mobility needed
       DoubleJump, Dash, Hammer
     unsafe:
-      Grapple, Damage=40
-      DoubleJump, TripleJump
-      SentryJump=1
+      SentryJump=1 OR AbilitySwap=3 OR AerialHammerJump OR GlideHammerJump
+      GrenadeJump, DoubleJump
+      Grapple, Blaze=1 OR Sentry=1 OR GrenadeCancel OR PauseFloat OR Damage=40
+      DoubleJump, TripleJump  # climb the left wall
+      SpearJump=1, DoubleJump  # climb the right wall. Probably using a Ceiling Jump
   conn EastPools.WaterdashArena:
     moki, Pools.WaterArena.PurpleFloor: Water
     kii, Pools.WaterArena.PurpleFloor:  # Requires an header which remove the wall blocking the arena but doesn't drain the water
@@ -13852,6 +13871,7 @@ anchor EastPools.TPArea at -1297, -4143:  # Where Tokk stands
       Spear=1, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1  # hitting the slime while hovering can make it explode so kill with Spear beforehand
       Grenade=1, Shuriken=1 OR Blaze=2 OR Flash=1 OR Sentry=1  # hitting the slime while hovering can make it explode so kill with Grenade beforehand
       Combat=CorruptSlug, Hammer  # Land on the groung bellow the slime. If you hit the slug it gets weird because you can hit it again which makes it explodes so it's better to kill it before going over the spikes
+    unsafe: AbilitySwap=1
   conn EastPools.TokkBubble:
     moki: Launch OR DoubleJump OR Dash OR Glide
     gorlek: free
@@ -13877,6 +13897,10 @@ anchor EastPools.Teleporter at -1316, -4153:  # At the teleporter after draining
       WaterDash, Damage=180
       Bash, Damage=200  # snipe the wall so you can TP earlier
       Bash, WaterDash, Damage=140
+    unsafe, Pools.CentralTPSwim.Drained:
+      Bash, Damage=140  # Trigger a torpedo, then TP back to the anchor so you you can bash the torpedo on the way down after refilling on the TP to save one dboost
+      WaterDash, Bash, Damage=100  # Bash the worm-thingy for extra iframes
+      WaterDash, Damage=144  # Take a dboost on the worm-thingy to save a poison dboost
 
   pickup Pools.CentralTPSwim.Shard:
     moki, Pools.CentralTPSwim.Drained, Pools.CentralTPSwim.ShardWall: Water
@@ -13885,8 +13909,8 @@ anchor EastPools.Teleporter at -1316, -4153:  # At the teleporter after draining
       WaterDash, Damage=80
     unsafe, Pools.CentralTPSwim.Drained, Pools.CentralTPSwim.ShardWall:
       WaterDash, Damage=60
-      Bash, Grenade=1, Damage=140  # throw a grenade in the water and bash it to get some iframes
-
+      Bash, Damage=140  # Trigger a torpedo, then TP back to the anchor so you you can bash the torpedo on the way down after refilling on the TP to save one dboost
+      Bash, Grenade=1, Damage=120  # https://youtu.be/RzG57yupOmw
 
   conn Teleporters:
     moki: Pools.CentralTPSwim.Drained
@@ -13929,12 +13953,17 @@ anchor EastPools.FishingPool at -1278, -4124:  # At the fisher moki
       WaterDash, Water, Glide, Shuriken=2  # Would be possible with 2 sentries/flash but this makes the slime explodes which knock you back down
     unsafe:
       Bash, Grenade=1
+      GrenadeJump, DoubleJump OR Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR PauseFloat
       WaterDash, Hammer, Water OR Damage=20
       DoubleJump, TripleJump  # ceiling jump on the wall above the fishing pond
-      SentryJump=1
+      DoubleJump, SpearJump=1
+      SentryJump=1 OR AbilitySwap=3
   conn EastPools.TPArea: free
 
 anchor EastPools.AboveFishingPool at -1300, -4102:  # Above the fishing Moki
+  state Pools.FishingPool.LFWall:
+    unsafe: Bash
+
   pickup Pools.AboveCentralTP.SL:  # this needs water to not softlock when the player drains the upper water
     moki: Water
     kii:  # dirty swim
@@ -13943,9 +13972,14 @@ anchor EastPools.AboveFishingPool at -1300, -4102:  # Above the fishing Moki
     unsafe:
       Bash, Grenade=1, Damage=60  # Throw a grenade in the water and bash it to get some iframe
   pickup Pools.AboveCentralTP.PurpleWallLF:  # paths using the slime to break the purple wall
-    unsafe:
-      Bash, Launch OR SentryJump=1 OR Grenade=1
-      Bash, DoubleJump, TripleJump, Damage=20, Sword OR Hammer  # dboost to climb the left wall
+    moki, Pools.FishingPool.LFWall:
+      Launch
+      Bash, Grenade=1
+    gorlek, Pools.FishingPool.LFWall: SentryJump=1
+    kii, Pools.FishingPool.LFWall: Bash
+    unsafe, Pools.FishingPool.LFWall:
+      GrenadeJump OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump
+      DoubleJump, TripleJump, Damage=20  # dboost to climb the left wall
 
   conn EastPools.FishingPool: free
   conn UpperPools.DrainPuzzleExit:
@@ -13961,6 +13995,8 @@ anchor EastPools.AboveFishingPool at -1300, -4102:  # Above the fishing Moki
       Bash, DoubleJump  # Bash the slime
       Bash, Grenade=1, WaterDash, Water OR Damage=20
     unsafe, Pools.WaterDashDrain.Solved:
+      AbilitySwap=2 OR SentryJump=1 OR GrenadeJump OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR WallHammerJump
+      Bash, Grenade=1
       DoubleJump, TripleJump, Damage=20  # climb the left wall
 
 anchor EastPools.NextToLupoOre at -1373, -4166:  # Checkpoint between Lupo and the ore
@@ -14876,22 +14912,25 @@ anchor UpperPools.DrainPuzzleExit at -1318, -4081:  # After solving the Drain Pu
     unsafe:
       Pools.WaterDashDrain.Solved, Bash, Damage=20, Pools.CentralTPSwim.Drained  # Juggle torpedo next to slug down to the purple wall. Less damage than the intended route - https://youtu.be/tGJ80Zc2K98
       Pools.WaterDashDrain.Solved, Bash, Damage=80  # Juggle torpedo next to slug down to the purple wall. Less damage than the intended route
+  state Pools.FishingPool.LFWall:
+    moki, Pools.WaterDashDrain.Solved: Water, Bash
+    kii, Pools.WaterDashDrain.Solved: Bash, Damage=60
+    unsafe, Pools.WaterDashDrain.Solved: Water OR Damage=20  # You can manipulate the torpedo enemy in a way that it hits the purple wall without needing any skills
 
   pickup Pools.AboveCentralTP.PurpleWallLF:
-    moki, Pools.WaterDashDrain.Solved:
-      Water, Bash, Glide OR Launch
-      Water, Bash, DoubleJump, Dash
-    gorlek, Pools.WaterDashDrain.Solved:
-      Water, Bash, Dash OR Sword OR Grenade=1
-      Water, Bash, DoubleJump, Hammer
-    kii, Pools.WaterDashDrain.Solved:
-      Damage=60, Bash, Launch OR DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Grenade=1 OR Sentry=2  # Bash + damage to break the wall, the rest to reach the pickup
-      Damage=60, Damage=60, Bash  # bash a torpedo to break the wall then bash glide another one to reach the pickup
-      Water, Bash  # bash a torpedo to break the wall then bash glide another one to reach the pickup
-    unsafe, Pools.WaterDashDrain.Solved:  # You can manipulate the torpedo enemy in a way that it hits the purple wall without needing any skills
-      Water, DoubleJump OR Dash OR Glide OR Bash OR Launch OR Sword OR Hammer OR Shuriken=2
-      Damage=20, DoubleJump OR Dash OR Glide OR Launch OR Sword OR Hammer OR Shuriken=2
-      Damage=20, Damage=20, Bash  # bash a torpedo to break the wall then bash glide another one to reach the pickup
+    moki, Pools.FishingPool.LFWall:
+      Glide OR Launch
+      DoubleJump, Dash
+    gorlek, Pools.FishingPool.LFWall:
+      Dash OR Sword
+      Bash, Grenade=1
+      DoubleJump, Hammer
+    kii, Pools.FishingPool.LFWall:
+      DoubleJump OR Hammer OR Sentry=2
+      Pools.WaterDashDrain.Solved, Bash, Water OR Damage=60  # bash glide a torpedo to reach the pickup
+    unsafe, Pools.FishingPool.LFWall:
+      Shuriken=2 OR AbilitySwap=1
+      Pools.WaterDashDrain.Solved, Bash, Damage=20  # bash glide a torpedo to reach the pickup
 
   conn EastPools.AboveFishingPool: free
   conn UpperPools.DrainPuzzleRight:  # have to solve with and without the water drained so it doesn't softlock

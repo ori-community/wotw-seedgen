@@ -151,6 +151,7 @@ Pools.CentralTPApproach.BubbleFree, 5377|35751
 Pools.CentralTPApproach.PurpleWall, 5377|26170
 Pools.CentralTPSwim.Drained, 5377|63173
 Pools.CentralTPSwim.ShardWall, 5377|4463
+Pools.FishingPool.LFWall, 5377|31145
 Pools.WaterArena.PurpleFloor, 5377|22978
 Pools.WaterArena.WaterDashFight, 5377|53480 >= 4
 Pools.Lupo.PurpleFloor, 5377|8451
