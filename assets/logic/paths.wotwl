@@ -494,7 +494,7 @@ anchor MarshSpawn.PoolsBurrowsSignpost at -898, -4435:  # the waypoint between p
       Dash  # Dash ramp
       # Wavedash, Combat=Bat
       Sword OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR FlashSwap
-      # Insert theorical stupid PauseFlaot from where the bat is
+      # Insert theorical stupid PauseFloat from where the bat is
   pickup Marsh.BellsApproach.LedgeSL:  # Make sure it's not redundant with MarshSpawn.PoolsBurrowsSignpost->MarshSpawn.BeforeBurrows->Marsh.BellsApproach.LedgeSL
     moki: Bash, DoubleJump
     gorlek: Bash, Dash OR Glide
@@ -14160,7 +14160,7 @@ anchor EastPools.WaterdashArena at -1370, -4140:  # On the platform of the arena
           Combat=Tentacle, Bow OR Spear OR Shuriken OR Grenade OR Flash OR Sentry:  # Blaze don't damage tentacles
             Hammer OR Flap OR Spear=2 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Grenade=1 OR Bow=4
       # May you be brave enough to pathfind the poisoned water variant
-  
+
   pickup Pools.WaterArena.LF:  # The LF only gets unlocked if you finish the alternate WaterDash arena; FightArenas doesn't have WaterDash as requirement included for reasons explained above, so it's needed here
     moki, Pools.WaterArena.WaterDashFight, WaterDash:
       DoubleJump, Dash OR Grapple
@@ -14303,7 +14303,7 @@ anchor EastPools.CentralRoom at -1485, -4148:  # The room where you meet Kwolok 
       Bash, Grenade=1, Sword OR Hammer
       Bash, DoubleJump, Glide OR Sword
       Bash, Dash, Glide OR Sword
-      DoubleJump, TripleJump, Glide
+      DoubleJump, TripleJump, Glide OR Dash
     kii:
       Pools.SeedRoom.BubbleFree, Water OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=20  # possible with blaze but the aoe breaking the bubble is annoying
       Damage=100, Bash  # Use the tentacle's projectile
@@ -14313,6 +14313,7 @@ anchor EastPools.CentralRoom at -1485, -4148:  # The room where you meet Kwolok 
       Bash, Sword, Shuriken=1 OR Flash=1 OR Sentry=1
       Bash, Hammer, Sentry=3  # bashglide from the lantern then one hammer swing and 3 sentries
       DoubleJump, Glide, Dash OR Sword OR Hammer OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Spear=1
+      DoubleJump, TripleJump, Sword OR Hammer
     unsafe:
       Pools.SeedRoom.BubbleFree OR SentryJump=1 OR AbilitySwap=2 OR AerialHammerJump
       Hammer, Dash OR Glide OR Water OR Damage=20  # https://youtu.be/AbQ1EQjwYqQ
@@ -14371,9 +14372,10 @@ anchor EastPools.CentralRoom at -1485, -4148:  # The room where you meet Kwolok 
       WaterDash, Damage=120, DoubleJump OR Dash OR Glide OR Launch OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
       WaterDash, Water OR Damage=140  # You can walljump to a higher wall segment that allows you to clear the spikes
       Water, WaterBreath:
-        Launch
-        DoubleJump, GrenadeJump OR AerialHammerJump  # With grenade jumps, start a grenade jump while in the water then use your doublejump
+        Launch OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=2
+        DoubleJump, GrenadeJump  # Start a grenade jump while in the water then use your doublejump
         DoubleJump, TripleJump, Damage=20
+        DoubleJump, TripleJump, GlideJump, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
         SwordJump, Damage=20  # sword jump in the left munchers, walljump then sword jump+ uplash on the right wall
   conn EastPools.MissilePuzzle:
     moki, Pools.SeedRoom.PurpleWall: Water
@@ -14421,10 +14423,13 @@ anchor UpperPools.KeystoneRoomEntrance at -1535, -4115:  # At the bottom entranc
       Damage=160, Bash, DoubleJump OR Sword OR Hammer OR Spear=1
       Bash, Water OR Damage=180  # wall jump on the left wall above the spikes
     unsafe:
+      Water OR Damage=100:
+        DoubleJump, TripleJump, GlideJump
+        AerialHammerJump OR GlideHammerJump OR GrenadeJump OR AbilitySwap=2
       Water, DoubleJump, TripleJump, Damage=20
-      Damage=120, DoubleJump, TripleJump
       Damage=40, WaterDash
       Damage=100, Launch
+      Damage=120, DoubleJump, TripleJump
       Damage=140, Bash
 
   conn EastPools.CentralRoom:
@@ -14451,16 +14456,29 @@ anchor UpperPools.KeystoneRoomEntrance at -1535, -4115:  # At the bottom entranc
       Hammer, Sentry=2
       Pools.KSRoom.BubbleFree, Glide OR Sword OR Hammer OR Sentry=2
     unsafe:
-      Dash OR GlideJump
-      DoubleJump, Flash=1 OR Sentry=1
-  conn UpperPools.KeystoneRoom:
+      Dash OR GlideJump OR AbilitySwap=1 OR PauseFloat
+      DoubleJump, Flash=1 OR Sentry=1 OR SpearJump=1
+      Pools.KSRoom.BubbleFree:
+        Shuriken=1
+        RegenJump, Flash=1 OR Sentry=1
+  conn UpperPools.KeystoneRoom:  # Make sure it's not redundant with going to UpperPools.KeystoneRoomBubbleSpawner first
     kii: Bash  # bash the crab
+    unsafe: CoyoteHammerJump OR WallHammerJump OR GrenadeJump
   conn WestPools.Teleporter:
     unsafe:  # Glitch the crushers so you don't need Water Breath
-      Water, Launch
-      Water, DoubleJump, GrenadeJump OR AerialHammerJump  # With grenade jumps, start a grenade jump while in the water then use your doublejump
-      Water, DoubleJump, TripleJump, Damage=20
-      Water, SwordJump, Damage=20  # sword jump in the left munchers, walljump then sword jump+ uplash on the right wall
+      Water:
+        Launch OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=2
+        DoubleJump, GrenadeJump  # Start a grenade jump while in the water then use your doublejump
+        DoubleJump, TripleJump, Damage=20
+        DoubleJump, TripleJump, GlideJump, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
+        SwordJump, Damage=20  # sword jump in the left munchers, walljump then sword jump+ uplash on the right wall
+      Damage=300:  # Haven't tried dboosting/bashing for extra iframes
+        Launch OR AerialHammerJump OR GlideHammerJump OR AbilitySwap=2
+        DoubleJump, GrenadeJump  # Start a grenade jump while in the water then use your doublejump
+        DoubleJump, TripleJump, GlideJump, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
+      Damage=320:
+        DoubleJump, TripleJump
+        SwordJump
   conn WestPools.RightKwolokPlatform:
     unsafe: Water, ShurikenBreak=20, Damage=20, Damage=20, Damage=20  # https://youtu.be/MVD8IxJuysQ
 
@@ -14480,17 +14498,14 @@ anchor UpperPools.KeystoneRoomBubbleSpawner at -1566, -4115:  # Between the bubb
     moki: Pools.KSRoom.BubbleFree, Flap, DoubleJump
     gorlek: Pools.KSRoom.BubbleFree, Flap, Dash OR Glide
     kii: Pools.KSRoom.BubbleFree, Flap, Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1
-    unsafe: Pools.KSRoom.BubbleFree, Damage=20  # pretty cute
+    unsafe: Pools.KSRoom.BubbleFree, Damage=20  # Drop down->wall jump on the wall to push a bubble to the right->jumpad->dboost->catch the bubble
   pickup Pools.MissileKS:  # Dirty water only. Paths with clean water originate from UpperPools.KeystoneRoomEntrance
     kii:
       Damage=60, WaterDash
-      Damage=120, Launch
-      Damage=160, Bash, DoubleJump OR Sword OR Hammer OR Spear=1
+      Damage=160, Bash, Spear=1
       Damage=180, Bash  # wall jump on the left wall above the spikes
     unsafe:
-      Damage=120, DoubleJump, TripleJump
       Damage=40, WaterDash
-      Damage=100, Launch
       Damage=140, Bash
 
   conn UpperPools.KeystoneRoom:
@@ -14503,6 +14518,8 @@ anchor UpperPools.KeystoneRoomBubbleSpawner at -1566, -4115:  # Between the bubb
     kii:  # No dirty water path for the bash+torpedo path because using the crab from UpperPools.KeystoneRoomBubbleSpawner is just way less damage
       Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1
       Pools.KSRoom.BubbleFree, WaterDash, Flap, Water OR Damage=20
+    unsafe:
+      Spear=1 OR GrenadeCancel OR BlazeSwap=1 OR FlashSwap OR PauseFloat OR Damage=20
   conn UpperPools.BeforeKeystoneDoor:  # connections using the bubble have to start from here, others originate from UpperPools.KeystoneRoom
     gorlek, Pools.KSRoom.BubbleFree: Flap, DoubleJump, TripleJump  # guide the bubble to UpperPools.KeystoneRoom then jump on it
     unsafe, Pools.KSRoom.BubbleFree: Flap, SwordSJump=1
