@@ -13849,7 +13849,7 @@ anchor EastPools.TPArea at -1297, -4143:  # Where Tokk stands
       Grapple, Blaze=1 OR Sentry=1 OR GrenadeCancel OR PauseFloat OR Damage=40
       DoubleJump, TripleJump  # climb the left wall
       SpearJump=1, DoubleJump  # climb the right wall. Probably using a Ceiling Jump
-  conn EastPools.WaterdashArena:
+  conn EastPools.BeforeWaterdashArena:
     moki, Pools.WaterArena.PurpleFloor: Water
     kii, Pools.WaterArena.PurpleFloor:  # Requires an header which remove the wall blocking the arena but doesn't drain the water
       Damage=60
@@ -13916,7 +13916,7 @@ anchor EastPools.Teleporter at -1316, -4153:  # At the teleporter after draining
     moki: Pools.CentralTPSwim.Drained
   conn EastPools.TPArea:
     moki: Pools.CentralTPSwim.Drained OR Water
-  conn EastPools.WaterdashArena:
+  conn EastPools.BeforeWaterdashArena:
     moki, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained: DoubleJump OR Dash OR Glide OR Launch
     gorlek, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained: Sword OR Damage=20
     kii, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained: Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
@@ -14041,7 +14041,7 @@ anchor EastPools.NextToLupoOre at -1373, -4166:  # Checkpoint between Lupo and t
     unsafe:
       Damage=120, Launch OR Grapple OR Glide OR DoubleJump OR Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Damage=20
       Pools.Lupo.Wall, Bash, Grenade=1, WaterDash, Damage=40, Dash OR Launch  # throw grenade from where Lupo is, dash/launch towards the water to bash it before it explodes then bash the worm enemy
-  conn EastPools.WaterdashArena:
+  conn EastPools.BeforeWaterdashArena:
     kii, Pools.WaterArena.PurpleFloor:
       Damage=120
       WaterDash, Damage=60
@@ -14096,8 +14096,45 @@ anchor EastPools.LupoArea at -1409, -4163:  # Checkpoint to the left of Lupo
       Damage=240
       WaterDash, Damage=80
 
-anchor EastPools.WaterdashArena at -1348, -4139:  # Checkpoint at the right of the pools arena
+anchor EastPools.BeforeWaterdashArena at -1348, -4139:  # Checkpoint at the right of the pools arena
   refill Checkpoint
+
+  conn EastPools.TPArea:
+    moki, Pools.WaterArena.PurpleFloor: Water
+    kii, Pools.WaterArena.PurpleFloor:
+      Damage=80
+      WaterDash, Damage=40
+  conn EastPools.Teleporter:
+    moki, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained: DoubleJump OR Dash OR Launch OR Glide
+    gorlek, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained: Sword OR Hammer OR Damage=20
+    kii, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained:
+      Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
+      Bash, Grenade=1
+    unsafe: Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained  # walljump on the right side of a bubble
+  conn EastPools.NextToLupoOre:
+    kii, Pools.WaterArena.PurpleFloor:
+      Damage=120
+      WaterDash, Damage=60
+      Pools.CentralTPSwim.Drained:
+        Damage=100
+        WaterDash, Damage=40
+    unsafe, Pools.WaterArena.PurpleFloor:
+      Damage=100
+      WaterDash, Damage=40
+      Pools.CentralTPSwim.Drained:
+        Bash, Grenade=1, Damage=60
+        Damage=80
+  conn EastPools.WaterdashArena:
+    moki: Water OR DoubleJump OR Dash OR Glide OR Launch
+    gorlek: Sword OR Hammer OR Damage=20
+    kii: free
+  conn EastPools.MissilePuzzle:  # Skip the arena
+    unsafe:  # The trigger is at about the half point of the platform. Drop down just before that and pass under the trigger
+      Water OR Launch OR Damage=40
+      Damage=20, WaterDash OR DoubleJump OR Dash OR Glide OR Sword OR Hammer OR Shuriken=1 OR Flash=1 OR Sentry=1 OR BlazeSwap=1 OR FlashSwap
+
+anchor EastPools.WaterdashArena at -1370, -4140:  # On the platform of the arena, either during or after completing it
+  nospawn
 
   # There are two Arenas here: you get one if you enter without WaterDash (standard arena) and another if you enter with it (flooded arena).
   # Since the flooded arena is more difficult to deal with (WaterBreath in moki / Dirty Swim in unsafe), paths doing the standard variant need to use the requirement from the flooded arena in their paths to avoid softlocks
@@ -14111,19 +14148,19 @@ anchor EastPools.WaterdashArena at -1348, -4139:  # Checkpoint at the right of t
       WaterDash, Combat=2xCrab
     kii, Water:
       Bash, Combat=2xSkeeto
-      Combat=4xCrab+Tentacle+2xSkeeto, DoubleJump OR Bow OR Spear OR Shuriken OR Grenade OR Flash OR Sentry  # Condition so you can either reach the tentacle with Sword/Hammer or damage it with a ranged weapon
+      Combat=4xCrab+Tentacle+2xSkeeto, DoubleJump OR Launch OR Bow OR Spear OR Shuriken OR Grenade OR Flash OR Sentry  # Condition so you can either reach the tentacle with Sword/Hammer or damage it with a ranged weapon
       WaterDash, Combat=2xCrab
     unsafe:
       Water:
         WaterDash  # waterdash also damages the crabs
-        Bash  # Bash eveything in spikes/water and redirect tentacle's projectiles
+        Bash OR Launch
         Sword  # For the tentacle, pogo its projectile from the left of the platform then hover+upslash
-        Hammer, Deflector OR Dash OR DoubleJump OR Launch OR GlideJump OR GrenadeJump OR CoyoteHammerJump  # condition so you can reach the tentacle
+        Hammer, Deflector OR Dash OR DoubleJump OR GlideJump OR GrenadeJump OR CoyoteHammerJump  # condition so you can reach the tentacle
         Hammer OR Flap OR Spear=2 OR Shuriken=2 OR Blaze=2 OR Flash=2 OR Sentry=2 OR Grenade=2 OR Bow=4:  # Push the crabs into the water
           Combat=Tentacle, Bow OR Spear OR Shuriken OR Grenade OR Flash OR Sentry:  # Blaze don't damage tentacles
             Hammer OR Flap OR Spear=2 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Grenade=1 OR Bow=4
       # May you be brave enough to pathfind the poisoned water variant
-
+  
   pickup Pools.WaterArena.LF:  # The LF only gets unlocked if you finish the alternate WaterDash arena; FightArenas doesn't have WaterDash as requirement included for reasons explained above, so it's needed here
     moki, Pools.WaterArena.WaterDashFight, WaterDash:
       DoubleJump, Dash OR Grapple
@@ -14135,39 +14172,15 @@ anchor EastPools.WaterdashArena at -1348, -4139:  # Checkpoint at the right of t
     kii, Pools.WaterArena.WaterDashFight, WaterDash: DoubleJump
     unsafe, Pools.WaterArena.WaterDashFight, WaterDash:
       Hammer  # Jump on the bubble then stall until a new one spawn
-      Dash OR Glide OR Sword  # jump on the bubble, wait on the left wall by wall jumping then go back to jump on a new bubble
+      Dash OR Glide OR Sword OR PauseFloat  # jump on the bubble, wait on the left wall by wall jumping then go back to jump on a new bubble
+      Spear=1 OR AbilitySwap=1 OR GrenadeCancel
 
-  conn EastPools.TPArea:
-    moki, Pools.WaterArena.PurpleFloor: Water
-    kii, Pools.WaterArena.PurpleFloor:
-      Damage=80
-      WaterDash, Damage=40
-  conn EastPools.Teleporter:
-    moki, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained: DoubleJump OR Dash OR Launch OR Glide
-    gorlek, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained: Sword OR Hammer OR Damage=20
-    kii, Pools.WaterArena.PurpleFloor, Pools.CentralTPSwim.Drained:
-      Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      Bash, Grenade=1
-  conn EastPools.NextToLupoOre:
-    kii, Pools.WaterArena.PurpleFloor:
-      Damage=120
-      WaterDash, Damage=60
-      Pools.CentralTPSwim.Drained:
-        Damage=100
-        WaterDash, Damage=40
-    unsafe, Pools.WaterArena.PurpleFloor:
-      Damage=100
-      WaterDash, Damage=40
-      Pools.CentralTPSwim.Drained, Damage=80
+  # Doors are closed during the arena so you are required to beat it to leave
   conn EastPools.MissilePuzzle:
-    moki, Pools.WaterArena.WaterDashFight: Water OR DoubleJump OR Dash OR Glide OR Launch
-    gorlek, Pools.WaterArena.WaterDashFight: Sword OR Hammer OR Damage=20
-    kii: Pools.WaterArena.WaterDashFight
-    unsafe:
-      Water  # Water to avoid the fighting room altogether. Can QTM if the door is here.
-      Damage=40  # Drop in the water just before the arena trigger
-      WaterDash, Damage=20
-      Launch, DoubleJump OR Dash OR Glide  # Under the platform, and avoid touching the water
+    moki: Pools.WaterArena.WaterDashFight
+  conn EastPools.BeforeWaterdashArena:
+    moki: Pools.WaterArena.WaterDashFight, Water OR DoubleJump OR Dash OR Glide OR Launch
+    gorlek: Pools.WaterArena.WaterDashFight
 
 anchor EastPools.MissilePuzzle at -1425, -4144:  # Below where the trial starts
   refill Checkpoint
@@ -14206,7 +14219,13 @@ anchor EastPools.MissilePuzzle at -1425, -4144:  # Below where the trial starts
       WaterDash, Spear=1, Water OR Damage=20
       DoubleJump, TripleJump, Hammer  # tjump + upslash from the left wall
     unsafe:
+      GrenadeJump OR AerialHammerJump OR GlideHammerJump OR CoyoteHammerJump OR AbilitySwap=2
+      Water OR Damage=20 OR DoubleJump OR Dash OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR GrenadeCancel OR RegenJump:
+        BlazeSwap=1 OR SentrySwap=1
       WaterDash, Sword, Water OR Damage=20
+      SpearJump=1:
+        DoubleJump
+        Dash, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1
       DoubleJump, TripleJump, Sword  # tjump + upslash from the left wall
       Bash, Water OR Damage=220  # Bash the torpedo out of the water (near the floor so you don't get too much speed), go out of the water and bash it again
   pickup Pools.Lupo.CrusherSL:
@@ -14222,10 +14241,12 @@ anchor EastPools.MissilePuzzle at -1425, -4144:  # Below where the trial starts
     moki: Pools.SpiritTrial.Active, Pools.SeedRoom.PurpleWall, Water, DoubleJump, Dash, Glide, Grapple, WaterDash
     kii, Pools.SpiritTrial.Active, Pools.SeedRoom.PurpleWall:
       Water, Grapple, WaterDash, DoubleJump
-      Water, Grapple, WaterDash, Glide, Dash, Bash OR Launch OR Hammer OR Spear=1  # The last condition is for reaching the start, the weapon/ability is not used during the trial
+      Water, Grapple, WaterDash, Glide, Dash, Bash OR Launch OR Hammer OR Spear=1  # Condition is for reaching the start, it's not used during the trial
     unsafe, Pools.SpiritTrial.Active, Pools.SeedRoom.PurpleWall:
-      Water, Grapple, WaterDash, Glide, Bash OR Launch OR Sword OR Hammer OR Spear=1  # The last condition is for reaching the start, the weapon is not used during the trial
-      Water, Grapple, WaterDash, Dash, Bash OR Launch OR Sword OR Hammer OR Spear=1  # The last condition is for reaching the start, the weapon is not used during the trial
+      Water, Grapple, WaterDash:
+        GlideJump
+        Bash OR Launch OR Sword OR Hammer OR Spear=1 OR AbilitySwap=1 OR GrenadeJump:  # Condition is for reaching the start, it's not used during the trial
+          Dash OR Glide
 
   conn EastPools.CentralRoom:
     moki, Pools.SeedRoom.PurpleWall: Water
@@ -14236,11 +14257,13 @@ anchor EastPools.MissilePuzzle at -1425, -4144:  # Below where the trial starts
       Damage=160
       WaterDash, Damage=60
   conn EastPools.WaterdashArena:
-    moki: Pools.WaterArena.WaterDashFight, Water OR DoubleJump OR Dash OR Glide OR Launch
-    gorlek: Pools.WaterArena.WaterDashFight
-    unsafe:  # die to open the door if it's closed
-      Water OR Damage=60
-      WaterDash, Damage=20
+    moki: DoubleJump OR Dash OR Glide OR Launch
+    gorlek: free
+  conn EastPools.BeforeWaterdashArena:  # Skip the arena. Trigger is at the end of the higher plank
+    unsafe:
+      Water OR Launch OR Sword OR Damage=20
+      DoubleJump, TripleJump OR Dash OR Glide OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR FlashSwap OR PauseFloat
+      Dash, Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR FlashSwap
   conn EastPools.LupoArea:
     moki, Pools.Lupo.PurpleFloor: Water
     kii, Pools.Lupo.PurpleFloor:
@@ -14291,37 +14314,52 @@ anchor EastPools.CentralRoom at -1485, -4148:  # The room where you meet Kwolok 
       Bash, Hammer, Sentry=3  # bashglide from the lantern then one hammer swing and 3 sentries
       DoubleJump, Glide, Dash OR Sword OR Hammer OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR Spear=1
     unsafe:
-      Pools.SeedRoom.BubbleFree
+      Pools.SeedRoom.BubbleFree OR SentryJump=1 OR AbilitySwap=2 OR AerialHammerJump
+      Hammer, Dash OR Glide OR Water OR Damage=20  # https://youtu.be/AbQ1EQjwYqQ
+      GrenadeJump, DoubleJump OR GlideJump OR BlazeSwap=1 OR SentrySwap=1 OR Water OR Damage=20
       Bash, Grenade=1, Spear=1 OR Blaze=1
       Bash, Sword  # hover to reach the lantern, extend bash glide with upslash then hover again
       DoubleJump, Glide
-      SentryJump=1
+      Wavedash, RegenJump
 
   conn UpperPools.KeystoneRoomEntrance:
-    moki:
-      Pools.SeedRoom.BubbleFree, Bash, DoubleJump, Dash OR Glide
-      Pools.SeedRoom.BubbleFree, Bash, Launch
+    moki, Pools.SeedRoom.BubbleFree:
+      Bash, DoubleJump, Dash OR Glide
+      Bash, Launch
     gorlek:
-      Pools.SeedRoom.BubbleFree, DoubleJump, TripleJump, Dash, Glide
-      Pools.SeedRoom.BubbleFree, DoubleJump, TripleJump, Bash
-      Pools.SeedRoom.BubbleFree, Bash, Grenade=1, DoubleJump
-      Pools.SeedRoom.BubbleFree, SentryJump=1, DoubleJump, TripleJump OR Dash OR Glide  # sjump from Pools.Seed
+      Pools.SeedRoom.BubbleFree:
+        DoubleJump, TripleJump, Dash, Glide
+        DoubleJump, TripleJump, Bash
+        Bash, Grenade=1, DoubleJump
+        SentryJump=1, DoubleJump, TripleJump OR Dash OR Glide  # sjump from Pools.Seed
       Launch, DoubleJump OR Dash OR Glide OR Pools.SeedRoom.BubbleFree
     kii:
       Launch
-      Pools.SeedRoom.BubbleFree, DoubleJump, TripleJump  # from the seed, jump on a bubble to reach the wall near the lantern and wait for another bubble from there
-      Pools.SeedRoom.BubbleFree, Bash, DoubleJump, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1  # with sword/hammer, hover before jumping to avoid touching the bubble
-      Pools.SeedRoom.BubbleFree, Bash, Grenade=1, Grenade=1 OR Water OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=20  # bashnade from the seed to jump on the bubble then wait another bubble
+      Pools.SeedRoom.BubbleFree:
+        DoubleJump, TripleJump  # from the seed, jump on a bubble to reach the wall near the lantern and wait for another bubble from there
+        Bash, DoubleJump, Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1  # with sword/hammer, hover before jumping to avoid touching the bubble
+        Bash, Grenade=1, Grenade=1 OR Water OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Flash=1 OR Sentry=1 OR Damage=20  # bashnade from the seed to jump on the bubble then wait another bubble
     unsafe:
-      Pools.SeedRoom.BubbleFree, Bash, DoubleJump, Blaze=1
-      Pools.SeedRoom.BubbleFree, Bash, Grenade=1  # bashnade from the seed to jump on the bubble then wait another bubble
-      Pools.SeedRoom.BubbleFree, SentryJump=1  # sjump from GrassSeed
-      Pools.SeedRoom.BubbleFree, GrenadeJump, DoubleJump OR Glide  # grenade jump on the bubble, use the other ability to stall, repeat until at the top
-      Pools.SeedRoom.BubbleFree, PauseFloat  # Pause float spam is just barely enough stall to gain height. This is just as much fun as it sounds.
+      Pools.SeedRoom.BubbleFree:
+        HammerExtension OR SentryJump=1
+        BlazeSwap=2 OR SentrySwap=2  # go to the seed first then 1 swap onto the bubble and another one to rech the right wall
+        Bash, DoubleJump, Blaze=1
+        Bash, Grenade=1  # bashnade from the seed to jump on the bubble then wait another bubble
+        GrenadeJump, DoubleJump OR Glide  # grenade jump on the bubble, use the other ability to stall, repeat until at the top
+        PauseFloat  # Pause float spam is just barely enough stall to gain height. This is just as much fun as it sounds.
+        Bash, DoubleJump  # djump onto bubble from the top-right side forcing a walljump on the bubble, djump on top to land
+        Bash, Dash, Damage=60  # dash into bubble from the top-right, dash into left wall with spikes and wait there, dash back into the next bubble
+        Water, WaterDash, Bash  # Bait a plant projectile
+      DoubleJump, TripleJump, Dash OR Bash OR Glide OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1 OR RegenJump OR GrenadeCancel OR Water OR Damage=20:  # Reach the seed
+        Damage=40  # climb the wall above the seed
+        SentryJump=1
       SentryJump=2  # sjump to GrassSeed, sjump from GrassSeed
-      Pools.SeedRoom.BubbleFree, Bash, DoubleJump  # djump onto bubble from the top-right side forcing a walljump on the bubble, djump on top to land
-      Pools.SeedRoom.BubbleFree, Bash, Dash, Damage=60  # dash into bubble from the top-right, dash into left wall with spikes and wait there, dash back into the next bubble
-      Pools.SeedRoom.BubbleFree, Water, WaterDash, Bash  # Bait a plant projectile
+      DoubleJump, SwordSJump=1
+      HammerSJump=1, Dash OR Glide OR Water OR Damage=20
+      AbilitySwap=5  # Climb the right wall first
+      AerialHammerJump, TripleJump OR CoyoteHammerJump OR WallHammerJump OR GrenadeJump OR Damage=20
+      GlideHammerJump, DoubleJump OR Damage=20
+
   conn WestPools.Teleporter:
     moki: Water, WaterBreath, WaterDash, DoubleJump OR Dash OR Glide OR Launch
     gorlek: Water, WaterDash, DoubleJump OR Dash OR Glide OR Launch OR Sword OR Hammer OR Damage=20
@@ -14331,12 +14369,12 @@ anchor EastPools.CentralRoom at -1485, -4148:  # The room where you meet Kwolok 
       WaterDash, Damage=180
     unsafe:
       WaterDash, Damage=120, DoubleJump OR Dash OR Glide OR Launch OR Sword OR Hammer OR Spear=1 OR Shuriken=1 OR Blaze=1 OR Flash=1 OR Sentry=1
-      WaterDash, Damage=140
-      Water, WaterBreath, Launch
-      Water, WaterBreath, DoubleJump, GrenadeJump OR AerialHammerJump  # With grenade jumps, start a grenade jump while in the water then use your doublejump
-      Water, WaterBreath, DoubleJump, TripleJump, Damage=20
-      Water, WaterBreath, SwordJump, Damage=20  # sword jump in the left munchers, walljump then sword jump+ uplash on the right wall
-      Water, WaterDash  # You can walljump to a higher wall segment that allows you to clear the spikes
+      WaterDash, Water OR Damage=140  # You can walljump to a higher wall segment that allows you to clear the spikes
+      Water, WaterBreath:
+        Launch
+        DoubleJump, GrenadeJump OR AerialHammerJump  # With grenade jumps, start a grenade jump while in the water then use your doublejump
+        DoubleJump, TripleJump, Damage=20
+        SwordJump, Damage=20  # sword jump in the left munchers, walljump then sword jump+ uplash on the right wall
   conn EastPools.MissilePuzzle:
     moki, Pools.SeedRoom.PurpleWall: Water
     kii, Pools.SeedRoom.PurpleWall:
