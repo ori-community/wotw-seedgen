@@ -1809,7 +1809,7 @@ anchor MarshPastOpher.BowApproach at -490, -4245:  # On the right ledge above th
     unsafe: Spear=1 OR Blaze=2 OR GrenadeCancel OR PauseFloat OR BlazeSwap=1 OR FlashSwap
   conn MarshPastOpher.MillView:
     moki: Bash, Grenade=1  # this is the only non-redundant connection that will ever exist because everything else can pass through MarshPastOpher.BowPath first
-  conn MashPastOpher.TopRightMillView:
+  conn MarshPastOpher.TopRightMillView:
     moki:
       MarshPastOpher.BowCorruption, Bash:
         Launch
@@ -1833,7 +1833,7 @@ anchor MarshPastOpher.BowApproach at -490, -4245:  # On the right ledge above th
       Wavedash, Glide  # wavedash off life plant
       Wavedash, DoubleJump, RegenJump, Sword OR Hammer
 
-anchor MashPastOpher.TopRightMillView at -532, -4229:  # Above the corruption on the way to Bow
+anchor MarshPastOpher.TopRightMillView at -532, -4229:  # Above the corruption on the way to Bow
   conn MarshPastOpher.MillViewHangingPlatform:
     moki:
       Launch, DoubleJump OR Dash OR Glide
